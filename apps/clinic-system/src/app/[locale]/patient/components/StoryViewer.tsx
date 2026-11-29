@@ -11,6 +11,14 @@ import {
   type StoryFeedDoctor,
   type DoctorStoryItem,
 } from "@/app/actions/doctorStories";
+import { CalendarCheck } from "lucide-react";
+import { STORY_GRADIENTS, captionBoxStyle, parseStoryStyle } from "@/lib/storyStyle";
+
+type Tag = { id: string; name: string; nameAr: string };
+function parseTags(raw: string | null | undefined): Tag[] {
+  if (!raw) return [];
+  try { const v = JSON.parse(raw); return Array.isArray(v) ? v : []; } catch { return []; }
+}
 
 const IMAGE_SLIDE_MS = 6000;
 const TAP_MS = 220;
@@ -90,6 +98,9 @@ export default function StoryViewer({
 
   const current = stories[index];
   const isVideo = current?.mediaType === "video";
+  const isText = current?.mediaType === "text";
+  const st = parseStoryStyle(current?.style);
+  const tags = parseTags(current?.taggedDoctors);
 
   useEffect(() => {
     if (loading || stories.length === 0 || isVideo || paused) return;
@@ -170,7 +181,7 @@ export default function StoryViewer({
       aria-modal
     >
       {/* Blurred backdrop from the current media (desktop margins) */}
-      {current && !isVideo && (
+      {current && !isVideo && !isText && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={`bg-${current.id}`}
@@ -204,6 +215,8 @@ export default function StoryViewer({
         <div className="absolute inset-0 flex items-center justify-center">
           {loading || !current ? (
             <div className="h-9 w-9 rounded-full border-2 border-white/25 border-t-white animate-spin" />
+          ) : isText ? (
+            <div key={current.id} className="story-in absolute inset-0" style={{ background: STORY_GRADIENTS[st.gradient ?? 0] }} />
           ) : isVideo ? (
             <video
               key={current.id}
@@ -295,14 +308,37 @@ export default function StoryViewer({
           </div>
         </div>
 
-        {/* Caption */}
-        {current?.caption && (
+        {/* Caption, tags and booking — laid out by the doctor's chosen style */}
+        {current && (current.caption || tags.length > 0 || st.showBooking) && (
           <>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-48 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
-              <p className="text-center text-[15px] font-medium leading-relaxed text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.6)] whitespace-pre-wrap">
-                {current.caption}
-              </p>
+            {!isText && st.position === "bottom" && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-56 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+            )}
+            <div
+              className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center px-6 ${
+                st.position === "top" ? "justify-start pt-28" : st.position === "center" ? "justify-center" : "justify-end pb-[max(2rem,env(safe-area-inset-bottom))]"
+              }`}
+            >
+              {current.caption && (
+                <p className="max-w-full whitespace-pre-wrap text-center" style={captionBoxStyle(st)}>{current.caption}</p>
+              )}
+              {tags.length > 0 && (
+                <div className="pointer-events-auto mt-3 flex flex-wrap justify-center gap-1.5">
+                  {tags.map((t) => (
+                    <Link key={t.id} href={`/${locale}/patient/doctor/${t.id}`} onClick={onClose}
+                      className="rounded-lg bg-white/90 px-2.5 py-1 text-xs font-bold text-slate-900 shadow transition hover:bg-white">
+                      @{ar ? t.nameAr : t.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+              {st.showBooking && (
+                <Link href={`/${locale}/patient/doctor/${doctor.id}`} onClick={onClose}
+                  className="pointer-events-auto mt-4 flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-900 shadow-xl transition active:scale-95">
+                  <CalendarCheck size={16} className="text-indigo-600" />
+                  {ar ? "احجز موعداً" : "Book an appointment"}
+                </Link>
+              )}
             </div>
           </>
         )}

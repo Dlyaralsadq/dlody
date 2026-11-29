@@ -5,6 +5,8 @@ import { revalidatePath, unstable_cache } from "next/cache";
 import { getAppSession } from "@/lib/auth";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { saveStoryMediaFile } from "@/lib/postMediaUpload";
+import { buildTagSnapshot, notifyTaggedDoctors } from "@/lib/doctorTags";
+import { STORY_GRADIENTS, STORY_TEXT_COLORS, STORY_TEXT_STORY_URL, type StoryStyle } from "@/lib/storyStyle";
 
 const STORY_HOURS = 24;
 
@@ -34,9 +36,22 @@ export type DoctorStoryItem = {
   mediaUrl: string;
   mediaType: string;
   caption: string | null;
+  taggedDoctors: string | null;
+  style: string | null;
   createdAt: Date;
   expiresAt: Date;
 };
+
+const storySelect = {
+  id: true,
+  mediaUrl: true,
+  mediaType: true,
+  caption: true,
+  taggedDoctors: true,
+  style: true,
+  createdAt: true,
+  expiresAt: true,
+} as const;
 
 function storyModelAvailable(): boolean {
   return typeof (prisma as { doctorStory?: unknown }).doctorStory !== "undefined";
@@ -113,14 +128,7 @@ export async function getDoctorStoriesForViewer(
     const stories = await prisma.doctorStory.findMany({
       where: { doctorId, ...activeStoryWhere() },
       orderBy: { createdAt: "asc" },
-      select: {
-        id: true,
-        mediaUrl: true,
-        mediaType: true,
-        caption: true,
-        createdAt: true,
-        expiresAt: true,
-      },
+      select: storySelect,
     });
     return { success: true, stories };
   } catch (err) {
@@ -136,14 +144,7 @@ export async function getDoctorOwnStories(): Promise<DoctorStoryItem[]> {
   return prisma.doctorStory.findMany({
     where: { doctorId: ctx.doctor.id, ...activeStoryWhere() },
     orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      mediaUrl: true,
-      mediaType: true,
-      caption: true,
-      createdAt: true,
-      expiresAt: true,
-    },
+    select: storySelect,
   });
 }
 
@@ -168,20 +169,34 @@ export async function uploadDoctorStoryMedia(
 
 export async function createDoctorStory(data: {
   mediaUrl: string;
-  mediaType: "image" | "video";
+  mediaType: "image" | "video" | "text";
   caption?: string;
+  taggedDoctorIds?: string[];
+  style?: Partial<StoryStyle>;
 }): Promise<{ success: boolean; error?: string }> {
   const ctx = await requireDoctor();
   if (!ctx) return { success: false, error: "unauthorized" };
   if (!storyModelAvailable()) return { success: false, error: "not_available" };
 
-  const mediaUrl = data.mediaUrl.trim();
-  if (!mediaUrl.startsWith("/uploads/stories/")) {
-    return { success: false, error: "invalid_media" };
+  const caption = data.caption?.trim().slice(0, 500) || null;
+  const isText = data.mediaType === "text";
+  const mediaUrl = isText ? STORY_TEXT_STORY_URL : data.mediaUrl.trim();
+  if (isText ? !caption : !mediaUrl.startsWith("/uploads/stories/")) {
+    return { success: false, error: isText ? "empty_text" : "invalid_media" };
   }
 
+  const s = data.style ?? {};
+  const style: StoryStyle = {
+    position: s.position === "top" || s.position === "center" ? s.position : "bottom",
+    textColor: STORY_TEXT_COLORS.includes(s.textColor ?? "") ? s.textColor! : "#ffffff",
+    captionBg: s.captionBg === "dark" || s.captionBg === "light" || s.captionBg === "brand" ? s.captionBg : "none",
+    size: s.size === "sm" || s.size === "lg" ? s.size : "md",
+    showBooking: !!s.showBooking,
+    ...(isText ? { gradient: Math.max(0, Math.min(STORY_GRADIENTS.length - 1, Number(s.gradient) || 0)) } : {}),
+  };
+
   const expiresAt = new Date(Date.now() + STORY_HOURS * 60 * 60 * 1000);
-  const caption = data.caption?.trim() || null;
+  const tags = await buildTagSnapshot(data.taggedDoctorIds, ctx.doctor.id);
 
   await prisma.doctorStory.create({
     data: {
@@ -189,10 +204,13 @@ export async function createDoctorStory(data: {
       mediaUrl,
       mediaType: data.mediaType,
       caption,
+      taggedDoctors: tags.json,
+      style: JSON.stringify(style),
       expiresAt,
     },
   });
 
+  await notifyTaggedDoctors(tags.doctors, [], ctx.doctor.nameAr, "story");
   revalidateStoryPaths();
   return { success: true };
 }

@@ -144,6 +144,8 @@ model Post {
   imageUrl  String?
   videoUrl  String?
   mediaType String?
+  /// JSON array of { id, name, nameAr } for doctors tagged in the post.
+  taggedDoctors String?
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
   likes     PostLike[]
@@ -218,6 +220,10 @@ model DoctorStory {
   mediaUrl  String
   mediaType String
   caption   String?
+  /// JSON array of { id, name, nameAr } for doctors tagged in the story.
+  taggedDoctors String?
+  /// JSON: caption position/colors, text-story background, booking button.
+  style     String?
   createdAt DateTime @default(now())
   expiresAt DateTime
 

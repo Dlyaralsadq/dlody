@@ -22,6 +22,7 @@ import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import { DoctorRatingBadge } from "@/components/ui/DoctorRatingDisplay";
 import type { DoctorRatingStats } from "@/app/actions/doctorRatings";
 import MediaEditor from "@/components/media/MediaEditor";
+import DoctorTagPicker, { type PickedTag } from "@/components/doctor/DoctorTagPicker";
 
 /* ─── types ─────────────────────────────────────────────────────── */
 interface PostRow {
@@ -30,8 +31,14 @@ interface PostRow {
   imageUrl: string | null;
   videoUrl: string | null;
   mediaType: string | null;
+  taggedDoctors?: string | null;
   createdAt: Date | string;
   _count: { likes: number; comments: number; savedBy: number };
+}
+
+function parsePicked(raw: string | null | undefined): PickedTag[] {
+  if (!raw) return [];
+  try { const v = JSON.parse(raw); return Array.isArray(v) ? v : []; } catch { return []; }
 }
 
 type DoctorProfile = {
@@ -148,6 +155,7 @@ const DoctorPostsClient = forwardRef<
   const [error, setError] = useState("");
   const [editorFile, setEditorFile] = useState<File | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [tags, setTags] = useState<PickedTag[]>([]);
 
   useImperativeHandle(ref, () => ({
     openNewPost: () => openComposer(),
@@ -197,11 +205,13 @@ const DoctorPostsClient = forwardRef<
           : post.imageUrl ? (ar ? "صورة مرفقة" : "Attached image") : "",
       });
       setCategory("general");
+      setTags(parsePicked(post.taggedDoctors));
     } else {
       setEditingId(null);
       setContent("");
       setMedia(emptyMedia());
       setCategory("general");
+      setTags([]);
     }
     setError("");
     setShowComposer(true);
@@ -213,6 +223,7 @@ const DoctorPostsClient = forwardRef<
     setContent("");
     setMedia(emptyMedia());
     setCategory("general");
+    setTags([]);
     setError("");
     if (fileRef.current) fileRef.current.value = "";
   }
@@ -284,6 +295,7 @@ const DoctorPostsClient = forwardRef<
       imageUrl: media.mediaType === "image" ? media.imageUrl : undefined,
       videoUrl: media.mediaType === "video" ? media.videoUrl : undefined,
       mediaType: media.mediaType,
+      taggedDoctorIds: tags.map((t) => t.id),
     };
 
     const r = editingId
@@ -632,6 +644,11 @@ const DoctorPostsClient = forwardRef<
                     {charCount} / {MAX_CHARS}
                   </span>
                 </div>
+              </div>
+
+              {/* Tag doctors */}
+              <div className="px-4 pb-3">
+                <DoctorTagPicker locale={locale} value={tags} onChange={setTags} />
               </div>
 
               {/* Media preview */}

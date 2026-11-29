@@ -25,7 +25,7 @@ export default async function PatientUpdatesPage({
   const isEmpty = !hasFollowing && !hasSuggested;
 
   return (
-    <div className="min-h-screen" style={{ background: "var(--bg-root)" }} dir={ar ? "rtl" : "ltr"}>
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden" style={{ background: "var(--bg-root)" }} dir={ar ? "rtl" : "ltr"}>
       {/* Header */}
       <header className="sticky top-0 z-10 px-4 py-3 backdrop-blur-xl"
         style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-root) 92%, transparent)" }}>
@@ -34,7 +34,7 @@ export default async function PatientUpdatesPage({
 
       <DoctorStoriesRow doctors={storyDoctors} locale={locale} />
 
-      <div className="mx-auto max-w-lg">
+      <div className="mx-auto w-full min-w-0 max-w-lg">
         {isEmpty ? (
           <div className="px-4 py-20 text-center">
             <p className="text-sm" style={{ color: "var(--text-3)" }}>

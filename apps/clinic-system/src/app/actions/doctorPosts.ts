@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getAppSession } from "@/lib/auth";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { savePostMediaFile } from "@/lib/postMediaUpload";
+import { buildTagSnapshot, notifyTaggedDoctors, parseTags } from "@/lib/doctorTags";
 
 async function requireDoctor() {
   const session = await getAppSession();
@@ -18,7 +19,40 @@ type PostMediaInput = {
   imageUrl?: string;
   videoUrl?: string;
   mediaType?: "image" | "video" | null;
+  taggedDoctorIds?: string[];
 };
+
+export type TaggableDoctor = {
+  id: string;
+  name: string;
+  nameAr: string;
+  logoUrl: string | null;
+  specialtyId: string;
+  specialtyAr: string;
+};
+
+/** Doctors the current doctor can tag in a post or story. */
+export async function searchDoctorsForTag(query: string): Promise<TaggableDoctor[]> {
+  const ctx = await requireDoctor();
+  if (!ctx) return [];
+  const q = query.trim();
+  const rows = await prisma.doctor.findMany({
+    where: {
+      isActive: true,
+      id: { not: ctx.doctor.id },
+      ...(q
+        ? { OR: [{ nameAr: { contains: q } }, { name: { contains: q, mode: "insensitive" as const } }] }
+        : {}),
+    },
+    select: { id: true, name: true, nameAr: true, logoUrl: true, specialtyId: true, specialty: { select: { nameAr: true } } },
+    orderBy: { nameAr: "asc" },
+    take: 12,
+  });
+  return rows.map((d) => ({
+    id: d.id, name: d.name, nameAr: d.nameAr, logoUrl: d.logoUrl,
+    specialtyId: d.specialtyId, specialtyAr: d.specialty.nameAr,
+  }));
+}
 
 function normalizeMedia(data: PostMediaInput) {
   const mediaType = data.mediaType ?? (data.videoUrl ? "video" : data.imageUrl ? "image" : null);
@@ -93,6 +127,8 @@ export async function createDoctorPost(
   const media = normalizeMedia(data);
   if ("error" in media) return { success: false, error: media.error };
 
+  const tags = await buildTagSnapshot(data.taggedDoctorIds, ctx.doctor.id);
+
   await prisma.post.create({
     data: {
       doctorId: ctx.doctor.id,
@@ -100,9 +136,11 @@ export async function createDoctorPost(
       imageUrl: media.imageUrl,
       videoUrl: media.videoUrl,
       mediaType: media.mediaType,
+      taggedDoctors: tags.json,
     },
   });
 
+  await notifyTaggedDoctors(tags.doctors, [], ctx.doctor.nameAr, "post");
   revalidatePostPaths();
   return { success: true };
 }
@@ -123,6 +161,8 @@ export async function updateDoctorPost(
   const media = normalizeMedia(data);
   if ("error" in media) return { success: false, error: media.error };
 
+  const tags = await buildTagSnapshot(data.taggedDoctorIds, ctx.doctor.id);
+
   await prisma.post.update({
     where: { id: postId },
     data: {
@@ -130,9 +170,11 @@ export async function updateDoctorPost(
       imageUrl: media.imageUrl,
       videoUrl: media.videoUrl,
       mediaType: media.mediaType,
+      taggedDoctors: tags.json,
     },
   });
 
+  await notifyTaggedDoctors(tags.doctors, parseTags(post.taggedDoctors), ctx.doctor.nameAr, "post");
   revalidatePostPaths();
   return { success: true };
 }

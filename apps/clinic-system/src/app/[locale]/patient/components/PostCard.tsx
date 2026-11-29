@@ -181,7 +181,7 @@ export default function PostCard({
   }
 
   return (
-    <article className="feed-card mx-3 my-3 overflow-hidden rounded-[26px]">
+    <article className="feed-card overflow-hidden">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3">
         <Link href={profileHref} className="shrink-0 transition active:scale-95">
@@ -226,7 +226,18 @@ export default function PostCard({
         )}
       </div>
 
-      {/* Text first when there's no media; under the header otherwise */}
+      {post.tags.length > 0 && (
+        <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-4 pb-2.5 text-[12.5px]" style={{ color: "var(--text-3)" }}>
+          <span>{ar ? "مع" : "with"}</span>
+          {post.tags.map((t) => (
+            <Link key={t.id} href={`/${locale}/patient/doctor/${t.id}`}
+              className="font-semibold text-indigo-400 hover:text-indigo-300 transition">
+              @{ar ? t.nameAr : t.name}
+            </Link>
+          ))}
+        </div>
+      )}
+
       {post.content && (
         <div className="px-4 pb-3">
           <p
@@ -251,7 +262,7 @@ export default function PostCard({
       {/* Media */}
       {hasMedia && (
         <div
-          className="relative mx-3 overflow-hidden rounded-[20px] bg-black/30 select-none"
+          className="relative overflow-hidden bg-black/30 select-none"
           onDoubleClick={isImage ? handleDoubleTap : undefined}
         >
           <PostMedia

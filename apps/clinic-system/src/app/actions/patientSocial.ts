@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getAppSession } from "@/lib/auth";
 import { getActiveStoryDoctorIds } from "@/app/actions/doctorStories";
+import { parseTags, type TagRef } from "@/lib/doctorTags";
 
 async function requirePatientUser() {
   const session = await getAppSession();
@@ -24,6 +25,7 @@ export type FeedPost = {
   isSaved: boolean;
   isFollowingDoctor: boolean;
   isSuggested?: boolean;
+  tags: TagRef[];
   doctor: {
     id: string;
     name: string;
@@ -49,6 +51,7 @@ function mapPost(
     imageUrl: string | null;
     videoUrl: string | null;
     mediaType: string | null;
+    taggedDoctors?: string | null;
     createdAt: Date;
     doctor: {
       id: string;
@@ -87,6 +90,7 @@ function mapPost(
     isSaved: post.savedBy.length > 0,
     isFollowingDoctor: followingDoctorIds?.has(post.doctor.id) ?? false,
     isSuggested,
+    tags: parseTags(post.taggedDoctors),
     doctor: { ...post.doctor, hasActiveStory: activeStoryIds?.has(post.doctor.id) ?? false },
     comments: post.comments.map((c) => ({
       id: c.id,

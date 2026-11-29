@@ -13,6 +13,7 @@ interface PostRow {
   imageUrl: string | null;
   videoUrl: string | null;
   mediaType: string | null;
+  taggedDoctors?: string | null;
   createdAt: Date | string;
   _count: { likes: number; comments: number; savedBy: number };
 }
