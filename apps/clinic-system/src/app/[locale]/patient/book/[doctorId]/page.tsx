@@ -4,7 +4,8 @@ import { ArrowRight } from "lucide-react";
 import { getPublicDoctorById } from "@/lib/publicDoctors";
 import { requirePatient } from "@/lib/requirePatient";
 import { getPatientProfile, calcAge } from "@/app/actions/patientAuth";
-import DoctorAvatar from "@/components/ui/DoctorAvatar";
+import { getActiveStoryDoctorIds } from "@/app/actions/doctorStories";
+import StoryAvatarButton from "@/components/doctor/StoryAvatarButton";
 import BookingForm from "./BookingForm";
 import ScrollSpacer from "@/components/ui/ScrollSpacer";
 
@@ -19,7 +20,10 @@ export default async function BookingPage({
   const doctor = await getPublicDoctorById(doctorId);
   if (!doctor) notFound();
 
-  const user = await getPatientProfile(session.userId);
+  const [user, activeStoryIds] = await Promise.all([
+    getPatientProfile(session.userId),
+    getActiveStoryDoctorIds([doctor.id]),
+  ]);
   const profile = {
     name: user?.name ?? session.name,
     phone: user?.username ?? session.username,
@@ -44,7 +48,18 @@ export default async function BookingPage({
       <div className="mx-auto max-w-lg px-4 py-8">
         <div className="mb-7 text-center">
           <div className="inline-block mb-4">
-            <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="lg" />
+            <StoryAvatarButton
+              doctor={{
+                id: doctor.id,
+                name: doctor.name,
+                nameAr: doctor.nameAr,
+                logoUrl: doctor.logoUrl,
+                specialtyId: doctor.specialtyId,
+              }}
+              locale={locale}
+              size="lg"
+              hasStory={activeStoryIds.has(doctor.id)}
+            />
           </div>
           <h1 className="text-xl font-black text-white">{ar ? "حجز موعد" : "Book appointment"}</h1>
         </div>

@@ -13,6 +13,7 @@ import { createSecretaryForDoctor, getSecretariesForDoctorPortal, updateDoctorSe
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
+import ShareDoctorProfileButton from "@/components/doctor/ShareDoctorProfileButton";
 import SubscriptionManager from "./SubscriptionManager";
 import type { SubscriptionPricing } from "@/app/actions/subscription";
 
@@ -234,6 +235,13 @@ export default function DoctorSettingsClient({
           {/* ─ PROFILE ─ */}
           {tab === "profile" && (
             <>
+              <ShareDoctorProfileButton
+                doctorId={doctor.id}
+                doctorName={ar ? doctor.nameAr : doctor.name}
+                locale={locale}
+                variant="card"
+              />
+
               {/* Avatar + logo */}
               <FieldCard title={ar ? "الصورة والشعار" : "Photo & logo"}>
                 <div className="flex items-center gap-4">

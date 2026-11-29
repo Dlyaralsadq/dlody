@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { revalidatePath, unstable_cache } from "next/cache";
+import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { getAppSession } from "@/lib/auth";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { saveStoryMediaFile } from "@/lib/postMediaUpload";
@@ -253,6 +253,11 @@ export async function deleteDoctorStory(
 }
 
 function revalidateStoryPaths() {
+  revalidateTag("stories", "default");
   revalidatePath("/[locale]/doctor/posts", "page");
+  revalidatePath("/[locale]/doctor/feed", "page");
   revalidatePath("/[locale]/patient/updates", "page");
+  revalidatePath("/[locale]/patient/explore", "page");
+  revalidatePath("/[locale]/patient/doctor/[id]", "page");
+  revalidatePath("/[locale]/d/[id]", "page");
 }

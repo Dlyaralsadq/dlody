@@ -23,6 +23,8 @@ import { DoctorRatingBadge } from "@/components/ui/DoctorRatingDisplay";
 import type { DoctorRatingStats } from "@/app/actions/doctorRatings";
 import MediaEditor from "@/components/media/MediaEditor";
 import DoctorTagPicker, { type PickedTag } from "@/components/doctor/DoctorTagPicker";
+import ShareDoctorProfileButton from "@/components/doctor/ShareDoctorProfileButton";
+import StoryAvatarButton from "@/components/doctor/StoryAvatarButton";
 
 /* ─── types ─────────────────────────────────────────────────────── */
 interface PostRow {
@@ -42,6 +44,7 @@ function parsePicked(raw: string | null | undefined): PickedTag[] {
 }
 
 type DoctorProfile = {
+  id: string;
   name: string;
   nameAr: string;
   bio: string | null;
@@ -136,9 +139,10 @@ const DoctorPostsClient = forwardRef<
     doctor: DoctorProfile;
     followerCount: number;
     ratingStats: DoctorRatingStats;
+    hasActiveStory?: boolean;
     hideTrigger?: boolean;
   }
->(function DoctorPostsClient({ locale, posts: initial, doctor, followerCount, ratingStats, hideTrigger }, ref) {
+>(function DoctorPostsClient({ locale, posts: initial, doctor, followerCount, ratingStats, hasActiveStory = false, hideTrigger }, ref) {
   const ar = locale === "ar";
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -337,7 +341,19 @@ const DoctorPostsClient = forwardRef<
       {/* ── Profile header ── */}
       <div className="rounded-2xl border border-white/8 bg-white/3 p-5 space-y-4">
         <div className="flex items-start gap-4">
-          <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="xl" round />
+          <StoryAvatarButton
+            doctor={{
+              id: doctor.id,
+              name: doctor.name,
+              nameAr: doctor.nameAr,
+              logoUrl: doctor.logoUrl,
+              specialtyId: doctor.specialtyId,
+            }}
+            locale={locale}
+            size="xl"
+            hasStory={hasActiveStory}
+            profileBase={`/${locale}/doctor/feed?doctor=`}
+          />
           <div className="flex-1 min-w-0">
             <h1 className="text-lg font-black text-white truncate">
               {ar ? doctor.nameAr : doctor.name}
@@ -352,13 +368,21 @@ const DoctorPostsClient = forwardRef<
               </p>
             )}
           </div>
-          <Link
-            href={`/${locale}/doctor/settings`}
-            className="shrink-0 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-white/40 hover:text-white hover:bg-white/5 transition"
-            title={ar ? "تعديل الملف" : "Edit profile"}
-          >
-            <Settings size={16} />
-          </Link>
+          <div className="shrink-0 flex items-center gap-2">
+            <ShareDoctorProfileButton
+              doctorId={doctor.id}
+              doctorName={ar ? doctor.nameAr : doctor.name}
+              locale={locale}
+              variant="icon"
+            />
+            <Link
+              href={`/${locale}/doctor/settings`}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-white/40 hover:text-white hover:bg-white/5 transition"
+              title={ar ? "تعديل الملف" : "Edit profile"}
+            >
+              <Settings size={16} />
+            </Link>
+          </div>
         </div>
 
         {bioText && (
@@ -390,6 +414,13 @@ const DoctorPostsClient = forwardRef<
             </p>
           </div>
         </div>
+
+        <ShareDoctorProfileButton
+          doctorId={doctor.id}
+          doctorName={ar ? doctor.nameAr : doctor.name}
+          locale={locale}
+          variant="card"
+        />
       </div>
 
       {/* ── Compose trigger card ── */}
@@ -452,7 +483,7 @@ const DoctorPostsClient = forwardRef<
               <div key={post.id} className="group feed-card">
                 {/* Post header */}
                 <div className="flex items-center gap-3 px-4 pt-4 pb-3">
-                  <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="sm" round />
+                  <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="sm" round hasStory={hasActiveStory} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-white">{ar ? doctor.nameAr : doctor.name}</p>
                     <p className="text-[11px] text-white/35">{dateStr}</p>

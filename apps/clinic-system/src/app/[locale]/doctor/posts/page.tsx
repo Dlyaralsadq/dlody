@@ -39,6 +39,7 @@ export default async function DoctorPostsPage({
           locale={locale}
           posts={posts}
           doctor={{
+            id: doctor.id,
             name: doctor.name,
             nameAr: doctor.nameAr,
             bio: doctor.bio,

@@ -12,6 +12,7 @@ import {
   getDoctorFollowerCount,
 } from "@/app/actions/patientSocial";
 import DoctorProfileClient from "./DoctorProfileClient";
+import ShareDoctorProfileButton from "@/components/doctor/ShareDoctorProfileButton";
 import { getDoctorRatingStats } from "@/app/actions/doctorRatings";
 import { getActiveStoryDoctorIds } from "@/app/actions/doctorStories";
 import { PATIENT_NAV_SCROLL_PADDING, SCROLL_CONTAINER } from "@/lib/scrollUi";
@@ -61,9 +62,15 @@ export default async function PatientDoctorPage({
         >
           <ArrowRight size={18} className={`text-white/70 ${ar ? "" : "rotate-180"}`} />
         </Link>
-        <span className="text-sm font-bold text-white truncate">
+        <span className="flex-1 text-sm font-bold text-white truncate">
           {ar ? doctor.nameAr : doctor.name}
         </span>
+        <ShareDoctorProfileButton
+          doctorId={doctor.id}
+          doctorName={ar ? doctor.nameAr : doctor.name}
+          locale={locale}
+          variant="icon"
+        />
       </nav>
 
       <div className={`flex-1 min-h-0 ${SCROLL_CONTAINER} ${PATIENT_NAV_SCROLL_PADDING}`}>

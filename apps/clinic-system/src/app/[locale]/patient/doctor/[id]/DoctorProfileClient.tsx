@@ -12,6 +12,7 @@ import {
   Star,
   Grid3X3,
   Info,
+  UserPlus,
 } from "lucide-react";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import FollowButton from "./FollowButton";
@@ -63,6 +64,7 @@ export default function DoctorProfileClient({
   patientId,
   ratingStats,
   initialTab = "posts",
+  viewerMode = "patient",
 }: {
   locale: string;
   doctor: DoctorInfo;
@@ -72,8 +74,10 @@ export default function DoctorProfileClient({
   patientId: string;
   ratingStats: DoctorRatingStats;
   initialTab?: "posts" | "info";
+  viewerMode?: "patient" | "public";
 }) {
   const ar = locale === "ar";
+  const isPublic = viewerMode === "public";
   const [tab, setTab] = useState<"posts" | "info">(initialTab);
   const [showStory, setShowStory] = useState(false);
 
@@ -146,17 +150,38 @@ export default function DoctorProfileClient({
         </div>
 
         <div className="mt-3 space-y-3">
-          <FollowButton
-            doctorId={doctor.id}
-            locale={locale}
-            initialFollowing={following}
-            followerCount={followerCount}
-          />
-          <DoctorRatingForm
-            doctorId={doctor.id}
-            locale={locale}
-            initialStats={ratingStats}
-          />
+          {isPublic ? (
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link
+                href={`/${locale}/patient/login`}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-950/30 transition hover:opacity-95"
+              >
+                <Calendar size={14} />
+                {ar ? "حجز موعد أونلاين" : "Book appointment"}
+              </Link>
+              <Link
+                href={`/${locale}/patient/login`}
+                className="flex items-center justify-center gap-2 rounded-2xl border border-white/12 bg-white/5 py-2.5 text-xs font-bold text-white hover:bg-white/10 transition"
+              >
+                <UserPlus size={14} />
+                {ar ? "متابعة الطبيب" : "Follow doctor"}
+              </Link>
+            </div>
+          ) : (
+            <>
+              <FollowButton
+                doctorId={doctor.id}
+                locale={locale}
+                initialFollowing={following}
+                followerCount={followerCount}
+              />
+              <DoctorRatingForm
+                doctorId={doctor.id}
+                locale={locale}
+                initialStats={ratingStats}
+              />
+            </>
+          )}
         </div>
       </div>
 
@@ -206,6 +231,8 @@ export default function DoctorProfileClient({
                 locale={locale}
                 patientId={patientId}
                 showFollowButton={false}
+                viewer={isPublic ? "doctor" : "patient"}
+                profileBase={isPublic ? `/${locale}/d/` : undefined}
               />
             ))
           )}
@@ -317,7 +344,7 @@ export default function DoctorProfileClient({
               </a>
             )}
             <Link
-              href={`/${locale}/patient/book/${doctor.id}`}
+              href={isPublic ? `/${locale}/patient/login` : `/${locale}/patient/book/${doctor.id}`}
               className={`flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 min-h-[3.25rem] text-sm font-bold text-white hover:opacity-95 transition ${
                 doctor.phone ? "" : "col-span-2"
               }`}
@@ -340,6 +367,7 @@ export default function DoctorProfileClient({
             hasActiveStory: true,
           }}
           locale={locale}
+          profileBase={isPublic ? `/${locale}/d/` : undefined}
           onClose={() => setShowStory(false)}
         />
       )}

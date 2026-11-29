@@ -19,6 +19,7 @@ interface PostRow {
 }
 
 type DoctorProfile = {
+  id: string;
   name: string;
   nameAr: string;
   bio: string | null;
@@ -69,6 +70,7 @@ export default function DoctorPublishHub({
         doctor={doctor}
         followerCount={followerCount}
         ratingStats={ratingStats}
+        hasActiveStory={stories.length > 0}
         hideTrigger
       />
     </div>

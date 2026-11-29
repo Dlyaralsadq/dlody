@@ -8,9 +8,9 @@ interface DoctorAvatarProps {
   specialtyId?: string;
   name?: string;
   size?: "sm" | "md" | "lg" | "xl";
-  /** Fully circular avatar (for stories strip). */
+  /** Fully circular avatar (always circular when hasStory is true). */
   round?: boolean;
-  /** Draw a colored gradient ring around the avatar (doctor has an active story). */
+  /** Draw an Instagram-style gradient story ring around the avatar. */
   hasStory?: boolean;
   className?: string;
 }
@@ -29,6 +29,13 @@ const radiusClasses = {
   xl: "rounded-2xl",
 };
 
+const ringPadClasses = {
+  sm: "p-[2px]",
+  md: "p-[2.5px]",
+  lg: "p-[3px]",
+  xl: "p-[3px]",
+};
+
 export default function DoctorAvatar({
   logoUrl,
   specialtyId,
@@ -44,10 +51,11 @@ export default function DoctorAvatar({
     : name?.[0]?.toUpperCase() ?? "🩺";
   const src = logoUrl?.trim() || null;
   const showImage = src && !imgFailed;
+  const isRound = round || hasStory;
 
   const avatar = (
     <div
-      className={`shrink-0 flex items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-600/80 to-violet-700/80 border border-white/5 ${sizeClasses[size]} ${round ? "rounded-full" : radiusClasses[size]} ${hasStory ? "" : className}`}
+      className={`shrink-0 flex items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-600/80 to-violet-700/80 border border-white/5 ${sizeClasses[size]} ${isRound ? "rounded-full" : radiusClasses[size]} ${hasStory ? "" : className}`}
     >
       {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -66,8 +74,10 @@ export default function DoctorAvatar({
   if (!hasStory) return avatar;
 
   return (
-    <div className={`shrink-0 rounded-full p-[2.5px] bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 ${className}`}>
-      <div className="rounded-full p-[2px] bg-[#060912]">{avatar}</div>
+    <div className={`shrink-0 rounded-full story-ring ${ringPadClasses[size]} ${className}`}>
+      <div className="rounded-full p-[2px]" style={{ background: "var(--bg-root)" }}>
+        {avatar}
+      </div>
     </div>
   );
 }

@@ -7,10 +7,11 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { getActivePlan } from "@/lib/publicDoctors";
 import { getPlatformPostsForDoctor } from "@/app/actions/patientSocial";
-import { getPlatformStoryStrip } from "@/app/actions/doctorStories";
+import { getPlatformStoryStrip, getActiveStoryDoctorIds } from "@/app/actions/doctorStories";
 import PostCard from "../../patient/components/PostCard";
 import DoctorStoriesRow from "../../patient/components/DoctorStoriesRow";
-import DoctorAvatar from "@/components/ui/DoctorAvatar";
+import StoryAvatarButton from "@/components/doctor/StoryAvatarButton";
+import ShareDoctorProfileButton from "@/components/doctor/ShareDoctorProfileButton";
 
 export default async function DoctorPlatformFeedPage({
   params,
@@ -32,7 +33,7 @@ export default async function DoctorPlatformFeedPage({
   if (!plan) redirect(`/${locale}/subscribe`);
 
   const profileBase = `/${locale}/doctor/feed?doctor=`;
-  const [posts, storyDoctors, focused] = await Promise.all([
+  const [posts, storyDoctors, focused, focusedStories] = await Promise.all([
     getPlatformPostsForDoctor(filterId),
     filterId ? Promise.resolve([]) : getPlatformStoryStrip(),
     filterId
@@ -41,6 +42,7 @@ export default async function DoctorPlatformFeedPage({
           select: { id: true, name: true, nameAr: true, bio: true, bioAr: true, logoUrl: true, specialtyId: true, specialty: { select: { name: true, nameAr: true } } },
         })
       : Promise.resolve(null),
+    filterId ? getActiveStoryDoctorIds([filterId]) : Promise.resolve(new Set<string>()),
   ]);
   const Back = ar ? ArrowRight : ArrowLeft;
 
@@ -56,16 +58,36 @@ export default async function DoctorPlatformFeedPage({
           ) : (
             <Globe size={17} className="text-indigo-400" />
           )}
-          <h1 className="text-base font-bold tracking-tight" style={{ color: "var(--text-1)" }}>
+          <h1 className="flex-1 truncate text-base font-bold tracking-tight" style={{ color: "var(--text-1)" }}>
             {focused ? (ar ? focused.nameAr : focused.name) : ar ? "المنصة" : "Platform"}
           </h1>
+          {focused && (
+            <ShareDoctorProfileButton
+              doctorId={focused.id}
+              doctorName={ar ? focused.nameAr : focused.name}
+              locale={locale}
+              variant="icon"
+            />
+          )}
         </header>
 
         <div className="mx-auto w-full min-w-0 max-w-lg">
           {focused && (
-            <div className="flex items-center gap-3 px-4 py-5" style={{ borderBottom: "1px solid var(--border)" }}>
-              <DoctorAvatar logoUrl={focused.logoUrl} specialtyId={focused.specialtyId} size="lg" round />
-              <div className="min-w-0">
+            <div className="flex items-center gap-3.5 px-4 py-5" style={{ borderBottom: "1px solid var(--border)" }}>
+              <StoryAvatarButton
+                doctor={{
+                  id: focused.id,
+                  name: focused.name,
+                  nameAr: focused.nameAr,
+                  logoUrl: focused.logoUrl,
+                  specialtyId: focused.specialtyId,
+                }}
+                locale={locale}
+                size="lg"
+                hasStory={focusedStories.has(focused.id)}
+                profileBase={profileBase}
+              />
+              <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-bold" style={{ color: "var(--text-1)" }}>{ar ? focused.nameAr : focused.name}</p>
                 <p className="text-xs mt-0.5" style={{ color: "var(--text-3)" }}>{ar ? focused.specialty.nameAr : focused.specialty.name}</p>
                 {(ar ? focused.bioAr : focused.bio) && (

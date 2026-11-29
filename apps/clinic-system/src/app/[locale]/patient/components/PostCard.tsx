@@ -29,6 +29,7 @@ import {
 } from "@/app/actions/patientSocial";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import PostMedia from "@/components/ui/PostMedia";
+import StoryViewer from "./StoryViewer";
 
 interface PostCardProps {
   post: FeedPost;
@@ -72,6 +73,7 @@ export default function PostCard({
   const [burst, setBurst] = useState(false);
   const [likePop, setLikePop] = useState(false);
   const [shared, setShared] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
   const burstTimer = useRef<number | null>(null);
 
   const doctorName = ar ? post.doctor.nameAr : post.doctor.name;
@@ -104,7 +106,7 @@ export default function PostCard({
   }
 
   async function handleShare() {
-    const url = `${window.location.origin}${profileHref}`;
+    const url = `${window.location.origin}/${locale}/d/${post.doctor.id}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: doctorName, text: post.content?.slice(0, 120), url });
@@ -193,15 +195,31 @@ export default function PostCard({
     <article className="feed-card overflow-hidden">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3">
-        <Link href={profileHref} className="shrink-0 transition active:scale-95">
-          <DoctorAvatar
-            logoUrl={post.doctor.logoUrl}
-            specialtyId={post.doctor.specialtyId}
-            size="md"
-            round
-            hasStory={post.doctor.hasActiveStory}
-          />
-        </Link>
+        {post.doctor.hasActiveStory ? (
+          <button
+            type="button"
+            onClick={() => setStoryOpen(true)}
+            aria-label={ar ? "عرض القصة" : "View story"}
+            className="shrink-0 transition active:scale-95"
+          >
+            <DoctorAvatar
+              logoUrl={post.doctor.logoUrl}
+              specialtyId={post.doctor.specialtyId}
+              size="md"
+              round
+              hasStory
+            />
+          </button>
+        ) : (
+          <Link href={profileHref} className="shrink-0 transition active:scale-95">
+            <DoctorAvatar
+              logoUrl={post.doctor.logoUrl}
+              specialtyId={post.doctor.specialtyId}
+              size="md"
+              round
+            />
+          </Link>
+        )}
         <div className="flex-1 min-w-0">
           <Link
             href={profileHref}
@@ -459,6 +477,21 @@ export default function PostCard({
             </button>
           </form>}
         </div>
+      )}
+      {storyOpen && (
+        <StoryViewer
+          doctor={{
+            id: post.doctor.id,
+            name: post.doctor.name,
+            nameAr: post.doctor.nameAr,
+            logoUrl: post.doctor.logoUrl,
+            specialtyId: post.doctor.specialtyId,
+            hasActiveStory: true,
+          }}
+          locale={locale}
+          profileBase={base}
+          onClose={() => setStoryOpen(false)}
+        />
       )}
     </article>
   );
