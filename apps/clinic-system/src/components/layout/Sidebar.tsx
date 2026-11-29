@@ -8,9 +8,9 @@ import { getSpecialtyIcon } from "@/lib/specialtyIcons";
 import ScrollSpacer from "@/components/ui/ScrollSpacer";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
 
-interface SidebarProps { locale: string; isOpen: boolean; onClose: () => void; role?: string; doctorSpecialty?: string; doctorLogoUrl?: string | null; recurringPatientsEnabled?: boolean; recurringCount?: number; supportUnread?: number; }
+interface SidebarProps { locale: string; isOpen: boolean; onClose: () => void; role?: string; doctorSpecialty?: string; doctorLogoUrl?: string | null; recurringPatientsEnabled?: boolean; recurringCount?: number; supportUnread?: number; clinicEnabled?: boolean; }
 
-export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorSpecialty, doctorLogoUrl, recurringPatientsEnabled = true, recurringCount, supportUnread = 0 }: SidebarProps) {
+export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorSpecialty, doctorLogoUrl, recurringPatientsEnabled = true, recurringCount, supportUnread = 0, clinicEnabled = true }: SidebarProps) {
   const tn = useTranslations("nav");
   const ta = useTranslations("admin");
   const td = useTranslations("doctorPortal");
@@ -29,7 +29,7 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
     },
   ];
   const doctorNav = [
-    {
+    ...(!clinicEnabled ? [] : [{
       section: ar ? "العيادة" : "Clinic",
       items: [
         { href: `/${locale}/doctor`, icon: LayoutDashboard, label: ar ? "لوحة الطبيب" : "Dashboard", exact: true },
@@ -40,7 +40,7 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
         { href: `/${locale}/clinic/reports`, icon: BarChart3, label: ar ? "التقارير" : "Reports" },
         ...(recurringPatientsEnabled ? [{ href: `/${locale}/doctor/recurring`, icon: Users, label: recurringCount && recurringCount > 0 ? (ar ? `المرضى الدائمون (${recurringCount})` : `Recurring (${recurringCount})`) : (ar ? "المرضى الدائمون" : "Recurring") }] : []),
       ],
-    },
+    }]),
     {
       section: ar ? "الحساب" : "Account",
       items: [

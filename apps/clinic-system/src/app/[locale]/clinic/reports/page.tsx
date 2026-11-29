@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import ReminderPanel from "@/components/clinic/ReminderPanel";
 import { clinicDoctorIdForSession } from "@/lib/clinicAccess";
-import { hasActiveSubscription } from "@/lib/publicDoctors";
+import { getActivePlan } from "@/lib/publicDoctors";
 import { getClinicReport, getTomorrowReminders } from "@/app/actions/clinicInsights";
 import { prisma } from "@/lib/prisma";
 
@@ -19,7 +19,7 @@ export default async function ClinicReportsPage({
   if (!doctorId || (session.role !== "doctor" && session.role !== "secretary")) {
     redirect(`/${locale}/login`);
   }
-  if (!(await hasActiveSubscription(doctorId))) redirect(`/${locale}/subscribe`);
+  if ((await getActivePlan(doctorId)) !== "full") redirect(`/${locale}/subscribe`);
 
   const [report, reminders, doctor] = await Promise.all([
     getClinicReport(doctorId),

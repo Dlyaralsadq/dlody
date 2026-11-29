@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { hashPassword } from "@/lib/auth";
 import { generateId } from "@/lib/utils";
 import { normalizeAccountEmail } from "@/lib/realEmail";
@@ -310,6 +310,7 @@ export async function activateDoctorSubscription(
     await prisma.user.update({ where: { id: doctor.userId }, data: { isActive: true } });
   }
 
+  revalidateTag("subscriptions", "default");
   revalidatePath("/[locale]/admin", "layout");
   return { success: true };
 }

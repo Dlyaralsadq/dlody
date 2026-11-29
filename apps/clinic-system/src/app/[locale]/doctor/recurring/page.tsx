@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getDoctorByUserId, getDoctorTreatmentTypes } from "@/app/actions/doctorPortal";
 import { getAdminUserId, getUnreadCount } from "@/app/actions/messages";
-import { hasActiveSubscription } from "@/lib/publicDoctors";
+import { getActivePlan } from "@/lib/publicDoctors";
 import { prisma } from "@/lib/prisma";
 import RecurringPatientsClient from "./RecurringPatientsClient";
 import TreatmentTypesManager from "./TreatmentTypesManager";
@@ -19,8 +19,9 @@ export default async function RecurringPatientsPage({ params }: { params: Promis
   const doctor = await getDoctorByUserId(session.userId);
   if (!doctor) redirect(`/${locale}/login`);
 
-  const subscribed = await hasActiveSubscription(doctor.id);
-  if (!subscribed) redirect(`/${locale}/subscribe`);
+  const plan = await getActivePlan(doctor.id);
+  if (plan !== "full") redirect(plan === "basic" ? `/${locale}/doctor/posts` : `/${locale}/subscribe`);
+  const subscribed = true;
 
   if (doctor.recurringPatientsEnabled === false) {
     redirect(`/${locale}/doctor`);

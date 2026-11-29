@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAppSession } from "@/lib/auth";
 import { sendMessage, getAdminUserId } from "./messages";
 
@@ -58,6 +58,7 @@ export async function setDoctorSubscription(
     update: { expiresAt, plan, notified: false },
     create: { doctorId, expiresAt, plan, notified: false },
   });
+  revalidateTag("subscriptions", "default");
   revalidatePath("/[locale]/admin", "layout");
   return { success: true };
 }

@@ -42,6 +42,7 @@ export default async function DoctorSettingsPage({
       doctorSpecialty={doctor.specialty.name}
       doctorLogoUrl={doctor.logoUrl}
       recurringPatientsEnabled={doctor.recurringPatientsEnabled ?? true}
+      clinicEnabled={activePlan === "full"}
       userId={subscribed ? session.userId : undefined}
       messages={messages as any}
       unreadCount={unreadCount}

@@ -4,7 +4,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { getAllAppointmentsForArchive } from "@/app/actions/clinic";
 import { getAdminUserId, getUnreadCount } from "@/app/actions/messages";
-import { hasActiveSubscription } from "@/lib/publicDoctors";
+import { getActivePlan } from "@/lib/publicDoctors";
 import DoctorAppointmentsArchiveClient from "./DoctorAppointmentsArchiveClient";
 
 export default async function DoctorAppointmentsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -16,8 +16,9 @@ export default async function DoctorAppointmentsPage({ params }: { params: Promi
   const doctor = await getDoctorByUserId(session.userId);
   if (!doctor) redirect(`/${locale}/login`);
 
-  const subscribed = await hasActiveSubscription(doctor.id);
-  if (!subscribed) redirect(`/${locale}/subscribe`);
+  const plan = await getActivePlan(doctor.id);
+  if (plan !== "full") redirect(plan === "basic" ? `/${locale}/doctor/posts` : `/${locale}/subscribe`);
+  const subscribed = true;
 
   const [{ completed, pending }, adminUserId, unreadCount] = await Promise.all([
     getAllAppointmentsForArchive(doctor.id) as Promise<{ completed: any[]; pending: any[] }>,

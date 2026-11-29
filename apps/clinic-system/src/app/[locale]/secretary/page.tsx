@@ -4,7 +4,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getAllUpcomingAppointments, getDoctorForDisplay, getTodaySyncedQueue } from "@/app/actions/clinic";
 import { getSpecialtyConfig } from "@/lib/specialtyConfig";
 import { getDoctorByUserId, getDoctorPatients } from "@/app/actions/doctorPortal";
-import { hasActiveSubscription } from "@/lib/publicDoctors";
+import { getActivePlan } from "@/lib/publicDoctors";
 import SecretaryClient from "./SecretaryClient";
 import { prisma } from "@/lib/prisma";
 
@@ -25,7 +25,7 @@ export default async function SecretaryPage({ params }: { params: Promise<{ loca
 
   if (!doctorId) redirect(`/${locale}/login`);
 
-  const subscribed = await hasActiveSubscription(doctorId);
+  const subscribed = (await getActivePlan(doctorId)) === "full";
   if (!subscribed) redirect(`/${locale}/subscribe`);
 
   const [appointments, todayQueue, patients] = await Promise.all([

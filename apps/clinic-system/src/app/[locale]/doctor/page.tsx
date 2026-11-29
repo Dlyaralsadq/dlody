@@ -5,7 +5,7 @@ import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { getTodaySyncedQueue, getSecretaryDeletedAppointments } from "@/app/actions/clinic";
 import { getMessagesForUser, getUnreadCount, getAdminUserId } from "@/app/actions/messages";
 import { getSpecialtyConfig } from "@/lib/specialtyConfig";
-import { hasActiveSubscription } from "@/lib/publicDoctors";
+import { getActivePlan } from "@/lib/publicDoctors";
 import DoctorClinicClient from "./DoctorClinicClient";
 import ReminderPanel from "@/components/clinic/ReminderPanel";
 import { getTomorrowReminders } from "@/app/actions/clinicInsights";
@@ -21,8 +21,9 @@ export default async function DoctorPage({ params }: { params: Promise<{ locale:
 
   // Gate full clinic management behind active subscription.
   // Doctor settings (profile/location) are always accessible.
-  const subscribed = await hasActiveSubscription(doctor.id);
-  if (!subscribed) redirect(`/${locale}/subscribe`);
+  const plan = await getActivePlan(doctor.id);
+  if (plan !== "full") redirect(plan === "basic" ? `/${locale}/doctor/posts` : `/${locale}/subscribe`);
+  const subscribed = true;
 
   const [queue, recurringCount, messages, unreadCount, adminUserId, deletedBySecretary, reminders] = await Promise.all([
     getTodaySyncedQueue(doctor.id),
