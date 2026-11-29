@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getDoctorByUserId, getSecretariesForDoctorPortal } from "@/app/actions/doctorPortal";
 import { getMessagesForUser, getUnreadCount, getAdminUserId } from "@/app/actions/messages";
-import { hasActiveSubscription } from "@/lib/publicDoctors";
+import { hasActiveSubscription, getActivePlan } from "@/lib/publicDoctors";
 import { getContactVerificationStatus } from "@/app/actions/contactVerification";
 import { prisma } from "@/lib/prisma";
 import DoctorSettingsClient from "./DoctorSettingsClient";
@@ -20,7 +20,10 @@ export default async function DoctorSettingsPage({
   const doctor = await getDoctorByUserId(session.userId);
   if (!doctor) redirect(`/${locale}/login`);
 
-  const subscribed = await hasActiveSubscription(doctor.id);
+  const [subscribed, activePlan] = await Promise.all([
+    hasActiveSubscription(doctor.id),
+    getActivePlan(doctor.id),
+  ]);
 
   const [specialties, messages, unreadCount, adminUserId, secretaries, contactStatus] = await Promise.all([
     prisma.specialty.findMany({ where: { isActive: true }, orderBy: { nameAr: "asc" } }),
@@ -48,8 +51,8 @@ export default async function DoctorSettingsPage({
         <div className="mb-4 flex items-center justify-between rounded-2xl border border-amber-500/20 bg-amber-500/8 px-4 py-3">
           <p className="text-sm text-amber-300">
             {locale === "ar"
-              ? "أنت على الخطة المجانية — أكمل بياناتك لتظهر للمرضى على الخريطة"
-              : "You're on the free plan — complete your profile to appear on the patient map"}
+              ? "لا يوجد اشتراك نشط — تواصل مع مدير النظام لتفعيل الاشتراك"
+              : "No active subscription — contact the admin to activate your plan"}
           </p>
         </div>
       )}
@@ -58,6 +61,7 @@ export default async function DoctorSettingsPage({
         specialties={specialties}
         locale={locale}
         isSubscribed={subscribed}
+        subscriptionPlan={activePlan}
         secretaries={secretaries}
         contactStatus={contactStatus}
       />

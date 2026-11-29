@@ -1,8 +1,13 @@
 "use client";
 
-import { useState, useRef, forwardRef, useImperativeHandle } from "react";
+import { useState, useRef, forwardRef, useImperativeHandle, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Pencil, Trash2, X, Check, Camera, Film, Loader2, Star, Settings } from "lucide-react";
+import {
+  Pencil, Trash2, X, Camera, Film, Loader2, Star, Settings,
+  Heart, MessageCircle, Bookmark, ChevronRight, Lightbulb,
+  Megaphone, RefreshCw, Stethoscope, Image as ImageIcon, Video,
+  CheckCircle2, AlertCircle, MoreHorizontal,
+} from "lucide-react";
 import {
   createDoctorPost,
   updateDoctorPost,
@@ -10,7 +15,7 @@ import {
   uploadDoctorPostMedia,
 } from "@/app/actions/doctorPosts";
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { ar as arLocale } from "date-fns/locale";
 import PostMedia from "@/components/ui/PostMedia";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
@@ -18,6 +23,7 @@ import { DoctorRatingBadge } from "@/components/ui/DoctorRatingDisplay";
 import type { DoctorRatingStats } from "@/app/actions/doctorRatings";
 import MediaEditor from "@/components/media/MediaEditor";
 
+/* ─── types ─────────────────────────────────────────────────────── */
 interface PostRow {
   id: string;
   content: string;
@@ -54,10 +60,67 @@ const emptyMedia = (): MediaState => ({
   previewName: "",
 });
 
+/* ─── post categories ────────────────────────────────────────────── */
+const POST_CATEGORIES = [
+  {
+    id: "tip",
+    icon: Lightbulb,
+    labelAr: "نصيحة طبية",
+    labelEn: "Medical Tip",
+    placeholderAr: "شارك نصيحة أو معلومة طبية مفيدة مع مرضاك...",
+    placeholderEn: "Share a useful medical tip or health advice...",
+    color: "text-amber-300",
+    bg: "bg-amber-500/15",
+    border: "border-amber-500/40",
+    activeBg: "bg-amber-500/20",
+  },
+  {
+    id: "announcement",
+    icon: Megaphone,
+    labelAr: "إعلان",
+    labelEn: "Announcement",
+    placeholderAr: "أعلن عن تغيير في مواعيد العيادة أو خبر مهم...",
+    placeholderEn: "Announce clinic hours changes or important news...",
+    color: "text-blue-300",
+    bg: "bg-blue-500/15",
+    border: "border-blue-500/40",
+    activeBg: "bg-blue-500/20",
+  },
+  {
+    id: "update",
+    icon: RefreshCw,
+    labelAr: "تحديث",
+    labelEn: "Update",
+    placeholderAr: "شارك تحديثاً جديداً عن عيادتك أو خدماتك...",
+    placeholderEn: "Share a new update about your clinic or services...",
+    color: "text-violet-300",
+    bg: "bg-violet-500/15",
+    border: "border-violet-500/40",
+    activeBg: "bg-violet-500/20",
+  },
+  {
+    id: "general",
+    icon: Stethoscope,
+    labelAr: "عام",
+    labelEn: "General",
+    placeholderAr: "اكتب ما تريد مشاركته مع مرضاك...",
+    placeholderEn: "Write what you'd like to share with your patients...",
+    color: "text-emerald-300",
+    bg: "bg-emerald-500/15",
+    border: "border-emerald-500/40",
+    activeBg: "bg-emerald-500/20",
+  },
+] as const;
+
+type CategoryId = "tip" | "announcement" | "update" | "general";
+
+const MAX_CHARS = 1000;
+
 export interface DoctorPostsClientHandle {
   openNewPost: () => void;
 }
 
+/* ─── main component ─────────────────────────────────────────────── */
 const DoctorPostsClient = forwardRef<
   DoctorPostsClientHandle,
   {
@@ -72,40 +135,86 @@ const DoctorPostsClient = forwardRef<
   const ar = locale === "ar";
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
   const [posts, setPosts] = useState(initial);
-  const [showForm, setShowForm] = useState(false);
+  const [showComposer, setShowComposer] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [content, setContent] = useState("");
+  const [category, setCategory] = useState<CategoryId>("general");
   const [media, setMedia] = useState<MediaState>(emptyMedia());
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [editorFile, setEditorFile] = useState<File | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   useImperativeHandle(ref, () => ({
-    openNewPost: () => setShowForm(true),
+    openNewPost: () => openComposer(),
   }));
 
-  const bioText = ar ? (doctor.bioAr ?? doctor.bio) : (doctor.bio ?? doctor.bioAr);
+  /* ── auto-focus textarea when composer opens ── */
+  useEffect(() => {
+    if (showComposer) {
+      setTimeout(() => textareaRef.current?.focus(), 120);
+    }
+  }, [showComposer]);
 
-  function resetForm() {
-    setContent("");
-    setMedia(emptyMedia());
-    setEditingId(null);
-    setShowForm(false);
+  /* ── close post menu on outside click ── */
+  useEffect(() => {
+    if (!openMenuId) return;
+    const handler = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest("[data-post-menu]")) setOpenMenuId(null);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [openMenuId]);
+
+  /* ── lock body scroll when composer is open ── */
+  useEffect(() => {
+    if (showComposer) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [showComposer]);
+
+  const bioText = ar ? (doctor.bioAr ?? doctor.bio) : (doctor.bio ?? doctor.bioAr);
+  const activeCat = POST_CATEGORIES.find(c => c.id === category)!;
+
+  function openComposer(post?: PostRow) {
+    if (post) {
+      setEditingId(post.id);
+      setContent(post.content);
+      setMedia({
+        imageUrl: post.mediaType === "video" ? "" : (post.imageUrl ?? ""),
+        videoUrl: post.videoUrl ?? "",
+        mediaType: (post.mediaType as "image" | "video" | null) ?? null,
+        previewName: post.mediaType === "video"
+          ? (ar ? "فيديو مرفق" : "Attached video")
+          : post.imageUrl ? (ar ? "صورة مرفقة" : "Attached image") : "",
+      });
+      setCategory("general");
+    } else {
+      setEditingId(null);
+      setContent("");
+      setMedia(emptyMedia());
+      setCategory("general");
+    }
     setError("");
+    setShowComposer(true);
   }
 
-  function startEdit(post: PostRow) {
-    setEditingId(post.id);
-    setContent(post.content);
-    setMedia({
-      imageUrl: post.mediaType === "video" ? "" : (post.imageUrl ?? ""),
-      videoUrl: post.videoUrl ?? "",
-      mediaType: (post.mediaType as "image" | "video" | null) ?? (post.videoUrl ? "video" : post.imageUrl ? "image" : null),
-      previewName: post.mediaType === "video" ? (ar ? "فيديو مرفق" : "Attached video") : post.imageUrl ? (ar ? "صورة مرفقة" : "Attached image") : "",
-    });
-    setShowForm(true);
+  function closeComposer() {
+    setShowComposer(false);
+    setEditingId(null);
+    setContent("");
+    setMedia(emptyMedia());
+    setCategory("general");
+    setError("");
+    if (fileRef.current) fileRef.current.value = "";
   }
 
   function clearMedia() {
@@ -116,7 +225,6 @@ const DoctorPostsClient = forwardRef<
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-
     setError("");
 
     const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
@@ -128,7 +236,6 @@ const DoctorPostsClient = forwardRef<
     }
 
     if (isImage) {
-      // Open the editor before uploading; user can also skip straight to upload.
       setEditorFile(file);
       return;
     }
@@ -157,19 +264,9 @@ const DoctorPostsClient = forwardRef<
       }
 
       if (data.mediaType === "video") {
-        setMedia({
-          imageUrl: "",
-          videoUrl: data.url!,
-          mediaType: "video",
-          previewName: file.name,
-        });
+        setMedia({ imageUrl: "", videoUrl: data.url!, mediaType: "video", previewName: file.name });
       } else {
-        setMedia({
-          imageUrl: data.url!,
-          videoUrl: "",
-          mediaType: "image",
-          previewName: file.name,
-        });
+        setMedia({ imageUrl: data.url!, videoUrl: "", mediaType: "image", previewName: file.name });
       }
     } catch {
       setError(ar ? "فشل رفع الملف" : "File upload failed");
@@ -177,13 +274,13 @@ const DoctorPostsClient = forwardRef<
     setUploading(false);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleSubmit() {
+    if (!content.trim()) return;
     setBusy(true);
     setError("");
 
     const payload = {
-      content,
+      content: content.trim(),
       imageUrl: media.mediaType === "image" ? media.imageUrl : undefined,
       videoUrl: media.mediaType === "video" ? media.videoUrl : undefined,
       mediaType: media.mediaType,
@@ -194,7 +291,7 @@ const DoctorPostsClient = forwardRef<
       : await createDoctorPost(payload);
 
     if (r.success) {
-      resetForm();
+      closeComposer();
       router.refresh();
     } else {
       const errMap: Record<string, string> = {
@@ -218,9 +315,14 @@ const DoctorPostsClient = forwardRef<
     setBusy(false);
   }
 
+  const charCount = content.length;
+  const isOverLimit = charCount > MAX_CHARS;
+  const canPublish = content.trim().length > 0 && !isOverLimit && !uploading && !busy;
+
   return (
     <div className="space-y-5">
-      {/* Profile header */}
+
+      {/* ── Profile header ── */}
       <div className="rounded-2xl border border-white/8 bg-white/3 p-5 space-y-4">
         <div className="flex items-start gap-4">
           <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="xl" round />
@@ -278,169 +380,134 @@ const DoctorPostsClient = forwardRef<
         </div>
       </div>
 
+      {/* ── Compose trigger card ── */}
+      {!hideTrigger && (
+        <button
+          type="button"
+          onClick={() => openComposer()}
+          className="w-full flex items-center gap-3 rounded-2xl border border-white/8 bg-white/3 hover:bg-white/5 transition px-4 py-3 text-start"
+        >
+          <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="sm" round />
+          <span className="flex-1 text-sm text-white/30">
+            {ar ? "شارك نصيحة أو إعلاناً مع مرضاك..." : "Share a tip or update with your patients..."}
+          </span>
+          <span className="shrink-0 flex items-center gap-1.5 rounded-xl bg-indigo-600/20 border border-indigo-500/30 px-3 py-1.5 text-xs font-semibold text-indigo-300">
+            <ImageIcon size={12} />
+            {ar ? "نشر" : "Post"}
+          </span>
+        </button>
+      )}
+
+      {/* ── Posts section header ── */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-bold text-white">
             {ar ? "المنشورات" : "Posts"}
           </h2>
           <p className="text-xs text-white/40 mt-0.5">
-            {ar ? "شارك نصائح وتحديثات مع مرضاك" : "Share tips and updates with your patients"}
+            {posts.length > 0
+              ? `${posts.length} ${ar ? "منشور" : "posts"}`
+              : (ar ? "لا منشورات بعد" : "No posts yet")}
           </p>
         </div>
-        {!showForm && !hideTrigger && (
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition"
-          >
-            <Plus size={16} />
-            {ar ? "منشور جديد" : "New post"}
-          </button>
-        )}
       </div>
 
-      {showForm && (
-        <form onSubmit={handleSubmit} className="rounded-2xl border border-white/10 bg-white/3 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-white">
-              {editingId ? (ar ? "تعديل المنشور" : "Edit post") : ar ? "منشور جديد" : "New post"}
-            </h2>
-            <button type="button" onClick={resetForm} className="text-white/40 hover:text-white">
-              <X size={18} />
-            </button>
-          </div>
-
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            rows={4}
-            placeholder={ar ? "اكتب محتوى المنشور..." : "Write your post..."}
-            className="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-white placeholder:text-white/25 outline-none focus:border-indigo-500/50 resize-none"
-            required
-          />
-
-          {/* Media upload */}
-          <div className="rounded-xl border border-dashed border-white/15 bg-white/2 p-4 space-y-3">
-            <p className="text-xs text-white/40">
-              {ar ? "أرفق صورة أو فيديو (اختياري)" : "Attach a photo or video (optional)"}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={() => fileRef.current?.click()}
-                className="flex items-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/30 px-4 py-2.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/25 transition disabled:opacity-50"
-              >
-                {uploading ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
-                {uploading
-                  ? (ar ? "جاري الرفع..." : "Uploading...")
-                  : (ar ? "اختر صورة / فيديو" : "Choose photo / video")}
-              </button>
-              {media.mediaType && (
-                <button
-                  type="button"
-                  onClick={clearMedia}
-                  className="flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-xs text-rose-400 hover:bg-rose-500/20 transition"
-                >
-                  <X size={12} />
-                  {ar ? "إزالة المرفق" : "Remove attachment"}
-                </button>
-              )}
-            </div>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-            {media.mediaType && (
-              <div className="space-y-2">
-                <p className="flex items-center gap-1.5 text-[11px] text-white/50">
-                  {media.mediaType === "video" ? <Film size={12} /> : <Camera size={12} />}
-                  {media.previewName}
-                </p>
-                <PostMedia
-                  imageUrl={media.mediaType === "image" ? media.imageUrl : null}
-                  videoUrl={media.mediaType === "video" ? media.videoUrl : null}
-                  mediaType={media.mediaType}
-                  locale={locale}
-                  className="w-full max-h-48 rounded-xl border border-white/10 object-cover"
-                />
-              </div>
-            )}
-            <p className="text-[10px] text-white/25">
-              {ar ? "صور: JPG, PNG, WebP, GIF — فيديو: MP4, WebM (حتى 25MB)" : "Images: JPG, PNG, WebP, GIF — Video: MP4, WebM (up to 25MB)"}
-            </p>
-          </div>
-
-          {error && <p className="text-xs text-rose-400">{error}</p>}
-
-          <div className="flex gap-2 justify-end">
-            <button
-              type="button"
-              onClick={resetForm}
-              className="rounded-xl px-4 py-2 text-sm text-white/50 hover:text-white transition"
-            >
-              {ar ? "إلغاء" : "Cancel"}
-            </button>
-            <button
-              type="submit"
-              disabled={busy || uploading}
-              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition"
-            >
-              <Check size={15} />
-              {ar ? "نشر" : "Publish"}
-            </button>
-          </div>
-        </form>
-      )}
-
+      {/* ── Posts list ── */}
       {posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center">
+        <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center space-y-3">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5">
+            <Stethoscope size={24} className="text-white/25" />
+          </div>
           <p className="text-sm text-white/30">
-            {ar ? "لا منشورات بعد — أنشئ أول منشور" : "No posts yet — create your first one"}
+            {ar ? "لا منشورات بعد — شارك أول نصيحة طبية" : "No posts yet — share your first medical tip"}
           </p>
+          <button
+            onClick={() => openComposer()}
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/30 px-4 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/25 transition"
+          >
+            {ar ? "أنشئ منشوراً الآن" : "Create a post now"}
+            <ChevronRight size={12} />
+          </button>
         </div>
       ) : (
         <div className="space-y-3">
           {posts.map((post) => {
-            const dateStr = format(new Date(post.createdAt), "d MMM yyyy HH:mm", {
+            const dateStr = formatDistanceToNow(new Date(post.createdAt), {
+              addSuffix: true,
               locale: ar ? arLocale : undefined,
             });
             return (
-              <div key={post.id} className="rounded-2xl border border-white/8 bg-white/3 p-4">
-                <p className="text-sm text-white/80 whitespace-pre-wrap leading-relaxed">{post.content}</p>
-                <PostMedia
-                  imageUrl={post.imageUrl}
-                  videoUrl={post.videoUrl}
-                  mediaType={post.mediaType}
-                  locale={locale}
-                  className="mt-3 w-full max-h-48 rounded-xl object-cover border border-white/5"
-                />
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/5">
-                  <div className="flex gap-4 text-xs text-white/40">
-                    <span>{post._count.likes} {ar ? "إعجاب" : "likes"}</span>
-                    <span>{post._count.comments} {ar ? "تعليق" : "comments"}</span>
-                    <span>{post._count.savedBy} {ar ? "حفظ" : "saves"}</span>
-                    <span className="text-white/25">{dateStr}</span>
+              <div key={post.id} className="group rounded-2xl border border-white/8 bg-white/3 overflow-hidden">
+                {/* Post header */}
+                <div className="flex items-center gap-3 px-4 pt-4 pb-3">
+                  <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="sm" round />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-white">{ar ? doctor.nameAr : doctor.name}</p>
+                    <p className="text-[11px] text-white/35">{dateStr}</p>
                   </div>
-                  <div className="flex gap-2">
+                  {/* Actions menu */}
+                  <div className="relative" data-post-menu>
                     <button
-                      onClick={() => startEdit(post)}
-                      className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-white/50 hover:text-indigo-400 hover:bg-white/5 transition"
+                      onClick={() => setOpenMenuId(openMenuId === post.id ? null : post.id)}
+                      className="flex h-8 w-8 items-center justify-center rounded-xl text-white/30 hover:text-white hover:bg-white/8 transition opacity-0 group-hover:opacity-100"
                     >
-                      <Pencil size={12} />
-                      {ar ? "تعديل" : "Edit"}
+                      <MoreHorizontal size={16} />
                     </button>
-                    <button
-                      onClick={() => handleDelete(post.id)}
-                      disabled={busy}
-                      className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-white/50 hover:text-rose-400 hover:bg-white/5 transition"
-                    >
-                      <Trash2 size={12} />
-                      {ar ? "حذف" : "Delete"}
-                    </button>
+                    {openMenuId === post.id && (
+                      <div className="absolute end-0 z-20 mt-1 w-36 overflow-hidden rounded-xl border border-white/10 bg-[#141829] shadow-2xl">
+                        <button
+                          onClick={() => { setOpenMenuId(null); openComposer(post); }}
+                          className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs text-white/70 hover:bg-white/8 transition"
+                        >
+                          <Pencil size={13} />
+                          {ar ? "تعديل المنشور" : "Edit post"}
+                        </button>
+                        <button
+                          onClick={() => { setOpenMenuId(null); handleDelete(post.id); }}
+                          disabled={busy}
+                          className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs text-rose-400 hover:bg-rose-500/10 transition"
+                        >
+                          <Trash2 size={13} />
+                          {ar ? "حذف المنشور" : "Delete post"}
+                        </button>
+                      </div>
+                    )}
                   </div>
+                </div>
+
+                {/* Content */}
+                <p className="px-4 pb-3 text-sm text-white/80 whitespace-pre-wrap leading-relaxed">
+                  {post.content}
+                </p>
+
+                {/* Media */}
+                {(post.imageUrl || post.videoUrl) && (
+                  <PostMedia
+                    imageUrl={post.imageUrl}
+                    videoUrl={post.videoUrl}
+                    mediaType={post.mediaType}
+                    locale={locale}
+                    className="w-full max-h-72 object-cover border-t border-white/5"
+                  />
+                )}
+
+                {/* Stats footer */}
+                <div className="flex items-center gap-4 px-4 py-3 border-t border-white/5">
+                  <div className="flex items-center gap-1.5 text-xs text-white/35">
+                    <Heart size={13} />
+                    <span>{post._count.likes}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-white/35">
+                    <MessageCircle size={13} />
+                    <span>{post._count.comments}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-white/35">
+                    <Bookmark size={13} />
+                    <span>{post._count.savedBy}</span>
+                  </div>
+                  <span className="ms-auto text-[10px] text-white/20">
+                    {format(new Date(post.createdAt), "d MMM yyyy", { locale: ar ? arLocale : undefined })}
+                  </span>
                 </div>
               </div>
             );
@@ -448,6 +515,213 @@ const DoctorPostsClient = forwardRef<
         </div>
       )}
 
+      {/* ══════════════════════════════════════════════════════════
+          COMPOSER OVERLAY — full-screen on mobile, modal on desktop
+      ══════════════════════════════════════════════════════════ */}
+      {showComposer && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={closeComposer}
+          />
+
+          {/* Composer panel */}
+          <div
+            className="relative z-10 w-full sm:max-w-lg sm:mx-4 flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden"
+            style={{
+              background: "linear-gradient(180deg, #131726 0%, #0e1220 100%)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              maxHeight: "92dvh",
+            }}
+          >
+            {/* ── Drag handle (mobile) ── */}
+            <div className="sm:hidden flex justify-center pt-3 pb-1 shrink-0">
+              <div className="h-1 w-10 rounded-full bg-white/15" />
+            </div>
+
+            {/* ── Header ── */}
+            <div className="flex items-center gap-3 px-4 py-3 border-b border-white/8 shrink-0">
+              <button
+                type="button"
+                onClick={closeComposer}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white/40 hover:text-white hover:bg-white/8 transition"
+              >
+                <X size={18} />
+              </button>
+              <h2 className="flex-1 text-sm font-bold text-white">
+                {editingId
+                  ? (ar ? "تعديل المنشور" : "Edit post")
+                  : (ar ? "منشور جديد" : "New post")}
+              </h2>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!canPublish}
+                className={`flex items-center gap-2 rounded-xl px-4 py-1.5 text-sm font-bold transition ${
+                  canPublish
+                    ? "bg-indigo-600 hover:bg-indigo-500 text-white"
+                    : "bg-white/8 text-white/25 cursor-not-allowed"
+                }`}
+              >
+                {busy ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <CheckCircle2 size={14} />
+                )}
+                {ar ? "نشر" : "Publish"}
+              </button>
+            </div>
+
+            {/* ── Scrollable body ── */}
+            <div className="flex-1 overflow-y-auto min-h-0">
+
+              {/* Category chips */}
+              <div className="px-4 pt-4 pb-2">
+                <p className="text-[11px] text-white/35 mb-2.5">
+                  {ar ? "نوع المنشور" : "Post type"}
+                </p>
+                <div className="flex gap-2 flex-wrap">
+                  {POST_CATEGORIES.map((cat) => {
+                    const Icon = cat.icon;
+                    const isActive = category === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setCategory(cat.id as CategoryId)}
+                        className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                          isActive
+                            ? `${cat.activeBg} ${cat.border} ${cat.color}`
+                            : "border-white/8 bg-white/3 text-white/40 hover:border-white/15 hover:text-white/60"
+                        }`}
+                      >
+                        <Icon size={12} />
+                        {ar ? cat.labelAr : cat.labelEn}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Doctor identity row */}
+              <div className="flex items-center gap-3 px-4 py-3">
+                <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="md" round />
+                <div>
+                  <p className="text-sm font-semibold text-white">{ar ? doctor.nameAr : doctor.name}</p>
+                  <p className="text-[11px] text-white/40">{ar ? doctor.specialtyAr : doctor.specialtyEn}</p>
+                </div>
+              </div>
+
+              {/* Textarea */}
+              <div className="px-4 pb-3">
+                <textarea
+                  ref={textareaRef}
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  rows={6}
+                  placeholder={ar ? activeCat.placeholderAr : activeCat.placeholderEn}
+                  className="w-full rounded-2xl bg-white/5 border border-white/8 px-4 py-3.5 text-sm text-white placeholder:text-white/20 outline-none focus:border-indigo-500/40 focus:bg-white/7 resize-none transition leading-relaxed"
+                  style={{ minHeight: "140px" }}
+                />
+                {/* Char counter */}
+                <div className="flex items-center justify-end mt-2">
+                  <span className={`text-[11px] tabular-nums ${
+                    isOverLimit ? "text-rose-400" : charCount > MAX_CHARS * 0.8 ? "text-amber-400" : "text-white/25"
+                  }`}>
+                    {charCount} / {MAX_CHARS}
+                  </span>
+                </div>
+              </div>
+
+              {/* Media preview */}
+              {media.mediaType && (
+                <div className="mx-4 mb-3 relative rounded-2xl overflow-hidden border border-white/10">
+                  <PostMedia
+                    imageUrl={media.mediaType === "image" ? media.imageUrl : null}
+                    videoUrl={media.mediaType === "video" ? media.videoUrl : null}
+                    mediaType={media.mediaType}
+                    locale={locale}
+                    className="w-full max-h-56 object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={clearMedia}
+                    className="absolute top-2 end-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 transition"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+
+              {/* Error */}
+              {error && (
+                <div className="mx-4 mb-3 flex items-center gap-2 rounded-xl bg-rose-500/10 border border-rose-500/20 px-3 py-2 text-xs text-rose-400">
+                  <AlertCircle size={13} />
+                  {error}
+                </div>
+              )}
+
+              {/* Bottom spacing */}
+              <div className="h-4" />
+            </div>
+
+            {/* ── Footer toolbar ── */}
+            <div className="flex items-center gap-2 px-4 py-3 border-t border-white/8 shrink-0 bg-black/20">
+              {/* Photo */}
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => {
+                  if (fileRef.current) {
+                    fileRef.current.accept = "image/jpeg,image/png,image/webp,image/gif";
+                    fileRef.current.click();
+                  }
+                }}
+                className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/50 hover:text-white hover:bg-white/10 hover:border-white/20 transition disabled:opacity-40"
+              >
+                {uploading ? <Loader2 size={14} className="animate-spin text-indigo-400" /> : <ImageIcon size={14} />}
+                {ar ? "صورة" : "Photo"}
+              </button>
+
+              {/* Video */}
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => {
+                  if (fileRef.current) {
+                    fileRef.current.accept = "video/mp4,video/webm,video/quicktime";
+                    fileRef.current.click();
+                  }
+                }}
+                className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/50 hover:text-white hover:bg-white/10 hover:border-white/20 transition disabled:opacity-40"
+              >
+                <Video size={14} />
+                {ar ? "فيديو" : "Video"}
+              </button>
+
+              {/* Upload status */}
+              {uploading && (
+                <span className="ms-auto text-xs text-indigo-300 flex items-center gap-1.5">
+                  <Loader2 size={12} className="animate-spin" />
+                  {ar ? "جاري الرفع..." : "Uploading..."}
+                </span>
+              )}
+
+              {/* Hidden file input */}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Media editor */}
       {editorFile && (
         <MediaEditor
           file={editorFile}

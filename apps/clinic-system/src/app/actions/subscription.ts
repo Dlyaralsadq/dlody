@@ -48,11 +48,15 @@ export async function updateSubscriptionPricing(
   return { success: true };
 }
 
-export async function setDoctorSubscription(doctorId: string, expiresAt: Date) {
+export async function setDoctorSubscription(
+  doctorId: string,
+  expiresAt: Date,
+  plan: "basic" | "full" = "full"
+) {
   await prisma.doctorSubscription.upsert({
     where: { doctorId },
-    update: { expiresAt, notified: false },
-    create: { doctorId, expiresAt, notified: false },
+    update: { expiresAt, plan, notified: false },
+    create: { doctorId, expiresAt, plan, notified: false },
   });
   revalidatePath("/[locale]/admin", "layout");
   return { success: true };
@@ -61,6 +65,7 @@ export async function setDoctorSubscription(doctorId: string, expiresAt: Date) {
 export async function getDoctorSubscriptions() {
   return prisma.doctorSubscription.findMany({
     orderBy: { expiresAt: "asc" },
+    select: { doctorId: true, expiresAt: true, plan: true },
   });
 }
 

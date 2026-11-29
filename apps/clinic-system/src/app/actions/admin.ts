@@ -288,15 +288,19 @@ export async function getSecretariesForDoctor(doctorId: string) {
   });
 }
 
-export async function activateDoctorSubscription(doctorId: string, months: number) {
+export async function activateDoctorSubscription(
+  doctorId: string,
+  months: number,
+  plan: "basic" | "full" = "full"
+) {
   const now = new Date();
   const expiresAt = new Date(now);
   expiresAt.setMonth(expiresAt.getMonth() + months);
 
   await prisma.doctorSubscription.upsert({
     where: { doctorId },
-    update: { expiresAt, notified: false },
-    create: { doctorId, expiresAt, notified: false },
+    update: { expiresAt, plan, notified: false },
+    create: { doctorId, expiresAt, plan, notified: false },
   });
 
   // Also make sure doctor is active

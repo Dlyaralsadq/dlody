@@ -363,6 +363,9 @@ model DoctorSubscription {
   id          String   @id @default(cuid())
   doctorId    String   @unique
   expiresAt   DateTime
+  /// "basic" = $10/mo (map + posts + profile visibility)
+  /// "full"  = IQD plan (full clinic management)
+  plan        String   @default("full")
   notified    Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

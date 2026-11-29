@@ -152,3 +152,17 @@ export const hasActiveSubscription = unstable_cache(
   ["subscription"],
   { revalidate: TTL_SUBSCRIPTION, tags: ["subscriptions"] }
 );
+
+/** Returns the active subscription plan ("basic" | "full") or null if no active sub. */
+export const getActivePlan = unstable_cache(
+  async (doctorId: string): Promise<"basic" | "full" | null> => {
+    const sub = await prisma.doctorSubscription.findFirst({
+      where: { doctorId, expiresAt: { gt: new Date() } },
+      select: { plan: true },
+    });
+    if (!sub) return null;
+    return (sub.plan === "basic" ? "basic" : "full") as "basic" | "full";
+  },
+  ["activePlan"],
+  { revalidate: TTL_SUBSCRIPTION, tags: ["subscriptions"] }
+);

@@ -104,13 +104,14 @@ function ToggleRow({ label, checked, onChange, hint, locale }: { label: string; 
 
 /* ═══════════════════════════════════════════════════════════════ */
 export default function DoctorSettingsClient({
-  doctor, specialties, locale, isSubscribed = false,
+  doctor, specialties, locale, isSubscribed = false, subscriptionPlan = null,
   secretaries: initialSecretaries = [], contactStatus,
 }: {
   doctor: Doctor;
   specialties: Specialty[];
   locale: string;
   isSubscribed?: boolean;
+  subscriptionPlan?: "basic" | "full" | null;
   secretaries?: Array<{ id: string; username: string; name: string; email?: string | null; isActive: boolean }>;
   contactStatus?: { email: string | null; phone: string | null; emailVerified: boolean; phoneVerified: boolean } | null;
 }) {
@@ -164,7 +165,8 @@ export default function DoctorSettingsClient({
     { id: "clinic",       icon: Building2,  label: ar ? "العيادة"    : "Clinic"       },
     { id: "verify",       icon: ShieldCheck,label: ar ? "تأكيد"      : "Verify"       },
     { id: "subscription", icon: Crown,       label: ar ? "الاشتراك"  : "Subscription" },
-    ...(isSubscribed ? [{ id: "secretary" as const, icon: UserPlus, label: ar ? "سكرتير" : "Secretary" }] : []),
+    // Secretary tab only on full plan (not basic $10)
+    ...(isSubscribed && subscriptionPlan === "full" ? [{ id: "secretary" as const, icon: UserPlus, label: ar ? "سكرتير" : "Secretary" }] : []),
     { id: "appearance",   icon: Palette,    label: ar ? "المظهر"     : "Appearance"   },
   ];
 
@@ -546,13 +548,17 @@ export default function DoctorSettingsClient({
                 <div>
                   <p className={`font-bold text-sm ${isSubscribed ? "text-emerald-300" : "text-amber-300"}`}>
                     {isSubscribed
-                      ? (ar ? "اشتراكك نشط ✓" : "Subscription active ✓")
-                      : (ar ? "الخطة المجانية" : "Free plan")}
+                      ? subscriptionPlan === "basic"
+                        ? (ar ? "الخطة الأساسية — $10 ✓" : "Basic plan — $10 ✓")
+                        : (ar ? "الخطة الكاملة ✓" : "Full plan ✓")
+                      : (ar ? "لا يوجد اشتراك" : "No subscription")}
                   </p>
                   <p className="text-xs mt-1" style={{ color: "var(--text-3)" }}>
                     {isSubscribed
-                      ? (ar ? "جميع الميزات متاحة لك" : "All features are unlocked for you")
-                      : (ar ? "اشترك للحصول على السكرتير والرسائل والمزيد" : "Subscribe for secretary, messaging & more")}
+                      ? subscriptionPlan === "basic"
+                        ? (ar ? "خريطة + منشورات + ظهور للمرضى. للحصول على إدارة كاملة اشترك بالخطة الكاملة." : "Map + posts + patient visibility. Upgrade to full for clinic management.")
+                        : (ar ? "جميع الميزات متاحة لك" : "All features are unlocked for you")
+                      : (ar ? "تواصل مع المدير لتفعيل اشتراكك" : "Contact admin to activate your subscription")}
                   </p>
                 </div>
               </div>

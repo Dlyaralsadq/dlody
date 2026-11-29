@@ -57,7 +57,7 @@ const dayOptions = [
 
 export default function AdminDashboardClient({ stats, doctors, specialties, subscriptions, pricing, locale }: {
   stats: Stats; doctors: Doctor[]; specialties: Specialty[];
-  subscriptions: { doctorId: string; expiresAt: Date }[];
+  subscriptions: { doctorId: string; expiresAt: Date; plan: string }[];
   pricing: SubscriptionPricing;
   locale: string;
 }) {
@@ -80,6 +80,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState("");
   const [subMode, setSubMode] = useState<"duration" | "date">("duration");
+  const [subPlan, setSubPlan] = useState<"basic" | "full">("full");
   const [monthlyPrice, setMonthlyPrice] = useState(String(pricing.monthlyPrice));
   const [yearlyPrice, setYearlyPrice] = useState(String(pricing.yearlyPrice));
   const [priceSaving, setPriceSaving] = useState(false);
@@ -92,14 +93,19 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3500); };
 
   const now = new Date();
-  const subMap = new Map(subscriptions.map(s => [s.doctorId, s.expiresAt]));
+  const subMap = new Map(subscriptions.map(s => [s.doctorId, s]));
   const isSubscribed = (doctorId: string) => {
-    const exp = subMap.get(doctorId);
-    return exp ? new Date(exp) > now : false;
+    const sub = subMap.get(doctorId);
+    return sub ? new Date(sub.expiresAt) > now : false;
   };
   const subExpiry = (doctorId: string) => {
-    const exp = subMap.get(doctorId);
-    return exp ? new Date(exp) : null;
+    const sub = subMap.get(doctorId);
+    return sub ? new Date(sub.expiresAt) : null;
+  };
+  const subPlanOf = (doctorId: string): "basic" | "full" | null => {
+    const sub = subMap.get(doctorId);
+    if (!sub || new Date(sub.expiresAt) <= now) return null;
+    return (sub.plan === "basic" ? "basic" : "full") as "basic" | "full";
   };
 
   const openDetail = async (doc: Doctor) => {
@@ -355,12 +361,19 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                   </td>
                   <td>
                     {isSubscribed(doc.id) ? (
-                      <div>
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 text-xs font-semibold text-emerald-400">
-                          <CheckCircle className="h-3 w-3" />{ar ? "مشترك" : "Active"}
+                      <div className="space-y-1">
+                        <span className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold ${
+                          subPlanOf(doc.id) === "basic"
+                            ? "bg-amber-500/15 border border-amber-500/25 text-amber-300"
+                            : "bg-emerald-500/15 border border-emerald-500/25 text-emerald-400"
+                        }`}>
+                          <CheckCircle className="h-3 w-3" />
+                          {subPlanOf(doc.id) === "basic"
+                            ? (ar ? "أساسي $10" : "Basic $10")
+                            : (ar ? "كامل" : "Full")}
                         </span>
                         {subExpiry(doc.id) && (
-                          <p className="text-[10px] text-slate-600 mt-0.5">
+                          <p className="text-[10px] text-slate-600">
                             {ar ? "ينتهي " : "Exp: "}
                             {new Date(subExpiry(doc.id)!).toLocaleDateString("en-GB")}
                           </p>
@@ -647,11 +660,11 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
       </Modal>
 
       {/* Subscription modal */}
-      <Modal isOpen={subOpen} onClose={() => { setSubOpen(false); setSubMode("duration"); }}
+      <Modal isOpen={subOpen} onClose={() => { setSubOpen(false); setSubMode("duration"); setSubPlan("full"); }}
         title={`${ar ? "تحديد اشتراك" : "Set Subscription"} — ${ar ? selected?.nameAr : selected?.name}`}
         size="sm"
         footer={<>
-          <Button variant="secondary" onClick={() => { setSubOpen(false); setSubMode("duration"); }} disabled={loading}>{ar ? "إلغاء" : "Cancel"}</Button>
+          <Button variant="secondary" onClick={() => { setSubOpen(false); setSubMode("duration"); setSubPlan("full"); }} disabled={loading}>{ar ? "إلغاء" : "Cancel"}</Button>
           <Button type="submit" form="sub-form" loading={loading}>{ar ? "حفظ" : "Save"}</Button>
         </>}>
 
@@ -674,6 +687,33 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
             </span>
           </div>
         )}
+
+        {/* Plan selector */}
+        <div className="mb-4">
+          <p className="text-xs text-slate-400 mb-2">{ar ? "نوع الخطة" : "Plan type"}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setSubPlan("basic")}
+              className={`flex flex-col items-start rounded-xl border p-3 text-start transition ${
+                subPlan === "basic"
+                  ? "border-amber-500/50 bg-amber-500/12 text-amber-300"
+                  : "border-white/8 bg-white/3 text-slate-400 hover:border-white/15"
+              }`}>
+              <span className="text-sm font-bold">{ar ? "أساسي" : "Basic"}</span>
+              <span className="text-[11px] opacity-70 mt-0.5">$10 / {ar ? "شهر" : "month"}</span>
+              <span className="text-[10px] opacity-50 mt-1">{ar ? "خريطة + منشورات + ظهور" : "Map + posts + visibility"}</span>
+            </button>
+            <button type="button" onClick={() => setSubPlan("full")}
+              className={`flex flex-col items-start rounded-xl border p-3 text-start transition ${
+                subPlan === "full"
+                  ? "border-emerald-500/50 bg-emerald-500/12 text-emerald-300"
+                  : "border-white/8 bg-white/3 text-slate-400 hover:border-white/15"
+              }`}>
+              <span className="text-sm font-bold">{ar ? "كامل" : "Full"}</span>
+              <span className="text-[11px] opacity-70 mt-0.5">{ar ? "د.ع / شهر" : "IQD / month"}</span>
+              <span className="text-[10px] opacity-50 mt-1">{ar ? "كل الميزات" : "All features"}</span>
+            </button>
+          </div>
+        </div>
 
         {/* Mode toggle */}
         <div className="mb-4 flex rounded-xl overflow-hidden border border-white/8 bg-white/3">
@@ -708,7 +748,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
             // Set to end of day
             expiry = new Date(dateVal + "T23:59:59");
           }
-          await setDoctorSubscription(selected.id, expiry);
+          await setDoctorSubscription(selected.id, expiry, subPlan);
           // Send notification to doctor
           if (selected.user?.id) {
             await sendMessage("system", selected.user.id,
@@ -819,12 +859,28 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                   {ar ? "ينتهي: " : "Expires: "}
                   {new Date(detailData.subscription.expiresAt).toLocaleDateString(ar ? "ar-IQ" : "en-GB")}
                   {detailData.isSubscribed ? (
-                    <span className="ms-2 text-emerald-400">✓ {ar ? "نشط" : "Active"}</span>
+                    <span className="ms-2 text-emerald-400">✓ {ar ? "نشط" : "Active"} — {(detailData.subscription as any).plan === "basic" ? (ar ? "أساسي $10" : "Basic $10") : (ar ? "كامل" : "Full")}</span>
                   ) : (
                     <span className="ms-2 text-red-400">✗ {ar ? "منتهي" : "Expired"}</span>
                   )}
                 </p>
               )}
+              {/* Plan picker for activation */}
+              <div className="grid grid-cols-2 gap-2">
+                {(["basic", "full"] as const).map(p => (
+                  <button key={p} type="button"
+                    onClick={() => setSubPlan(p)}
+                    className={`rounded-xl border p-2.5 text-xs font-semibold transition text-start ${
+                      subPlan === p
+                        ? p === "basic"
+                          ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
+                          : "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
+                        : "border-white/8 bg-white/3 text-slate-500 hover:border-white/15"
+                    }`}>
+                    {p === "basic" ? (ar ? "أساسي $10" : "Basic $10") : (ar ? "كامل IQD" : "Full IQD")}
+                  </button>
+                ))}
+              </div>
               <div className="flex items-center gap-2">
                 <select value={activateMonths} onChange={e => setActivateMonths(e.target.value)}
                   className="rounded-xl border border-white/10 bg-[#0c1121] px-3 py-2 text-xs text-white focus:outline-none">
@@ -835,14 +891,14 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                 <Button size="sm" onClick={async () => {
                   if (!detailData.doctor) return;
                   setLoading(true);
-                  await activateDoctorSubscription(detailData.doctor.id, parseInt(activateMonths));
+                  await activateDoctorSubscription(detailData.doctor.id, parseInt(activateMonths), subPlan);
                   const refreshed = await getDoctorFullDetails(detailData.doctor.id);
                   setDetailData(refreshed);
                   setLoading(false);
                   showToast(ar ? "تم تفعيل الاشتراك" : "Subscription activated");
                   router.refresh();
                 }} loading={loading} className="gap-1.5 text-xs bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/15">
-                  <CheckCircle className="h-3.5 w-3.5" />{ar ? "تفعيل الاشتراك" : "Activate"}
+                  <CheckCircle className="h-3.5 w-3.5" />{ar ? "تفعيل" : "Activate"}
                 </Button>
               </div>
             </div>
