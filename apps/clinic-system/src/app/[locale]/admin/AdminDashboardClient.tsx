@@ -682,7 +682,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
             )}
             <span>
               {ar ? "الاشتراك الحالي ينتهي: " : "Current expiry: "}
-              <strong>{new Date(subMap.get(selected.id)!).toLocaleDateString(ar ? "ar-IQ" : "en-GB")}</strong>
+              <strong>{new Date(subMap.get(selected.id)!.expiresAt).toLocaleDateString(ar ? "ar-IQ" : "en-GB")}</strong>
               {!isSubscribed(selected.id) && (ar ? " (منتهي)" : " (expired)")}
             </span>
           </div>
