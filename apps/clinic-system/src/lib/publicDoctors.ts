@@ -52,9 +52,17 @@ const _getListedDoctorsCached = unstable_cache(
       if (gov) addressFilter = { clinicAddress: { contains: gov.ar } };
     }
 
+    // Only show doctors with an active subscription (any paid plan incl. $10 basic)
+    const activeSubs = await prisma.doctorSubscription.findMany({
+      where: { expiresAt: { gt: new Date() } },
+      select: { doctorId: true },
+    });
+    const subscribedIds = activeSubs.map((s) => s.doctorId);
+
     const doctors = await prisma.doctor.findMany({
       where: {
         isActive: true,
+        id: { in: subscribedIds },
         ...(specialtyId ? { specialtyId } : {}),
         ...(addressFilter ?? {}),
         ...(query

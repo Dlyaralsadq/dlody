@@ -36,15 +36,15 @@ export default async function SubscribePage({
   const yearlyFull = pricing.monthlyPrice * 12;
   const yearlySave = yearlyFull - pricing.yearlyPrice;
 
-  const freeFeatures = [
-    { icon: Star, text: ar ? "إنشاء حساب الطبيب وإضافة التخصص والترخيص" : "Create a doctor account with specialty and license" },
-    { icon: MapPin, text: ar ? "إضافة الشعار وموقع العيادة على الخريطة" : "Add your logo and clinic location on the map" },
-    { icon: Heart, text: ar ? "الظهور للمرضى واستقبال الحجوزات أونلاين" : "Appear to patients and receive online bookings" },
+  const basicFeatures = [
+    { icon: Star,          text: ar ? "إنشاء حساب الطبيب وإضافة التخصص والترخيص" : "Create a doctor account with specialty and license" },
+    { icon: MapPin,        text: ar ? "إضافة الشعار وموقع العيادة على الخريطة" : "Add your logo and clinic location on the map" },
+    { icon: Heart,         text: ar ? "الظهور للمرضى واستقبال الحجوزات أونلاين" : "Appear to patients and receive online bookings" },
     { icon: ClipboardList, text: ar ? "نشر المنشورات والقصص لتعريف المرضى بعيادتك" : "Publish posts and stories so patients can find you" },
   ];
 
   const paidFeatures = [
-    { icon: Zap, text: ar ? "كل مميزات الخطة المجانية" : "Everything in the free plan" },
+    { icon: Zap, text: ar ? "كل مميزات الخطة الأساسية" : "Everything in the basic plan" },
     { icon: Users, text: ar ? "عدد غير محدود من المرضى بملف طبي كامل" : "Unlimited patients with a full medical file" },
     { icon: FileText, text: ar ? "التاريخ المرضي، الملاحظات السريرية، التشخيصات، ورفع الصور والتحاليل وPDF" : "History, clinical notes, diagnoses, and image, lab, and PDF uploads" },
     { icon: Calendar, text: ar ? "حجوزات غير محدودة، تقويم العيادة، قوائم الانتظار، وتذكير المواعيد" : "Unlimited bookings, a clinic calendar, waiting lists, and appointment reminders" },
@@ -86,19 +86,30 @@ export default async function SubscribePage({
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 mb-6">
+        <div className="grid gap-3 sm:grid-cols-3 mb-6">
+          {/* $10 Basic */}
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/8 p-5 relative">
+            <span className="absolute top-3 end-3 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+              {ar ? "أساسي" : "Basic"}
+            </span>
+            <p className="text-xs font-semibold text-amber-300">{ar ? "الحساب والخريطة والمنشورات" : "Account, map & posts"}</p>
+            <p className="mt-2 text-3xl font-black text-white">$10</p>
+            <p className="mt-1 text-xs text-white/40">{ar ? "مرة واحدة لمدة شهر" : "One-time per month"}</p>
+          </div>
+          {/* Monthly */}
           <div className="rounded-2xl border border-white/10 bg-white/3 p-5">
-            <p className="text-xs font-semibold text-white/45">{ar ? "اشتراك شهري" : "Monthly"}</p>
+            <p className="text-xs font-semibold text-white/45">{ar ? "اشتراك شهري — عيادة" : "Monthly — Clinic"}</p>
             <p className="mt-2 text-3xl font-black text-white">{formatIqd(pricing.monthlyPrice, ar)}</p>
             <p className="mt-1 text-xs text-white/40">{ar ? "يُدفع كل شهر" : "Billed every month"}</p>
           </div>
+          {/* Yearly */}
           <div className="rounded-2xl border border-indigo-500/40 bg-indigo-500/10 p-5 relative">
             {yearlySave > 0 && (
               <span className="absolute top-3 end-3 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
                 {ar ? `وفّر ${formatIqd(yearlySave, ar)}` : `Save ${formatIqd(yearlySave, ar)}`}
               </span>
             )}
-            <p className="text-xs font-semibold text-indigo-300">{ar ? "اشتراك سنوي" : "Yearly"}</p>
+            <p className="text-xs font-semibold text-indigo-300">{ar ? "اشتراك سنوي — عيادة" : "Yearly — Clinic"}</p>
             <p className="mt-2 text-3xl font-black text-white">{formatIqd(pricing.yearlyPrice, ar)}</p>
             <p className="mt-1 text-xs text-white/40">
               {ar ? "دفعة واحدة لمدة 12 شهراً" : "One payment for 12 months"}
@@ -112,25 +123,27 @@ export default async function SubscribePage({
         </div>
 
         <div className="grid gap-3 md:grid-cols-2 mb-6">
-          <div className="rounded-2xl border border-white/10 bg-white/3 p-5">
+          {/* Basic $10 */}
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5">
             <div className="flex items-center gap-2 mb-4">
-              <Star size={15} className="text-white/40" />
-              <p className="text-sm font-bold text-white/70">{ar ? "مجاني" : "Free"}</p>
+              <Star size={15} className="text-amber-400" />
+              <p className="text-sm font-bold text-amber-200">{ar ? "$10 — الخطة الأساسية" : "$10 — Basic plan"}</p>
             </div>
             <ul className="space-y-3">
-              {freeFeatures.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-start gap-2.5 text-sm text-white/55 leading-relaxed">
-                  <Icon size={14} className="text-emerald-400 shrink-0 mt-0.5" />
+              {basicFeatures.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-start gap-2.5 text-sm text-white/70 leading-relaxed">
+                  <Icon size={14} className="text-amber-400 shrink-0 mt-0.5" />
                   {text}
                 </li>
               ))}
             </ul>
           </div>
 
+          {/* Full clinic plan */}
           <div className="rounded-2xl border border-indigo-500/40 bg-indigo-500/8 p-5">
             <div className="flex items-center gap-2 mb-4">
               <Zap size={15} className="text-indigo-400" />
-              <p className="text-sm font-bold text-indigo-200">{ar ? "اشتراك العيادة" : "Clinic plan"}</p>
+              <p className="text-sm font-bold text-indigo-200">{ar ? "اشتراك العيادة الكامل" : "Full clinic plan"}</p>
             </div>
             <ul className="space-y-3">
               {paidFeatures.map(({ icon: Icon, text }) => (
@@ -150,8 +163,8 @@ export default async function SubscribePage({
           </p>
           <p className="text-xs text-white/40 leading-relaxed">
             {ar
-              ? "بعد تأكيد الدفع يفعّل المدير اشتراكك شهرياً أو سنوياً، وتُفتح لوحة الطبيب والاستقبال والمرضى."
-              : "After payment is confirmed, the admin activates a monthly or yearly subscription and your doctor, reception, and patient tools open."}
+              ? "الخطة الأساسية ($10/شهر): يتيح إضافة الموقع والظهور للمرضى ونشر المنشورات. اشتراك العيادة الكامل يفتح لوحة الطبيب والاستقبال وإدارة المرضى."
+              : "Basic plan ($10/month): enables map location, patient visibility, and posting. The full clinic plan unlocks the doctor dashboard, reception, and patient management."}
           </p>
         </div>
 
