@@ -244,6 +244,19 @@ export async function getExplorePosts(patientId: string, limit = 50): Promise<Fe
   return posts.map((p) => mapPost(p, patientId, following, false, activeStoryIds));
 }
 
+/** Platform posts for read-only browsing from a doctor account, optionally limited to one doctor. */
+export async function getPlatformPostsForDoctor(filterDoctorId?: string, limit = 50): Promise<FeedPost[]> {
+  const posts = await prisma.post.findMany({
+    where: { doctor: { isActive: true }, ...(filterDoctorId ? { doctorId: filterDoctorId } : {}) },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    include: postInclude(""),
+  });
+  const doctorIds = [...new Set(posts.map((p) => p.doctor.id))];
+  const activeStoryIds = await getActiveStoryDoctorIds(doctorIds);
+  return posts.map((p) => mapPost(p, "", undefined, false, activeStoryIds));
+}
+
 export async function getExploreFeed(patientId: string): Promise<{
   suggested: FeedPost[];
   recent: FeedPost[];

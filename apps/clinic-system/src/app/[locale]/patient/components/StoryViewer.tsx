@@ -29,9 +29,12 @@ export default function StoryViewer({
   onClose,
   onSeen,
   onFinished,
+  profileBase,
 }: {
   doctor: StoryFeedDoctor;
   locale: string;
+  /** Prefix for doctor profile links; the doctor id is appended. */
+  profileBase?: string;
   onClose: () => void;
   /** Called once the stories have loaded and are being shown. */
   onSeen?: () => void;
@@ -39,6 +42,7 @@ export default function StoryViewer({
   onFinished?: () => void;
 }) {
   const ar = locale === "ar";
+  const base = profileBase ?? `/${locale}/patient/doctor/`;
   const [stories, setStories] = useState<DoctorStoryItem[]>([]);
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -270,7 +274,7 @@ export default function StoryViewer({
 
           <div className="mt-3 flex items-center gap-2.5">
             <Link
-              href={`/${locale}/patient/doctor/${doctor.id}`}
+              href={`${base}${doctor.id}`}
               onClick={onClose}
               className="flex min-w-0 items-center gap-2.5"
             >
@@ -325,7 +329,7 @@ export default function StoryViewer({
               {tags.length > 0 && (
                 <div className="pointer-events-auto mt-3 flex flex-wrap justify-center gap-1.5">
                   {tags.map((t) => (
-                    <Link key={t.id} href={`/${locale}/patient/doctor/${t.id}`} onClick={onClose}
+                    <Link key={t.id} href={`${base}${t.id}`} onClick={onClose}
                       className="rounded-lg bg-white/90 px-2.5 py-1 text-xs font-bold text-slate-900 shadow transition hover:bg-white">
                       @{ar ? t.nameAr : t.name}
                     </Link>
@@ -333,7 +337,7 @@ export default function StoryViewer({
                 </div>
               )}
               {st.showBooking && (
-                <Link href={`/${locale}/patient/doctor/${doctor.id}`} onClick={onClose}
+                <Link href={`${base}${doctor.id}`} onClick={onClose}
                   className="pointer-events-auto mt-4 flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-900 shadow-xl transition active:scale-95">
                   <CalendarCheck size={16} className="text-indigo-600" />
                   {ar ? "احجز موعداً" : "Book an appointment"}

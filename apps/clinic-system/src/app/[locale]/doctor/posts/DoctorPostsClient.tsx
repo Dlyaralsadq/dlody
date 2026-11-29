@@ -442,14 +442,14 @@ const DoctorPostsClient = forwardRef<
           </button>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="-mx-9 sm:mx-0 sm:overflow-hidden sm:rounded-2xl sm:border sm:border-white/8">
           {posts.map((post) => {
             const dateStr = formatDistanceToNow(new Date(post.createdAt), {
               addSuffix: true,
               locale: ar ? arLocale : undefined,
             });
             return (
-              <div key={post.id} className="group rounded-2xl border border-white/8 bg-white/3 overflow-hidden">
+              <div key={post.id} className="group feed-card">
                 {/* Post header */}
                 <div className="flex items-center gap-3 px-4 pt-4 pb-3">
                   <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="sm" round />
@@ -461,7 +461,7 @@ const DoctorPostsClient = forwardRef<
                   <div className="relative" data-post-menu>
                     <button
                       onClick={() => setOpenMenuId(openMenuId === post.id ? null : post.id)}
-                      className="flex h-8 w-8 items-center justify-center rounded-xl text-white/30 hover:text-white hover:bg-white/8 transition opacity-0 group-hover:opacity-100"
+                      className="flex h-8 w-8 items-center justify-center rounded-xl text-white/30 hover:text-white hover:bg-white/8 transition sm:opacity-0 sm:group-hover:opacity-100"
                     >
                       <MoreHorizontal size={16} />
                     </button>
@@ -488,7 +488,15 @@ const DoctorPostsClient = forwardRef<
                 </div>
 
                 {/* Content */}
-                <p className="px-4 pb-3 text-sm text-white/80 whitespace-pre-wrap leading-relaxed">
+                {parsePicked(post.taggedDoctors).length > 0 && (
+                  <p className="-mt-1 px-4 pb-2.5 text-[12.5px] text-white/40">
+                    {ar ? "مع " : "with "}
+                    {parsePicked(post.taggedDoctors).map((t) => (
+                      <span key={t.id} className="me-1.5 font-semibold text-indigo-400">@{ar ? t.nameAr : t.name}</span>
+                    ))}
+                  </p>
+                )}
+                <p className="px-4 pb-3 text-[14.5px] text-white/85 whitespace-pre-wrap leading-[1.8]">
                   {post.content}
                 </p>
 
@@ -499,12 +507,12 @@ const DoctorPostsClient = forwardRef<
                     videoUrl={post.videoUrl}
                     mediaType={post.mediaType}
                     locale={locale}
-                    className="w-full max-h-72 object-cover border-t border-white/5"
+                    className="block w-full max-h-[560px] object-cover"
                   />
                 )}
 
                 {/* Stats footer */}
-                <div className="flex items-center gap-4 px-4 py-3 border-t border-white/5">
+                <div className="flex items-center gap-4 px-4 py-3">
                   <div className="flex items-center gap-1.5 text-xs text-white/35">
                     <Heart size={13} />
                     <span>{post._count.likes}</span>

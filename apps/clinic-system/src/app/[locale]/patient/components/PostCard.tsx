@@ -36,6 +36,10 @@ interface PostCardProps {
   patientId: string;
   showFollowButton?: boolean;
   isFollowingDoctor?: boolean;
+  /** "doctor" = read-only browsing from a doctor account (likes/saves/comments are patient-only). */
+  viewer?: "patient" | "doctor";
+  /** Prefix for doctor profile links; the doctor id is appended. */
+  profileBase?: string;
 }
 
 const CLAMP_CHARS = 220;
@@ -46,8 +50,13 @@ export default function PostCard({
   patientId,
   showFollowButton,
   isFollowingDoctor: initialFollowing,
+  viewer = "patient",
+  profileBase,
 }: PostCardProps) {
   const ar = locale === "ar";
+  const readOnly = viewer === "doctor";
+  const base = profileBase ?? `/${locale}/patient/doctor/`;
+  if (readOnly) showFollowButton = false;
   const router = useRouter();
   const [post, setPost] = useState(initial);
   const [following, setFollowing] = useState(
@@ -67,7 +76,7 @@ export default function PostCard({
 
   const doctorName = ar ? post.doctor.nameAr : post.doctor.name;
   const specialty = ar ? post.doctor.specialty.nameAr : post.doctor.specialty.name;
-  const profileHref = `/${locale}/patient/doctor/${post.doctor.id}`;
+  const profileHref = `${base}${post.doctor.id}`;
   const timeAgo = formatDistanceToNow(new Date(post.createdAt), {
     addSuffix: true,
     locale: ar ? arLocale : enUS,
@@ -230,7 +239,7 @@ export default function PostCard({
         <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-4 pb-2.5 text-[12.5px]" style={{ color: "var(--text-3)" }}>
           <span>{ar ? "مع" : "with"}</span>
           {post.tags.map((t) => (
-            <Link key={t.id} href={`/${locale}/patient/doctor/${t.id}`}
+            <Link key={t.id} href={`${base}${t.id}`}
               className="font-semibold text-indigo-400 hover:text-indigo-300 transition">
               @{ar ? t.nameAr : t.name}
             </Link>
@@ -263,7 +272,7 @@ export default function PostCard({
       {hasMedia && (
         <div
           className="relative overflow-hidden bg-black/30 select-none"
-          onDoubleClick={isImage ? handleDoubleTap : undefined}
+          onDoubleClick={isImage && !readOnly ? handleDoubleTap : undefined}
         >
           <PostMedia
             imageUrl={post.imageUrl}
@@ -284,8 +293,8 @@ export default function PostCard({
       <div className="flex items-center justify-between px-2 pt-2">
         <div className="flex items-center">
           <button
-            onClick={handleLike}
-            disabled={busy === "like"}
+            onClick={readOnly ? undefined : handleLike}
+            disabled={busy === "like" || readOnly}
             aria-label={ar ? "إعجاب" : "Like"}
             className={`flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/5 ${
               post.isLiked ? "text-rose-500" : ""
@@ -315,7 +324,7 @@ export default function PostCard({
             <Share2 size={20} strokeWidth={1.8} />
           </button>
         </div>
-        <button
+        {!readOnly && <button
           onClick={handleSave}
           disabled={busy === "save"}
           aria-label={ar ? "حفظ" : "Save"}
@@ -325,7 +334,7 @@ export default function PostCard({
           style={post.isSaved ? undefined : { color: "var(--text-2)" }}
         >
           <Bookmark size={21} className={post.isSaved ? "fill-current" : ""} strokeWidth={post.isSaved ? 0 : 1.8} />
-        </button>
+        </button>}
       </div>
 
       {/* Engagement summary */}
@@ -433,7 +442,7 @@ export default function PostCard({
             })
           )}
 
-          <form onSubmit={handleAddComment} className="flex items-center gap-2 pt-1">
+          {!readOnly && <form onSubmit={handleAddComment} className="flex items-center gap-2 pt-1">
             <input
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
@@ -448,7 +457,7 @@ export default function PostCard({
             >
               <Send size={15} className={ar ? "-scale-x-100" : ""} />
             </button>
-          </form>
+          </form>}
         </div>
       )}
     </article>

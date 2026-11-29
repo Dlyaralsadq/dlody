@@ -2,7 +2,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Users, Calendar, ClipboardList, ShieldCheck, ChevronRight, Heart, Settings, Rss, HeadphonesIcon, CalendarDays, BarChart3 } from "lucide-react";
+import { LayoutDashboard, Users, Calendar, ClipboardList, ShieldCheck, ChevronRight, Heart, Settings, Rss, HeadphonesIcon, CalendarDays, BarChart3, Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getSpecialtyIcon } from "@/lib/specialtyIcons";
 import ScrollSpacer from "@/components/ui/ScrollSpacer";
@@ -44,6 +44,7 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
     {
       section: ar ? "الحساب" : "Account",
       items: [
+        { href: `/${locale}/doctor/feed`, icon: Globe, label: ar ? "المنصة" : "Platform" },
         { href: `/${locale}/doctor/posts`, icon: Rss, label: ar ? "المحتوى" : "Content" },
         { href: `/${locale}/doctor/settings`, icon: Settings, label: ar ? "الإعدادات" : "Settings" },
       ],

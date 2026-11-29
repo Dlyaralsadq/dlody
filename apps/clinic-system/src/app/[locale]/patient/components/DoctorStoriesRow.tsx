@@ -18,9 +18,11 @@ function readSeen(): Record<string, number> {
 export default function DoctorStoriesRow({
   doctors,
   locale,
+  profileBase,
 }: {
   doctors: StoryFeedDoctor[];
   locale: string;
+  profileBase?: string;
 }) {
   const ar = locale === "ar";
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
@@ -92,6 +94,7 @@ export default function DoctorStoriesRow({
           key={current.id}
           doctor={current}
           locale={locale}
+          profileBase={profileBase}
           onSeen={() => markSeen(current.id)}
           onClose={() => setViewerIndex(null)}
           onFinished={() => {

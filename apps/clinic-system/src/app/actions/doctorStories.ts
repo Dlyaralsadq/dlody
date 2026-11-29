@@ -94,6 +94,26 @@ export async function getPatientStoryStrip(patientId: string): Promise<StoryFeed
     .map((d) => ({ ...d, hasActiveStory: true }));
 }
 
+/** All doctors on the platform with an active story, newest first (doctor-side browsing). */
+export async function getPlatformStoryStrip(limit = 40): Promise<StoryFeedDoctor[]> {
+  if (!storyModelAvailable()) return [];
+  const storyGroups = await prisma.doctorStory.groupBy({
+    by: ["doctorId"],
+    where: activeStoryWhere(),
+    _max: { createdAt: true },
+  });
+  if (storyGroups.length === 0) return [];
+  const latestMap = new Map(storyGroups.map((g) => [g.doctorId, g._max.createdAt?.getTime() ?? 0]));
+  const doctors = await prisma.doctor.findMany({
+    where: { id: { in: [...latestMap.keys()] }, isActive: true },
+    select: { id: true, name: true, nameAr: true, logoUrl: true, specialtyId: true },
+  });
+  return doctors
+    .sort((a, b) => (latestMap.get(b.id) ?? 0) - (latestMap.get(a.id) ?? 0))
+    .slice(0, limit)
+    .map((d) => ({ ...d, hasActiveStory: true }));
+}
+
 /** Set of doctor ids (from the given list) that currently have an active story. Used to draw the story ring around avatars app-wide. */
 export async function getActiveStoryDoctorIds(doctorIds: string[]): Promise<Set<string>> {
   if (!storyModelAvailable() || doctorIds.length === 0) return new Set();
