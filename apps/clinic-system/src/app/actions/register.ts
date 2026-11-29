@@ -90,11 +90,12 @@ export async function registerDoctor(data: {
   });
 
   const locale = data.locale || "ar";
-  await deliverEmailCode(created.id, locale);
+  // Try to deliver email code silently — but don't block login if it fails
+  try { await deliverEmailCode(created.id, locale); } catch { /* ignore */ }
   const session = await login(email, data.password);
   if (session.success && session.session) {
     await setSessionCookie(session.session);
-    return { success: true, redirectTo: `/${locale}/verify-contact?sent=email` };
+    return { success: true, redirectTo: `/${locale}/subscribe` };
   }
 
   return { success: false, error: "register_failed" };
@@ -111,7 +112,6 @@ export async function claimUsername(
   const user = await prisma.user.findUnique({ where: { id: session.userId } });
   if (!user) return { success: false, error: "unauthorized" };
   if (user.role === "admin") return { success: false, error: "unauthorized" };
-  if (!user.emailVerified) return { success: false, error: "email_unverified" };
   if (!needsChosenUsername(user.username)) return { success: false, error: "username_set" };
 
   const username = usernameRaw.trim();

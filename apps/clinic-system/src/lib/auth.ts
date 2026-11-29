@@ -90,14 +90,14 @@ export async function clearSession(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE);
 }
 
-/** Non-admin accounts stay on email confirmation, then username choice, before the clinic. */
+/** Non-admin accounts open the clinic immediately — email verification is optional. */
 export async function accountIsOpen(session: Session): Promise<boolean> {
   if (session.role === "admin") return true;
   const user = await prisma.user.findUnique({
     where: { id: session.userId },
-    select: { emailVerified: true, username: true },
+    select: { username: true },
   });
-  if (!user?.emailVerified) return false;
+  if (!user) return false;
   if (needsChosenUsername(user.username)) return false;
   return true;
 }
@@ -115,10 +115,9 @@ export async function getAuthenticatedRedirectPath(session: Session, locale: str
   if (session.role !== "admin") {
     const user = await prisma.user.findUnique({
       where: { id: session.userId },
-      select: { emailVerified: true, username: true },
+      select: { username: true },
     });
     if (!user) return null;
-    if (!user.emailVerified) return `/${locale}/verify-contact`;
     if (needsChosenUsername(user.username)) return `/${locale}/choose-username`;
   }
   if (session.role === "admin") return `/${locale}/admin`;

@@ -142,12 +142,13 @@ export async function registerPatientAction(formData: FormData) {
     },
   });
 
-  await deliverEmailCode(created.id, locale);
+  // Try to deliver email code silently — but don't block login if it fails
+  try { await deliverEmailCode(created.id, locale); } catch { /* ignore */ }
   const result = await login(email, password, 60 * 60 * 24 * 30);
   if (result.success && result.session) {
     await setSessionCookie(result.session, 60 * 60 * 24 * 30);
     revalidatePath(`/${locale}/patient`);
-    return { success: true, redirectTo: `/${locale}/verify-contact?sent=email` };
+    return { success: true, redirectTo: `/${locale}/patient/updates` };
   }
 
   return { success: false, error: "register_failed" };
