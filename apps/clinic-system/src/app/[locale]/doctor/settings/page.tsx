@@ -6,6 +6,7 @@ import { getMessagesForUser, getUnreadCount, getAdminUserId } from "@/app/action
 import { hasActiveSubscription, getActivePlan } from "@/lib/publicDoctors";
 import { getContactVerificationStatus } from "@/app/actions/contactVerification";
 import { prisma } from "@/lib/prisma";
+import { getSubscriptionPricing } from "@/app/actions/subscription";
 import DoctorSettingsClient from "./DoctorSettingsClient";
 
 export default async function DoctorSettingsPage({
@@ -20,9 +21,11 @@ export default async function DoctorSettingsPage({
   const doctor = await getDoctorByUserId(session.userId);
   if (!doctor) redirect(`/${locale}/login`);
 
-  const [subscribed, activePlan] = await Promise.all([
+  const [subscribed, activePlan, subRow, pricing] = await Promise.all([
     hasActiveSubscription(doctor.id),
     getActivePlan(doctor.id),
+    prisma.doctorSubscription.findUnique({ where: { doctorId: doctor.id }, select: { expiresAt: true } }),
+    getSubscriptionPricing(),
   ]);
 
   const [specialties, messages, unreadCount, adminUserId, secretaries, contactStatus] = await Promise.all([
@@ -63,6 +66,8 @@ export default async function DoctorSettingsPage({
         locale={locale}
         isSubscribed={subscribed}
         subscriptionPlan={activePlan}
+        subscriptionExpiresAt={subRow?.expiresAt.toISOString() ?? null}
+        pricing={pricing}
         secretaries={secretaries}
         contactStatus={contactStatus}
       />

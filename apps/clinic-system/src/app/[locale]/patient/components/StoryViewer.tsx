@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { X, ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
+import { X, Volume2, VolumeX, Pause } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { ar as arLocale, enUS } from "date-fns/locale";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
-import PostMedia from "@/components/ui/PostMedia";
 import {
   getDoctorStoriesForViewer,
   type StoryFeedDoctor,
@@ -12,15 +13,22 @@ import {
 } from "@/app/actions/doctorStories";
 
 const IMAGE_SLIDE_MS = 6000;
+const TAP_MS = 220;
 
 export default function StoryViewer({
   doctor,
   locale,
   onClose,
+  onSeen,
+  onFinished,
 }: {
   doctor: StoryFeedDoctor;
   locale: string;
   onClose: () => void;
+  /** Called once the stories have loaded and are being shown. */
+  onSeen?: () => void;
+  /** Called after the last story; defaults to closing. */
+  onFinished?: () => void;
 }) {
   const ar = locale === "ar";
   const [stories, setStories] = useState<DoctorStoryItem[]>([]);
@@ -28,7 +36,11 @@ export default function StoryViewer({
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [dragY, setDragY] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const press = useRef<{ t: number; x: number; y: number } | null>(null);
+  const finish = onFinished ?? onClose;
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +50,7 @@ export default function StoryViewer({
       if (cancelled) return;
       if (res.success && res.stories?.length) {
         setStories(res.stories);
+        onSeen?.();
       } else {
         onClose();
       }
@@ -46,18 +59,25 @@ export default function StoryViewer({
     return () => {
       cancelled = true;
     };
-  }, [doctor.id, onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doctor.id]);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
 
   const goNext = useCallback(() => {
     setProgress(0);
     setIndex((i) => {
       if (i >= stories.length - 1) {
-        onClose();
+        window.setTimeout(finish, 0);
         return i;
       }
       return i + 1;
     });
-  }, [stories.length, onClose]);
+  }, [stories.length, finish]);
 
   const goPrev = useCallback(() => {
     setProgress(0);
@@ -71,9 +91,8 @@ export default function StoryViewer({
   const current = stories[index];
   const isVideo = current?.mediaType === "video";
 
-  // Image slides advance on a fixed timer; video slides advance when the video ends.
   useEffect(() => {
-    if (loading || stories.length === 0 || isVideo) return;
+    if (loading || stories.length === 0 || isVideo || paused) return;
     const tick = 50;
     const id = window.setInterval(() => {
       setProgress((p) => {
@@ -86,11 +105,19 @@ export default function StoryViewer({
       });
     }, tick);
     return () => window.clearInterval(id);
-  }, [loading, stories.length, index, goNext, isVideo]);
+  }, [loading, stories.length, index, goNext, isVideo, paused]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (paused) v.pause();
+    else v.play().catch(() => {});
+  }, [paused, index]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key === " ") { e.preventDefault(); setPaused((p) => !p); }
       if (e.key === "ArrowRight") (ar ? goPrev : goNext)();
       if (e.key === "ArrowLeft") (ar ? goNext : goPrev)();
     };
@@ -104,113 +131,178 @@ export default function StoryViewer({
     setProgress((v.currentTime / v.duration) * 100);
   }
 
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    press.current = { t: Date.now(), x: e.clientX, y: e.clientY };
+    setPaused(true);
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!press.current) return;
+    const dy = e.clientY - press.current.y;
+    setDragY(dy > 0 ? dy : 0);
+  }
+
+  function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    const p = press.current;
+    press.current = null;
+    setPaused(false);
+    if (!p) return;
+    if (dragY > 110) { setDragY(0); onClose(); return; }
+    setDragY(0);
+    const quick = Date.now() - p.t < TAP_MS && Math.abs(e.clientX - p.x) < 12;
+    if (!quick) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const onRightHalf = e.clientX - rect.left > rect.width * 0.4;
+    // Tapping the reading-forward side advances (left side in RTL, right in LTR).
+    const forward = ar ? !onRightHalf : onRightHalf;
+    (forward ? goNext : goPrev)();
+  }
+
+  const timeAgo = current
+    ? formatDistanceToNow(new Date(current.createdAt), { addSuffix: false, locale: ar ? arLocale : enUS })
+    : "";
+
   return (
     <div
-      className="theme-fixed-dark fixed inset-0 z-[10000] flex flex-col bg-black/95"
+      className="theme-fixed-dark fixed inset-0 z-[10000] flex items-center justify-center bg-black"
       dir={ar ? "rtl" : "ltr"}
       role="dialog"
       aria-modal
     >
-      <div className="absolute top-0 inset-x-0 z-20 flex gap-1 px-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
-        {stories.map((s, i) => (
-          <div key={s.id} className="h-0.5 flex-1 rounded-full bg-white/20 overflow-hidden">
-            <div
-              className="h-full bg-white transition-[width] duration-75 ease-linear"
-              style={{
-                width: i < index ? "100%" : i === index ? `${progress}%` : "0%",
-              }}
-            />
-          </div>
-        ))}
-      </div>
+      {/* Blurred backdrop from the current media (desktop margins) */}
+      {current && !isVideo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={`bg-${current.id}`}
+          src={current.mediaUrl}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-3xl"
+        />
+      )}
+      <div className="pointer-events-none absolute inset-0 bg-black/40" />
 
-      <div className="flex items-center justify-between px-3 pt-10 pb-2 z-20">
-        <Link
-          href={`/${locale}/patient/doctor/${doctor.id}`}
-          className="flex items-center gap-2 min-w-0"
-          onClick={onClose}
-        >
-          <DoctorAvatar
-            logoUrl={doctor.logoUrl}
-            specialtyId={doctor.specialtyId}
-            size="sm"
-            round
-          />
-          <span className="text-sm font-semibold text-white truncate">
-            {ar ? doctor.nameAr : doctor.name}
-          </span>
-        </Link>
-        <div className="flex items-center gap-2 shrink-0">
-          {isVideo && (
-            <button
-              type="button"
-              onClick={() => setMuted((m) => !m)}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white"
-              aria-label={ar ? (muted ? "تشغيل الصوت" : "كتم الصوت") : muted ? "Unmute" : "Mute"}
-            >
-              {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-            </button>
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute top-5 end-5 z-30 hidden h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/20 sm:flex"
+        aria-label={ar ? "إغلاق" : "Close"}
+      >
+        <X size={20} />
+      </button>
+
+      {/* Story frame */}
+      <div
+        className="story-in relative h-full w-full overflow-hidden bg-black sm:h-[min(92dvh,860px)] sm:w-auto sm:aspect-[9/16] sm:rounded-[28px] sm:shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)]"
+        style={{
+          transform: dragY ? `translateY(${dragY}px) scale(${1 - Math.min(dragY, 300) / 1500})` : undefined,
+          transition: dragY ? "none" : "transform .25s ease",
+          opacity: dragY ? 1 - Math.min(dragY, 300) / 600 : 1,
+        }}
+      >
+        {/* Media */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          {loading || !current ? (
+            <div className="h-9 w-9 rounded-full border-2 border-white/25 border-t-white animate-spin" />
+          ) : isVideo ? (
+            <video
+              key={current.id}
+              ref={videoRef}
+              src={current.mediaUrl}
+              className="h-full w-full object-contain"
+              autoPlay
+              muted={muted}
+              playsInline
+              onTimeUpdate={handleVideoTimeUpdate}
+              onEnded={goNext}
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={current.id}
+              src={current.mediaUrl}
+              alt=""
+              draggable={false}
+              className="story-in h-full w-full select-none object-contain"
+            />
           )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white"
-            aria-label={ar ? "إغلاق" : "Close"}
-          >
-            <X size={18} />
-          </button>
         </div>
-      </div>
 
-      <div className="relative flex-1 flex items-center justify-center min-h-0">
-        {loading || !current ? (
-          <div className="h-8 w-8 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-        ) : (
-          <>
-            <button
-              type="button"
-              className="absolute inset-y-0 start-0 w-1/3 z-10"
-              onClick={goPrev}
-              aria-label={ar ? "السابق" : "Previous"}
-            />
-            <button
-              type="button"
-              className="absolute inset-y-0 end-0 w-1/3 z-10"
-              onClick={goNext}
-              aria-label={ar ? "التالي" : "Next"}
-            />
+        {/* Gesture layer */}
+        <div
+          className="absolute inset-0 z-10 touch-none select-none"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => { press.current = null; setPaused(false); setDragY(0); }}
+          onContextMenu={(e) => e.preventDefault()}
+        />
 
-            <div className="w-full max-w-lg h-full max-h-[75dvh] flex flex-col px-2">
-              {isVideo ? (
-                <video
-                  key={current.id}
-                  ref={videoRef}
-                  src={current.mediaUrl}
-                  className="flex-1 w-full rounded-2xl object-contain bg-black"
-                  autoPlay
-                  muted={muted}
-                  playsInline
-                  onTimeUpdate={handleVideoTimeUpdate}
-                  onEnded={goNext}
+        {/* Top gradient + progress + header */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-36 bg-gradient-to-b from-black/70 via-black/25 to-transparent" />
+        <div className="absolute inset-x-0 top-0 z-20 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <div className="flex gap-1">
+            {stories.map((s, i) => (
+              <div key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25">
+                <div
+                  className="h-full rounded-full bg-white"
+                  style={{
+                    width: i < index ? "100%" : i === index ? `${progress}%` : "0%",
+                    transition: i === index ? "width 50ms linear" : "none",
+                  }}
                 />
-              ) : (
-                <PostMedia
-                  imageUrl={current.mediaUrl}
-                  mediaType="image"
-                  locale={locale}
-                  className="flex-1 w-full rounded-2xl object-contain bg-black"
-                />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-3 flex items-center gap-2.5">
+            <Link
+              href={`/${locale}/patient/doctor/${doctor.id}`}
+              onClick={onClose}
+              className="flex min-w-0 items-center gap-2.5"
+            >
+              <span className="rounded-full p-[2px] story-ring">
+                <span className="block rounded-full p-[1.5px] bg-black">
+                  <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="sm" round />
+                </span>
+              </span>
+              <span className="truncate text-sm font-bold text-white drop-shadow">
+                {ar ? doctor.nameAr : doctor.name}
+              </span>
+            </Link>
+            {timeAgo && <span className="shrink-0 text-xs text-white/60">{timeAgo}</span>}
+            <div className="ms-auto flex shrink-0 items-center gap-1">
+              {paused && <Pause size={16} className="me-1 text-white/80" />}
+              {isVideo && (
+                <button
+                  type="button"
+                  onClick={() => setMuted((m) => !m)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:bg-white/10"
+                  aria-label={ar ? (muted ? "تشغيل الصوت" : "كتم الصوت") : muted ? "Unmute" : "Mute"}
+                >
+                  {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                </button>
               )}
-              {current.caption && (
-                <p className="mt-3 px-2 text-sm text-white/90 text-center leading-relaxed">
-                  {current.caption}
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:bg-white/10 sm:hidden"
+                aria-label={ar ? "إغلاق" : "Close"}
+              >
+                <X size={22} />
+              </button>
             </div>
+          </div>
+        </div>
 
-            <div className="absolute bottom-6 inset-x-0 flex justify-center gap-6 pointer-events-none text-white/40">
-              <ChevronLeft size={20} className={ar ? "rotate-180" : ""} />
-              <ChevronRight size={20} className={ar ? "rotate-180" : ""} />
+        {/* Caption */}
+        {current?.caption && (
+          <>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-48 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
+              <p className="text-center text-[15px] font-medium leading-relaxed text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.6)] whitespace-pre-wrap">
+                {current.caption}
+              </p>
             </div>
           </>
         )}

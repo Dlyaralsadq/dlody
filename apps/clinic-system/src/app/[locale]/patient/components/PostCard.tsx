@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
@@ -15,6 +15,8 @@ import {
   Trash2,
   Send,
   MoreHorizontal,
+  Share2,
+  BadgeCheck,
 } from "lucide-react";
 import type { FeedPost } from "@/app/actions/patientSocial";
 import {
@@ -36,6 +38,8 @@ interface PostCardProps {
   isFollowingDoctor?: boolean;
 }
 
+const CLAMP_CHARS = 220;
+
 export default function PostCard({
   post: initial,
   locale,
@@ -55,21 +59,52 @@ export default function PostCard({
   const [editText, setEditText] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [burst, setBurst] = useState(false);
+  const [likePop, setLikePop] = useState(false);
+  const [shared, setShared] = useState(false);
+  const burstTimer = useRef<number | null>(null);
 
   const doctorName = ar ? post.doctor.nameAr : post.doctor.name;
   const specialty = ar ? post.doctor.specialty.nameAr : post.doctor.specialty.name;
+  const profileHref = `/${locale}/patient/doctor/${post.doctor.id}`;
   const timeAgo = formatDistanceToNow(new Date(post.createdAt), {
     addSuffix: true,
     locale: ar ? arLocale : enUS,
   });
+  const isLong = (post.content?.length ?? 0) > CLAMP_CHARS;
+  const hasMedia = !!(post.imageUrl || post.videoUrl);
+  const isImage = hasMedia && post.mediaType !== "video" && !post.videoUrl;
 
   async function handleLike() {
     setBusy("like");
+    setLikePop(true);
+    window.setTimeout(() => setLikePop(false), 350);
     const r = await toggleLikePost(post.id);
     if (r.success) {
       setPost((p) => ({ ...p, isLiked: r.liked, likeCount: r.likeCount }));
     }
     setBusy(null);
+  }
+
+  function handleDoubleTap() {
+    if (burstTimer.current) window.clearTimeout(burstTimer.current);
+    setBurst(true);
+    burstTimer.current = window.setTimeout(() => setBurst(false), 800);
+    if (!post.isLiked && busy !== "like") handleLike();
+  }
+
+  async function handleShare() {
+    const url = `${window.location.origin}${profileHref}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: doctorName, text: post.content?.slice(0, 120), url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setShared(true);
+        window.setTimeout(() => setShared(false), 1800);
+      }
+    } catch { /* dismissed */ }
   }
 
   async function handleSave() {
@@ -146,118 +181,182 @@ export default function PostCard({
   }
 
   return (
-    <article style={{ borderBottom: "1px solid var(--border)" }}>
-      <div className="group overflow-hidden" style={{ background: "var(--bg-card)" }}>
-
-        {/* Header */}
-        <div className="flex items-center gap-3 px-4 pt-4 pb-3">
-          <Link href={`/${locale}/patient/doctor/${post.doctor.id}`} className="shrink-0">
-            <DoctorAvatar
-              logoUrl={post.doctor.logoUrl}
-              specialtyId={post.doctor.specialtyId}
-              size="md"
-              round
-              hasStory={post.doctor.hasActiveStory}
-            />
+    <article className="feed-card mx-3 my-3 overflow-hidden rounded-[26px]">
+      {/* Header */}
+      <div className="flex items-center gap-3 px-4 pt-4 pb-3">
+        <Link href={profileHref} className="shrink-0 transition active:scale-95">
+          <DoctorAvatar
+            logoUrl={post.doctor.logoUrl}
+            specialtyId={post.doctor.specialtyId}
+            size="md"
+            round
+            hasStory={post.doctor.hasActiveStory}
+          />
+        </Link>
+        <div className="flex-1 min-w-0">
+          <Link
+            href={profileHref}
+            className="flex items-center gap-1 text-[15px] font-bold leading-tight hover:opacity-80 transition"
+            style={{ color: "var(--text-1)" }}
+          >
+            <span className="truncate">{doctorName}</span>
+            <BadgeCheck size={15} className="shrink-0 text-sky-400" />
           </Link>
-          <div className="flex-1 min-w-0">
-            <Link
-              href={`/${locale}/patient/doctor/${post.doctor.id}`}
-              className="text-[15px] font-semibold hover:text-indigo-400 transition truncate block leading-tight"
-              style={{ color: "var(--text-1)" }}
-            >
-              {doctorName}
-            </Link>
-            <p className="text-[12px] mt-0.5 truncate" style={{ color: "var(--text-3)" }}>{specialty}</p>
-          </div>
-          {showFollowButton !== false && !following && (
-            <button
-              onClick={handleFollow}
-              disabled={busy === "follow"}
-              className="shrink-0 flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition"
-              style={{ border: "1px solid var(--border-hover)", color: "var(--indigo-l)", background: "rgba(99,102,241,.08)" }}
-            >
-              <UserPlus size={12} />
-              {ar ? "متابعة" : "Follow"}
-            </button>
-          )}
-          {following && showFollowButton !== false && (
-            <span className="shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
-              <UserCheck size={11} />
-              {ar ? "متابَع" : "Following"}
-            </span>
-          )}
+          <p className="text-[12px] mt-0.5 truncate" style={{ color: "var(--text-3)" }}>
+            {specialty}
+            <span className="mx-1.5 opacity-50">•</span>
+            {timeAgo}
+          </p>
         </div>
-
-        {(post.imageUrl || post.videoUrl) && (
-          <div className="relative px-0">
-            <PostMedia
-              imageUrl={post.imageUrl}
-              videoUrl={post.videoUrl}
-              mediaType={post.mediaType}
-              locale={locale}
-              className="w-full aspect-[4/5] max-h-[560px] object-cover bg-black/20"
-            />
-          </div>
+        {showFollowButton !== false && !following && (
+          <button
+            onClick={handleFollow}
+            disabled={busy === "follow"}
+            className="shrink-0 flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-1.5 text-[12px] font-bold text-white shadow-lg shadow-indigo-950/30 transition hover:opacity-90 active:scale-95 disabled:opacity-60"
+          >
+            <UserPlus size={12} />
+            {ar ? "متابعة" : "Follow"}
+          </button>
         )}
-
-        {/* Content */}
-        {post.content && (
-          <div className="px-4 pt-3 pb-1">
-            <p className="text-[14.5px] leading-[1.7] whitespace-pre-wrap" style={{ color: "var(--text-1)" }}>{post.content}</p>
-          </div>
+        {following && showFollowButton !== false && (
+          <span className="shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+            <UserCheck size={11} />
+            {ar ? "متابَع" : "Following"}
+          </span>
         )}
+      </div>
 
-        {/* Actions */}
-        <div className="flex items-center justify-between px-3 py-1 mt-1">
-          <div className="flex items-center gap-0.5">
+      {/* Text first when there's no media; under the header otherwise */}
+      {post.content && (
+        <div className="px-4 pb-3">
+          <p
+            className={`text-[14.5px] leading-[1.8] whitespace-pre-wrap ${isLong && !expanded ? "line-clamp-4" : ""}`}
+            style={{ color: "var(--text-1)" }}
+          >
+            {post.content}
+          </p>
+          {isLong && (
             <button
-              onClick={handleLike}
-              disabled={busy === "like"}
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-[13px] font-medium transition active:scale-90 ${
-                post.isLiked ? "text-rose-400" : "hover:text-rose-400"
-              }`}
-              style={post.isLiked ? undefined : { color: "var(--text-3)" }}
-            >
-              <Heart size={18} className={post.isLiked ? "fill-current" : ""} strokeWidth={post.isLiked ? 0 : 1.8} />
-              {post.likeCount > 0 && <span>{post.likeCount}</span>}
-            </button>
-            <button
-              onClick={() => setShowComments((v) => !v)}
-              className="flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-[13px] font-medium transition active:scale-90 hover:text-sky-400"
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="mt-1 text-[13px] font-semibold"
               style={{ color: "var(--text-3)" }}
             >
-              <MessageCircle size={18} strokeWidth={1.8} />
-              {post.commentCount > 0 && <span>{post.commentCount}</span>}
+              {expanded ? (ar ? "عرض أقل" : "Show less") : (ar ? "عرض المزيد" : "See more")}
             </button>
-            <button
-              onClick={handleSave}
-              disabled={busy === "save"}
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-[13px] font-medium transition active:scale-90 ${
-                post.isSaved ? "text-amber-400" : "hover:text-amber-400"
-              }`}
-              style={post.isSaved ? undefined : { color: "var(--text-3)" }}
-            >
-              <Bookmark size={18} className={post.isSaved ? "fill-current" : ""} strokeWidth={post.isSaved ? 0 : 1.8} />
-            </button>
-          </div>
-          <span className="text-[11px] pe-2 font-medium" style={{ color: "var(--text-3)" }}>{timeAgo}</span>
+          )}
         </div>
+      )}
 
-        {/* Comments */}
-        {showComments && (
-          <div className="px-4 py-3 space-y-2.5" style={{ borderTop: "1px solid var(--border)", background: "var(--bg-input)" }}>
-            {post.comments.length === 0 ? (
-              <p className="text-xs text-center py-2" style={{ color: "var(--text-3)" }}>
-                {ar ? "لا تعليقات بعد" : "No comments yet"}
-              </p>
-            ) : (
-              post.comments.map((c) => {
-                const isOwn = c.patientId === patientId;
-                return (
-                  <div key={c.id} className="relative rounded-xl px-3 py-2.5" style={{ background: "var(--bg-hover)" }}>
-                    <div className="flex items-baseline justify-between gap-2 mb-0.5">
-                      <span className="text-xs font-semibold" style={{ color: "var(--text-1)" }}>{c.patientName}</span>
+      {/* Media */}
+      {hasMedia && (
+        <div
+          className="relative mx-3 overflow-hidden rounded-[20px] bg-black/30 select-none"
+          onDoubleClick={isImage ? handleDoubleTap : undefined}
+        >
+          <PostMedia
+            imageUrl={post.imageUrl}
+            videoUrl={post.videoUrl}
+            mediaType={post.mediaType}
+            locale={locale}
+            className="block w-full max-h-[560px] object-cover"
+          />
+          {burst && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <Heart size={96} className="heart-burst fill-white text-white drop-shadow-[0_6px_24px_rgba(0,0,0,.45)]" strokeWidth={0} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="flex items-center justify-between px-2 pt-2">
+        <div className="flex items-center">
+          <button
+            onClick={handleLike}
+            disabled={busy === "like"}
+            aria-label={ar ? "إعجاب" : "Like"}
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/5 ${
+              post.isLiked ? "text-rose-500" : ""
+            }`}
+            style={post.isLiked ? undefined : { color: "var(--text-2)" }}
+          >
+            <Heart
+              size={23}
+              className={`${post.isLiked ? "fill-current" : ""} ${likePop ? "like-pop" : ""}`}
+              strokeWidth={post.isLiked ? 0 : 1.8}
+            />
+          </button>
+          <button
+            onClick={() => setShowComments((v) => !v)}
+            aria-label={ar ? "تعليق" : "Comment"}
+            className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/5"
+            style={{ color: "var(--text-2)" }}
+          >
+            <MessageCircle size={22} strokeWidth={1.8} className={ar ? "" : "-scale-x-100"} />
+          </button>
+          <button
+            onClick={handleShare}
+            aria-label={ar ? "مشاركة" : "Share"}
+            className="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/5"
+            style={{ color: shared ? "rgb(52,211,153)" : "var(--text-2)" }}
+          >
+            <Share2 size={20} strokeWidth={1.8} />
+          </button>
+        </div>
+        <button
+          onClick={handleSave}
+          disabled={busy === "save"}
+          aria-label={ar ? "حفظ" : "Save"}
+          className={`flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-white/5 ${
+            post.isSaved ? "text-amber-400" : ""
+          }`}
+          style={post.isSaved ? undefined : { color: "var(--text-2)" }}
+        >
+          <Bookmark size={21} className={post.isSaved ? "fill-current" : ""} strokeWidth={post.isSaved ? 0 : 1.8} />
+        </button>
+      </div>
+
+      {/* Engagement summary */}
+      <div className="px-4 pb-4 pt-0.5 space-y-1">
+        {post.likeCount > 0 && (
+          <p className="text-[13px] font-semibold" style={{ color: "var(--text-1)" }}>
+            {ar ? `${post.likeCount.toLocaleString("ar")} إعجاب` : `${post.likeCount.toLocaleString()} ${post.likeCount === 1 ? "like" : "likes"}`}
+          </p>
+        )}
+        {shared && (
+          <p className="text-[12px] text-emerald-400">{ar ? "تم نسخ الرابط" : "Link copied"}</p>
+        )}
+        {post.commentCount > 0 && !showComments && (
+          <button
+            type="button"
+            onClick={() => setShowComments(true)}
+            className="text-[13px]"
+            style={{ color: "var(--text-3)" }}
+          >
+            {ar ? `عرض التعليقات (${post.commentCount})` : `View all ${post.commentCount} comments`}
+          </button>
+        )}
+      </div>
+
+      {/* Comments */}
+      {showComments && (
+        <div className="px-4 pb-4 pt-3 space-y-2.5" style={{ borderTop: "1px solid var(--border)" }}>
+          {post.comments.length === 0 ? (
+            <p className="text-xs text-center py-2" style={{ color: "var(--text-3)" }}>
+              {ar ? "لا تعليقات بعد — كن أول من يعلّق" : "No comments yet — be the first"}
+            </p>
+          ) : (
+            post.comments.map((c) => {
+              const isOwn = c.patientId === patientId;
+              return (
+                <div key={c.id} className="relative flex gap-2.5">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-slate-600 to-slate-700 text-[11px] font-bold text-white">
+                    {c.patientName?.[0] ?? "؟"}
+                  </div>
+                  <div className="flex-1 min-w-0 rounded-2xl px-3 py-2" style={{ background: "var(--bg-hover)" }}>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold" style={{ color: "var(--text-1)" }}>{c.patientName}</span>
                       {isOwn && editingId !== c.id && (
                         <button
                           type="button"
@@ -288,58 +387,59 @@ export default function PostCard({
                     ) : (
                       <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-2)" }}>{c.content}</p>
                     )}
-
-                    {openMenuId === c.id && (
-                      <>
-                        <div className="fixed inset-0 z-10" onClick={() => setOpenMenuId(null)} />
-                        <div
-                          className="absolute end-2 top-7 z-20 w-32 overflow-hidden rounded-xl shadow-xl"
-                          style={{ border: "1px solid var(--border)", background: "var(--bg-card-raised)" }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => { setEditingId(c.id); setEditText(c.content); setOpenMenuId(null); }}
-                            className="flex w-full items-center gap-2 px-3 py-2 text-xs transition hover:bg-white/5"
-                            style={{ color: "var(--text-2)" }}
-                          >
-                            <Pencil size={12} />
-                            {ar ? "تعديل" : "Edit"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteComment(c.id)}
-                            disabled={busy === `del-${c.id}`}
-                            className="flex w-full items-center gap-2 px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10 transition"
-                          >
-                            <Trash2 size={12} />
-                            {ar ? "حذف" : "Delete"}
-                          </button>
-                        </div>
-                      </>
-                    )}
                   </div>
-                );
-              })
-            )}
 
-            <form onSubmit={handleAddComment} className="flex gap-2 pt-1">
-              <input
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder={ar ? "أضف تعليقاً..." : "Add a comment..."}
-                className="form-input flex-1 text-sm py-2"
-              />
-              <button
-                type="submit"
-                disabled={busy === "comment" || !commentText.trim()}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-40 transition shrink-0"
-              >
-                <Send size={14} />
-              </button>
-            </form>
-          </div>
-        )}
-      </div>
+                  {openMenuId === c.id && (
+                    <>
+                      <div className="fixed inset-0 z-10" onClick={() => setOpenMenuId(null)} />
+                      <div
+                        className="absolute end-2 top-8 z-20 w-32 overflow-hidden rounded-xl shadow-xl"
+                        style={{ border: "1px solid var(--border)", background: "var(--bg-card-raised)" }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => { setEditingId(c.id); setEditText(c.content); setOpenMenuId(null); }}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-xs transition hover:bg-white/5"
+                          style={{ color: "var(--text-2)" }}
+                        >
+                          <Pencil size={12} />
+                          {ar ? "تعديل" : "Edit"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteComment(c.id)}
+                          disabled={busy === `del-${c.id}`}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10 transition"
+                        >
+                          <Trash2 size={12} />
+                          {ar ? "حذف" : "Delete"}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })
+          )}
+
+          <form onSubmit={handleAddComment} className="flex items-center gap-2 pt-1">
+            <input
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              placeholder={ar ? "أضف تعليقاً..." : "Add a comment..."}
+              className="flex-1 rounded-full px-4 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-indigo-500/40"
+              style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-1)" }}
+            />
+            <button
+              type="submit"
+              disabled={busy === "comment" || !commentText.trim()}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white transition hover:opacity-90 active:scale-95 disabled:opacity-35 shrink-0"
+            >
+              <Send size={15} className={ar ? "-scale-x-100" : ""} />
+            </button>
+          </form>
+        </div>
+      )}
     </article>
   );
 }

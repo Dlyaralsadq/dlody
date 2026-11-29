@@ -13,6 +13,8 @@ import { createSecretaryForDoctor, getSecretariesForDoctorPortal, updateDoctorSe
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
+import SubscriptionManager from "./SubscriptionManager";
+import type { SubscriptionPricing } from "@/app/actions/subscription";
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
 
@@ -105,6 +107,7 @@ function ToggleRow({ label, checked, onChange, hint, locale }: { label: string; 
 /* ═══════════════════════════════════════════════════════════════ */
 export default function DoctorSettingsClient({
   doctor, specialties, locale, isSubscribed = false, subscriptionPlan = null,
+  subscriptionExpiresAt = null, pricing,
   secretaries: initialSecretaries = [], contactStatus,
 }: {
   doctor: Doctor;
@@ -112,6 +115,8 @@ export default function DoctorSettingsClient({
   locale: string;
   isSubscribed?: boolean;
   subscriptionPlan?: "basic" | "full" | null;
+  subscriptionExpiresAt?: string | null;
+  pricing: SubscriptionPricing;
   secretaries?: Array<{ id: string; username: string; name: string; email?: string | null; isActive: boolean }>;
   contactStatus?: { email: string | null; phone: string | null; emailVerified: boolean; phoneVerified: boolean } | null;
 }) {
@@ -533,43 +538,20 @@ export default function DoctorSettingsClient({
           {/* ─ SUBSCRIPTION ─ */}
           {tab === "subscription" && (
             <div className="space-y-4">
-              {/* Status card */}
-              <div
-                className="flex items-start gap-4 p-5 rounded-2xl"
-                style={
-                  isSubscribed
-                    ? { border: "1px solid rgba(16,185,129,.3)", background: "rgba(16,185,129,.07)" }
-                    : { border: "1px solid rgba(245,158,11,.3)", background: "rgba(245,158,11,.07)" }
-                }
-              >
-                <div className={`p-3 rounded-2xl ${isSubscribed ? "bg-emerald-500/20" : "bg-amber-500/20"}`}>
-                  <Crown size={22} className={isSubscribed ? "text-emerald-400" : "text-amber-400"} />
-                </div>
-                <div>
-                  <p className={`font-bold text-sm ${isSubscribed ? "text-emerald-300" : "text-amber-300"}`}>
-                    {isSubscribed
-                      ? subscriptionPlan === "basic"
-                        ? (ar ? "الخطة الأساسية — $10 ✓" : "Basic plan — $10 ✓")
-                        : (ar ? "الخطة الكاملة ✓" : "Full plan ✓")
-                      : (ar ? "لا يوجد اشتراك" : "No subscription")}
-                  </p>
-                  <p className="text-xs mt-1" style={{ color: "var(--text-3)" }}>
-                    {isSubscribed
-                      ? subscriptionPlan === "basic"
-                        ? (ar ? "خريطة + منشورات + ظهور للمرضى. للحصول على إدارة كاملة اشترك بالخطة الكاملة." : "Map + posts + patient visibility. Upgrade to full for clinic management.")
-                        : (ar ? "جميع الميزات متاحة لك" : "All features are unlocked for you")
-                      : (ar ? "تواصل مع المدير لتفعيل اشتراكك" : "Contact admin to activate your subscription")}
-                  </p>
-                </div>
-              </div>
+              <SubscriptionManager
+                plan={isSubscribed ? subscriptionPlan : null}
+                expiresAt={subscriptionExpiresAt}
+                pricing={pricing}
+                locale={locale}
+              />
 
-              <ToggleRow
+              {subscriptionPlan === "full" && <ToggleRow
                 label={ar ? "ميزة المرضى الدائمين" : "Recurring patients feature"}
                 checked={recurringEnabled}
                 onChange={setRecurringEnabled}
                 hint={ar ? "عند الإيقاف تُخفى قائمة المرضى الدائمين" : "When off, recurring patients menu is hidden"}
                 locale={locale}
-              />
+              />}
             </div>
           )}
 

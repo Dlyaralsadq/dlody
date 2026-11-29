@@ -63,6 +63,39 @@ export async function setDoctorSubscription(
   return { success: true };
 }
 
+export type PlanRequest = "upgrade_monthly" | "upgrade_yearly" | "renew_basic" | "renew_full" | "downgrade_basic";
+
+export async function requestPlanChange(
+  request: PlanRequest,
+  note?: string
+): Promise<{ success: boolean; error?: string }> {
+  const session = await getAppSession();
+  if (!session || session.role !== "doctor") return { success: false, error: "unauthorized" };
+
+  const doctor = await prisma.doctor.findFirst({
+    where: { userId: session.userId },
+    select: { nameAr: true, phone: true },
+  });
+  const adminId = await getAdminUserId();
+  if (!doctor || !adminId) return { success: false, error: "unavailable" };
+
+  const labels: Record<PlanRequest, string> = {
+    upgrade_monthly: "الترقية إلى الخطة الكاملة (شهري)",
+    upgrade_yearly: "الترقية إلى الخطة الكاملة (سنوي)",
+    renew_basic: "تجديد الخطة الأساسية $10",
+    renew_full: "تجديد الخطة الكاملة",
+    downgrade_basic: "التحويل إلى الخطة الأساسية $10",
+  };
+  const extra = note?.trim().slice(0, 300);
+  const msg =
+    `طلب اشتراك من د. ${doctor.nameAr}: ${labels[request]}` +
+    (doctor.phone ? `\nالهاتف: ${doctor.phone}` : "") +
+    (extra ? `\nملاحظة: ${extra}` : "");
+
+  await sendMessage(session.userId, adminId, msg);
+  return { success: true };
+}
+
 export async function getDoctorSubscriptions() {
   return prisma.doctorSubscription.findMany({
     orderBy: { expiresAt: "asc" },
