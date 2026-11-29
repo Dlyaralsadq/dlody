@@ -7,14 +7,18 @@ import { hasActiveSubscription, getActivePlan } from "@/lib/publicDoctors";
 import { getContactVerificationStatus } from "@/app/actions/contactVerification";
 import { prisma } from "@/lib/prisma";
 import { getSubscriptionPricing } from "@/app/actions/subscription";
+import { isWaylConfigured, getBasicPriceIqd } from "@/lib/wayl";
 import DoctorSettingsClient from "./DoctorSettingsClient";
 
 export default async function DoctorSettingsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ tab?: string; ref?: string }>;
 }) {
   const { locale } = await params;
+  const { tab, ref } = await searchParams;
   const session = await requireAuth(locale);
   if (session.role !== "doctor") redirect(`/${locale}/admin`);
 
@@ -68,6 +72,10 @@ export default async function DoctorSettingsPage({
         subscriptionPlan={activePlan}
         subscriptionExpiresAt={subRow?.expiresAt.toISOString() ?? null}
         pricing={pricing}
+        onlinePaymentEnabled={isWaylConfigured()}
+        basicPriceIqd={getBasicPriceIqd()}
+        initialTab={tab === "subscription" ? "subscription" : undefined}
+        returnRef={ref ?? null}
         secretaries={secretaries}
         contactStatus={contactStatus}
       />

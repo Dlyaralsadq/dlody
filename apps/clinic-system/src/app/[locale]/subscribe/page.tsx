@@ -8,10 +8,8 @@ import {
 } from "lucide-react";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { getSubscriptionPricing } from "@/app/actions/subscription";
-
-function formatIqd(amount: number, ar: boolean) {
-  return `${amount.toLocaleString("en-US")} ${ar ? "د.ع" : "IQD"}`;
-}
+import { isWaylConfigured, getBasicPriceIqd } from "@/lib/wayl";
+import SubscribePlanCards from "./SubscribePlanCards";
 
 export default async function SubscribePage({
   params,
@@ -32,9 +30,6 @@ export default async function SubscribePage({
     session.role === "doctor" ? getDoctorByUserId(session.userId) : Promise.resolve(null),
     getSubscriptionPricing(),
   ]);
-
-  const yearlyFull = pricing.monthlyPrice * 12;
-  const yearlySave = yearlyFull - pricing.yearlyPrice;
 
   const basicFeatures = [
     { icon: Star,          text: ar ? "إنشاء حساب الطبيب وإضافة التخصص والترخيص" : "Create a doctor account with specialty and license" },
@@ -86,41 +81,13 @@ export default async function SubscribePage({
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3 mb-6">
-          {/* $10 Basic */}
-          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/8 p-5 relative">
-            <span className="absolute top-3 end-3 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-300">
-              {ar ? "أساسي" : "Basic"}
-            </span>
-            <p className="text-xs font-semibold text-amber-300">{ar ? "الحساب والخريطة والمنشورات" : "Account, map & posts"}</p>
-            <p className="mt-2 text-3xl font-black text-white">$10</p>
-            <p className="mt-1 text-xs text-white/40">{ar ? "مرة واحدة لمدة شهر" : "One-time per month"}</p>
-          </div>
-          {/* Monthly */}
-          <div className="rounded-2xl border border-white/10 bg-white/3 p-5">
-            <p className="text-xs font-semibold text-white/45">{ar ? "اشتراك شهري — عيادة" : "Monthly — Clinic"}</p>
-            <p className="mt-2 text-3xl font-black text-white">{formatIqd(pricing.monthlyPrice, ar)}</p>
-            <p className="mt-1 text-xs text-white/40">{ar ? "يُدفع كل شهر" : "Billed every month"}</p>
-          </div>
-          {/* Yearly */}
-          <div className="rounded-2xl border border-indigo-500/40 bg-indigo-500/10 p-5 relative">
-            {yearlySave > 0 && (
-              <span className="absolute top-3 end-3 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                {ar ? `وفّر ${formatIqd(yearlySave, ar)}` : `Save ${formatIqd(yearlySave, ar)}`}
-              </span>
-            )}
-            <p className="text-xs font-semibold text-indigo-300">{ar ? "اشتراك سنوي — عيادة" : "Yearly — Clinic"}</p>
-            <p className="mt-2 text-3xl font-black text-white">{formatIqd(pricing.yearlyPrice, ar)}</p>
-            <p className="mt-1 text-xs text-white/40">
-              {ar ? "دفعة واحدة لمدة 12 شهراً" : "One payment for 12 months"}
-              {yearlySave > 0 && (
-                <span className="block mt-0.5 text-white/25 line-through">
-                  {formatIqd(yearlyFull, ar)}
-                </span>
-              )}
-            </p>
-          </div>
-        </div>
+        <SubscribePlanCards
+          locale={locale}
+          pricing={pricing}
+          basicPriceIqd={getBasicPriceIqd()}
+          onlinePaymentEnabled={isWaylConfigured()}
+          isDoctor={session.role === "doctor"}
+        />
 
         <div className="grid gap-3 md:grid-cols-2 mb-6">
           {/* Basic $10 */}
@@ -159,12 +126,14 @@ export default async function SubscribePage({
         <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-5 mb-4 text-center">
           <Phone size={20} className="text-cyan-400 mx-auto mb-2" />
           <p className="text-sm font-semibold text-white mb-1">
-            {ar ? "للاشتراك تواصل مع مدير المنصة وأرسل إثبات الدفع" : "Contact the platform admin and send proof of payment"}
+            {isWaylConfigured()
+              ? (ar ? "تفعيل فوري تلقائي بعد الدفع الإلكتروني" : "Automatic instant activation after online payment")
+              : (ar ? "اختر الخطة أعلاه أو تواصل مع مدير المنصة للتفعيل" : "Choose a plan above or contact the platform admin")}
           </p>
           <p className="text-xs text-white/40 leading-relaxed">
             {ar
-              ? "الخطة الأساسية ($10/شهر): يتيح إضافة الموقع والظهور للمرضى ونشر المنشورات. اشتراك العيادة الكامل يفتح لوحة الطبيب والاستقبال وإدارة المرضى."
-              : "Basic plan ($10/month): enables map location, patient visibility, and posting. The full clinic plan unlocks the doctor dashboard, reception, and patient management."}
+              ? "الخطة الأساسية ($10/شهر): تتيح إضافة الموقع والظهور للمرضى ونشر المنشورات والقصص. اشتراك العيادة الكامل يفتح لوحة الطبيب والاستقبال وإدارة المرضى."
+              : "Basic plan ($10/month): enables map location, patient visibility, and posts/stories. The full clinic plan unlocks the doctor dashboard, reception, and patient management."}
           </p>
         </div>
 

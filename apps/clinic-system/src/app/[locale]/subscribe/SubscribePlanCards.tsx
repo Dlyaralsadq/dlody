@@ -1,0 +1,201 @@
+"use client";
+
+import { useState } from "react";
+import { CreditCard, Loader2, Send, Check } from "lucide-react";
+import { startSubscriptionCheckout, type CheckoutTier } from "@/app/actions/payments";
+import { requestPlanChange, type PlanRequest, type SubscriptionPricing } from "@/app/actions/subscription";
+
+function formatIqd(amount: number, ar: boolean) {
+  return `${amount.toLocaleString("en-US")} ${ar ? "د.ع" : "IQD"}`;
+}
+
+export default function SubscribePlanCards({
+  locale,
+  pricing,
+  basicPriceIqd,
+  onlinePaymentEnabled,
+  isDoctor,
+}: {
+  locale: string;
+  pricing: SubscriptionPricing;
+  basicPriceIqd: number;
+  onlinePaymentEnabled: boolean;
+  isDoctor: boolean;
+}) {
+  const ar = locale === "ar";
+  const [busyTier, setBusyTier] = useState<CheckoutTier | null>(null);
+  const [sentTier, setSentTier] = useState<CheckoutTier | null>(null);
+  const [error, setError] = useState("");
+
+  const yearlyFull = pricing.monthlyPrice * 12;
+  const yearlySave = yearlyFull - pricing.yearlyPrice;
+
+  async function choose(tier: CheckoutTier) {
+    setBusyTier(tier);
+    setError("");
+
+    if (onlinePaymentEnabled) {
+      const r = await startSubscriptionCheckout(tier, locale);
+      if (r.success) {
+        window.location.href = r.checkoutUrl;
+        return;
+      }
+      setBusyTier(null);
+      setError(
+        ar
+          ? "تعذّر الاتصال ببوابة الدفع حالياً، حاول بعد لحظات"
+          : "Could not connect to the payment gateway. Please try again."
+      );
+      return;
+    }
+
+    const reqMap: Record<CheckoutTier, PlanRequest> = {
+      basic_monthly: "renew_basic",
+      full_monthly: "upgrade_monthly",
+      full_yearly: "upgrade_yearly",
+    };
+    const r = await requestPlanChange(reqMap[tier]);
+    setBusyTier(null);
+    if (r.success) {
+      setSentTier(tier);
+    } else {
+      setError(ar ? "تعذّر إرسال الطلب حالياً" : "Could not send request right now");
+    }
+  }
+
+  return (
+    <div className="mb-6 space-y-3">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {/* $10 Basic */}
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/8 p-5 relative flex flex-col justify-between">
+          <div>
+            <span className="absolute top-3 end-3 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+              {ar ? "أساسي" : "Basic"}
+            </span>
+            <p className="text-xs font-semibold text-amber-300">
+              {ar ? "الحساب والخريطة والمنشورات" : "Account, map & posts"}
+            </p>
+            <p className="mt-2 text-3xl font-black text-white">$10</p>
+            <p className="mt-1 text-xs text-white/40">
+              {onlinePaymentEnabled
+                ? `${formatIqd(basicPriceIqd, ar)} • ${ar ? "لمدة شهر" : "for 1 month"}`
+                : ar ? "مرة واحدة لمدة شهر" : "One-time per month"}
+            </p>
+          </div>
+          {isDoctor && (
+            <button
+              type="button"
+              disabled={!!busyTier}
+              onClick={() => choose("basic_monthly")}
+              className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-500 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition disabled:opacity-60"
+            >
+              {busyTier === "basic_monthly" ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : sentTier === "basic_monthly" ? (
+                <Check size={14} />
+              ) : onlinePaymentEnabled ? (
+                <CreditCard size={14} />
+              ) : (
+                <Send size={14} />
+              )}
+              {sentTier === "basic_monthly"
+                ? ar ? "تم إرسال الطلب ✓" : "Request sent ✓"
+                : onlinePaymentEnabled
+                  ? ar ? "اشترك وادفع الآن" : "Pay & subscribe"
+                  : ar ? "طلب تفعيل الأساسية" : "Request Basic"}
+            </button>
+          )}
+        </div>
+
+        {/* Monthly */}
+        <div className="rounded-2xl border border-white/10 bg-white/3 p-5 flex flex-col justify-between">
+          <div>
+            <p className="text-xs font-semibold text-white/45">
+              {ar ? "اشتراك شهري — عيادة" : "Monthly — Clinic"}
+            </p>
+            <p className="mt-2 text-3xl font-black text-white">{formatIqd(pricing.monthlyPrice, ar)}</p>
+            <p className="mt-1 text-xs text-white/40">{ar ? "يُدفع كل شهر" : "Billed every month"}</p>
+          </div>
+          {isDoctor && (
+            <button
+              type="button"
+              disabled={!!busyTier}
+              onClick={() => choose("full_monthly")}
+              className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 border border-white/15 py-2.5 text-xs font-bold text-white hover:bg-white/16 transition disabled:opacity-60"
+            >
+              {busyTier === "full_monthly" ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : sentTier === "full_monthly" ? (
+                <Check size={14} />
+              ) : onlinePaymentEnabled ? (
+                <CreditCard size={14} />
+              ) : (
+                <Send size={14} />
+              )}
+              {sentTier === "full_monthly"
+                ? ar ? "تم إرسال الطلب ✓" : "Request sent ✓"
+                : onlinePaymentEnabled
+                  ? ar ? "اشترك وادفع الآن" : "Pay & subscribe"
+                  : ar ? "طلب الاشتراك الشهري" : "Request Monthly"}
+            </button>
+          )}
+        </div>
+
+        {/* Yearly */}
+        <div className="rounded-2xl border border-indigo-500/40 bg-indigo-500/10 p-5 relative flex flex-col justify-between">
+          <div>
+            {yearlySave > 0 && (
+              <span className="absolute top-3 end-3 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                {ar ? `وفّر ${formatIqd(yearlySave, ar)}` : `Save ${formatIqd(yearlySave, ar)}`}
+              </span>
+            )}
+            <p className="text-xs font-semibold text-indigo-300">
+              {ar ? "اشتراك سنوي — عيادة" : "Yearly — Clinic"}
+            </p>
+            <p className="mt-2 text-3xl font-black text-white">{formatIqd(pricing.yearlyPrice, ar)}</p>
+            <p className="mt-1 text-xs text-white/40">
+              {ar ? "دفعة واحدة لمدة 12 شهراً" : "One payment for 12 months"}
+              {yearlySave > 0 && (
+                <span className="block mt-0.5 text-white/25 line-through">
+                  {formatIqd(yearlyFull, ar)}
+                </span>
+              )}
+            </p>
+          </div>
+          {isDoctor && (
+            <button
+              type="button"
+              disabled={!!busyTier}
+              onClick={() => choose("full_yearly")}
+              className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-xs font-bold text-white hover:opacity-95 transition disabled:opacity-60"
+            >
+              {busyTier === "full_yearly" ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : sentTier === "full_yearly" ? (
+                <Check size={14} />
+              ) : onlinePaymentEnabled ? (
+                <CreditCard size={14} />
+              ) : (
+                <Send size={14} />
+              )}
+              {sentTier === "full_yearly"
+                ? ar ? "تم إرسال الطلب ✓" : "Request sent ✓"
+                : onlinePaymentEnabled
+                  ? ar ? "اشترك وادفع الآن" : "Pay & subscribe"
+                  : ar ? "طلب الاشتراك السنوي" : "Request Yearly"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {onlinePaymentEnabled && isDoctor && (
+        <p className="text-center text-[11px] text-emerald-300/80">
+          {ar
+            ? "دفع إلكتروني آمن عبر زين كاش • كي كارد • فيزا وماستركارد — يُفعَّل حسابك تلقائياً فور إتمام الدفع"
+            : "Secure payment via ZainCash, QiCard, Visa & MasterCard — instant automatic activation"}
+        </p>
+      )}
+      {error && <p className="text-center text-xs text-rose-400">{error}</p>}
+    </div>
+  );
+}

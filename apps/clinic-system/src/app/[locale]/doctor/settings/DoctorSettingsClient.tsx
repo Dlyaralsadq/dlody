@@ -109,6 +109,7 @@ function ToggleRow({ label, checked, onChange, hint, locale }: { label: string; 
 export default function DoctorSettingsClient({
   doctor, specialties, locale, isSubscribed = false, subscriptionPlan = null,
   subscriptionExpiresAt = null, pricing,
+  onlinePaymentEnabled = false, basicPriceIqd = 15000, initialTab, returnRef = null,
   secretaries: initialSecretaries = [], contactStatus,
 }: {
   doctor: Doctor;
@@ -118,6 +119,10 @@ export default function DoctorSettingsClient({
   subscriptionPlan?: "basic" | "full" | null;
   subscriptionExpiresAt?: string | null;
   pricing: SubscriptionPricing;
+  onlinePaymentEnabled?: boolean;
+  basicPriceIqd?: number;
+  initialTab?: "profile" | "subscription";
+  returnRef?: string | null;
   secretaries?: Array<{ id: string; username: string; name: string; email?: string | null; isActive: boolean }>;
   contactStatus?: { email: string | null; phone: string | null; emailVerified: boolean; phoneVerified: boolean } | null;
 }) {
@@ -164,7 +169,7 @@ export default function DoctorSettingsClient({
 
   /* ── nav ── */
   type SectionId = "profile" | "clinic" | "verify" | "subscription" | "secretary" | "appearance";
-  const [tab, setTab] = useState<SectionId>("profile");
+  const [tab, setTab] = useState<SectionId>(initialTab ?? "profile");
 
   const navItems: { id: SectionId; icon: typeof User; label: string }[] = [
     { id: "profile",      icon: User,       label: ar ? "ملفي"       : "Profile"      },
@@ -551,6 +556,9 @@ export default function DoctorSettingsClient({
                 expiresAt={subscriptionExpiresAt}
                 pricing={pricing}
                 locale={locale}
+                onlinePaymentEnabled={onlinePaymentEnabled}
+                basicPriceIqd={basicPriceIqd}
+                returnRef={returnRef}
               />
 
               {subscriptionPlan === "full" && <ToggleRow

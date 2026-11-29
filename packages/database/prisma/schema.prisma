@@ -379,6 +379,28 @@ model DoctorSubscription {
   @@index([expiresAt])
 }
 
+model SubscriptionOrder {
+  id            String    @id @default(cuid())
+  doctorId      String
+  /// "basic" | "full"
+  plan          String
+  /// 1 or 12
+  months        Int
+  amountIqd     Int
+  provider      String    @default("wayl")
+  /// "pending" | "paid" | "failed"
+  status        String    @default("pending")
+  providerCode  String?
+  checkoutUrl   String?
+  paymentMethod String?
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([doctorId, createdAt])
+  @@index([status])
+}
+
 /// File bytes for patient documents, posts, stories, and avatars.
 /// Kept in the database so a new deploy does not erase a doctor's files.
 model StoredObject {
