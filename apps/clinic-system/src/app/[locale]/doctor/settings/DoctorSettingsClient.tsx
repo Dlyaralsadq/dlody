@@ -109,7 +109,7 @@ function ToggleRow({ label, checked, onChange, hint, locale }: { label: string; 
 export default function DoctorSettingsClient({
   doctor, specialties, locale, isSubscribed = false, subscriptionPlan = null,
   subscriptionExpiresAt = null, pricing,
-  onlinePaymentEnabled = false, basicPriceIqd = 15000, initialTab, returnRef = null,
+  onlinePaymentEnabled = false, initialTab, returnRef = null,
   secretaries: initialSecretaries = [], contactStatus,
 }: {
   doctor: Doctor;
@@ -120,7 +120,6 @@ export default function DoctorSettingsClient({
   subscriptionExpiresAt?: string | null;
   pricing: SubscriptionPricing;
   onlinePaymentEnabled?: boolean;
-  basicPriceIqd?: number;
   initialTab?: "profile" | "subscription";
   returnRef?: string | null;
   secretaries?: Array<{ id: string; username: string; name: string; email?: string | null; isActive: boolean }>;
@@ -557,7 +556,6 @@ export default function DoctorSettingsClient({
                 pricing={pricing}
                 locale={locale}
                 onlinePaymentEnabled={onlinePaymentEnabled}
-                basicPriceIqd={basicPriceIqd}
                 returnRef={returnRef}
               />
 

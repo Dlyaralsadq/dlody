@@ -278,7 +278,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
           }}
         >
           <label className="block">
-            <span className="text-xs text-slate-400">{ar ? "سعر الشهر (د.ع)" : "Monthly price (IQD)"}</span>
+            <span className="text-xs text-slate-400">{ar ? "سعر الشهر ($)" : "Monthly price ($)"}</span>
             <input
               type="number"
               min={0}
@@ -289,7 +289,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
             />
           </label>
           <label className="block">
-            <span className="text-xs text-slate-400">{ar ? "سعر السنة (د.ع)" : "Yearly price (IQD)"}</span>
+            <span className="text-xs text-slate-400">{ar ? "سعر السنة ($)" : "Yearly price ($)"}</span>
             <input
               type="number"
               min={0}
@@ -709,7 +709,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                   : "border-white/8 bg-white/3 text-slate-400 hover:border-white/15"
               }`}>
               <span className="text-sm font-bold">{ar ? "كامل" : "Full"}</span>
-              <span className="text-[11px] opacity-70 mt-0.5">{ar ? "د.ع / شهر" : "IQD / month"}</span>
+              <span className="text-[11px] opacity-70 mt-0.5">${pricing.monthlyPrice} / {ar ? "شهر" : "month"}</span>
               <span className="text-[10px] opacity-50 mt-1">{ar ? "كل الميزات" : "All features"}</span>
             </button>
           </div>
@@ -877,7 +877,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                           : "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
                         : "border-white/8 bg-white/3 text-slate-500 hover:border-white/15"
                     }`}>
-                    {p === "basic" ? (ar ? "أساسي $10" : "Basic $10") : (ar ? "كامل IQD" : "Full IQD")}
+                    {p === "basic" ? (ar ? "أساسي $10" : "Basic $10") : (ar ? `كامل $${pricing.monthlyPrice}` : `Full $${pricing.monthlyPrice}`)}
                   </button>
                 ))}
               </div>

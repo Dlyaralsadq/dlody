@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { getSubscriptionPricing } from "@/app/actions/subscription";
-import { isWaylConfigured, getBasicPriceIqd } from "@/lib/wayl";
+import { isWaylConfigured } from "@/lib/wayl";
 import SubscribePlanCards from "./SubscribePlanCards";
 
 export default async function SubscribePage({
@@ -84,7 +84,6 @@ export default async function SubscribePage({
         <SubscribePlanCards
           locale={locale}
           pricing={pricing}
-          basicPriceIqd={getBasicPriceIqd()}
           onlinePaymentEnabled={isWaylConfigured()}
           isDoctor={session.role === "doctor"}
         />

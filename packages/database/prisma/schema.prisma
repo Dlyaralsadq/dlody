@@ -441,10 +441,10 @@ model DoctorPageView {
   @@index([viewerId, doctorId, kind, createdAt])
 }
 
-/// Singleton row (id = "default") holding the prices shown on the subscribe page.
+/// Singleton row (id = "default") holding the USD prices shown on the subscribe page.
 model PlatformSettings {
   id           String   @id @default("default")
-  monthlyPrice Int      @default(50000)
-  yearlyPrice  Int      @default(480000)
+  monthlyPrice Int      @default(50)
+  yearlyPrice  Int      @default(500)
   updatedAt    DateTime @updatedAt
 }

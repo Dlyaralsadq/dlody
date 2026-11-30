@@ -11,8 +11,8 @@ import { startSubscriptionCheckout, verifyReturnedOrder, type CheckoutTier } fro
 
 type Plan = "basic" | "full" | null;
 
-function formatIqd(n: number, ar: boolean) {
-  return `${n.toLocaleString("en-US")} ${ar ? "د.ع" : "IQD"}`;
+function formatUsd(n: number) {
+  return `$${n.toLocaleString("en-US")}`;
 }
 
 export default function SubscriptionManager({
@@ -21,7 +21,6 @@ export default function SubscriptionManager({
   pricing,
   locale,
   onlinePaymentEnabled = false,
-  basicPriceIqd = 15000,
   returnRef = null,
 }: {
   plan: Plan;
@@ -29,7 +28,6 @@ export default function SubscriptionManager({
   pricing: SubscriptionPricing;
   locale: string;
   onlinePaymentEnabled?: boolean;
-  basicPriceIqd?: number;
   returnRef?: string | null;
 }) {
   const ar = locale === "ar";
@@ -234,21 +232,21 @@ export default function SubscriptionManager({
               {
                 tier: "basic_monthly" as const,
                 title: ar ? "الخطة الأساسية" : "Basic plan",
-                price: `$10 (${formatIqd(basicPriceIqd, ar)})`,
+                price: "$10",
                 sub: ar ? "شهر واحد — خريطة ومنشورات" : "1 month — map & posts",
                 accentCss: "245,158,11",
               },
               {
                 tier: "full_monthly" as const,
                 title: ar ? "الكاملة — شهري" : "Full — Monthly",
-                price: formatIqd(pricing.monthlyPrice, ar),
+                price: formatUsd(pricing.monthlyPrice),
                 sub: ar ? "شهر واحد — إدارة العيادة كاملة" : "1 month — full clinic",
                 accentCss: "99,102,241",
               },
               {
                 tier: "full_yearly" as const,
                 title: ar ? "الكاملة — سنوي" : "Full — Yearly",
-                price: formatIqd(pricing.yearlyPrice, ar),
+                price: formatUsd(pricing.yearlyPrice),
                 sub: ar ? "12 شهراً — تفعيل فوري" : "12 months — instant activation",
                 accentCss: "16,185,129",
               },
@@ -270,7 +268,7 @@ export default function SubscriptionManager({
                     <span className="block text-xs font-bold" style={{ color: `rgb(${item.accentCss})` }}>
                       {item.title}
                     </span>
-                    <span className="block text-base font-black mt-1" style={{ color: "var(--text-1)" }}>
+                    <span className="block text-base font-black mt-1" style={{ color: "var(--text-1)" }} dir="ltr">
                       {item.price}
                     </span>
                     <span className="block text-[11px] mt-0.5" style={{ color: "var(--text-3)" }}>
@@ -302,8 +300,8 @@ export default function SubscriptionManager({
         {plan !== "full" && (
           <div className="grid gap-2.5 sm:grid-cols-2">
             {([
-              { req: "upgrade_monthly" as const, price: formatIqd(pricing.monthlyPrice, ar), per: ar ? "/ شهر" : "/ month" },
-              { req: "upgrade_yearly" as const, price: formatIqd(pricing.yearlyPrice, ar), per: ar ? "/ سنة" : "/ year" },
+              { req: "upgrade_monthly" as const, price: formatUsd(pricing.monthlyPrice), per: ar ? "/ شهر" : "/ month" },
+              { req: "upgrade_yearly" as const, price: formatUsd(pricing.yearlyPrice), per: ar ? "/ سنة" : "/ year" },
             ]).map(({ req, price, per }) => (
               <button key={req} type="button" onClick={() => setConfirm(req)}
                 className="group flex items-center gap-3 rounded-2xl p-4 text-start transition hover:-translate-y-0.5"
@@ -311,7 +309,7 @@ export default function SubscriptionManager({
                 <ArrowUpCircle size={22} className="shrink-0 text-emerald-400" />
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm font-bold" style={{ color: "var(--text-1)" }}>{ar ? labels[req].ar : labels[req].en}</span>
-                  <span className="block text-xs mt-0.5 text-emerald-300/80">{price} <span className="opacity-60">{per}</span></span>
+                  <span className="block text-xs mt-0.5 text-emerald-300/80"><span dir="ltr">{price}</span> <span className="opacity-60">{per}</span></span>
                 </span>
               </button>
             ))}
@@ -326,7 +324,11 @@ export default function SubscriptionManager({
               <RefreshCw size={18} className="shrink-0 text-indigo-400" />
               <span>
                 <span className="block text-sm font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "تجديد الاشتراك" : "Renew subscription"}</span>
-                <span className="block text-[11px] mt-0.5" style={{ color: "var(--text-3)" }}>{ar ? "تمديد نفس الخطة" : "Extend the same plan"}</span>
+                <span className="block text-[11px] mt-0.5" style={{ color: "var(--text-3)" }}>
+                  {plan === "basic"
+                    ? (ar ? "$10 / شهر — تمديد نفس الخطة" : "$10 / month — extend plan")
+                    : (ar ? `${formatUsd(pricing.monthlyPrice)} / شهر — تمديد نفس الخطة` : `${formatUsd(pricing.monthlyPrice)} / month — extend plan`)}
+                </span>
               </span>
             </button>
           )}

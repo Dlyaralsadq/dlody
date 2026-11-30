@@ -4,11 +4,23 @@ import { prisma } from "@/lib/prisma";
 import { sendMessage, getAdminUserId } from "@/app/actions/messages";
 
 const WAYL_API_BASE = "https://api.thewayl.com";
-const DEFAULT_BASIC_IQD = 15000; // ~$10 at ~1,500 IQD/USD
+const DEFAULT_USD_TO_IQD_RATE = 1500;
+const DEFAULT_BASIC_IQD = 15000; // $10 at 1,500 IQD/USD
 
 export function isWaylConfigured(): boolean {
   if (process.env.WAYL_ENABLED?.trim().toLowerCase() === "false") return false;
   return Boolean(process.env.WAYL_API_KEY?.trim() && process.env.WAYL_WEBHOOK_SECRET?.trim());
+}
+
+export function getUsdToIqdRate(): number {
+  const raw = Number(process.env.WAYL_USD_TO_IQD_RATE);
+  return Number.isFinite(raw) && raw >= 500 ? Math.round(raw) : DEFAULT_USD_TO_IQD_RATE;
+}
+
+export function usdToIqd(usdAmount: number): number {
+  // If a legacy IQD figure (>= 1,000) is ever passed, keep it as-is; otherwise convert USD -> IQD
+  if (usdAmount >= 1000) return Math.round(usdAmount);
+  return Math.max(1000, Math.round(usdAmount * getUsdToIqdRate()));
 }
 
 export function getBasicPriceIqd(): number {
@@ -221,10 +233,11 @@ export async function fulfillSubscriptionOrder(
       );
     }
     if (adminId && doctor) {
+      const approxUsd = Math.round(order.amountIqd / getUsdToIqdRate());
       await sendMessage(
         "system",
         adminId,
-        `دفع إلكتروني ناجح (Wayl): د. ${doctor.nameAr} — ${planLabel} (${durLabel}) بمبلغ ${order.amountIqd.toLocaleString("en-US")} د.ع.`
+        `دفع إلكتروني ناجح (Wayl): د. ${doctor.nameAr} — ${planLabel} (${durLabel}) بقيمة $${approxUsd}.`
       );
     }
   } catch (err) {

@@ -5,20 +5,18 @@ import { CreditCard, Loader2, Send, Check } from "lucide-react";
 import { startSubscriptionCheckout, type CheckoutTier } from "@/app/actions/payments";
 import { requestPlanChange, type PlanRequest, type SubscriptionPricing } from "@/app/actions/subscription";
 
-function formatIqd(amount: number, ar: boolean) {
-  return `${amount.toLocaleString("en-US")} ${ar ? "د.ع" : "IQD"}`;
+function formatUsd(amount: number) {
+  return `$${amount.toLocaleString("en-US")}`;
 }
 
 export default function SubscribePlanCards({
   locale,
   pricing,
-  basicPriceIqd,
   onlinePaymentEnabled,
   isDoctor,
 }: {
   locale: string;
   pricing: SubscriptionPricing;
-  basicPriceIqd: number;
   onlinePaymentEnabled: boolean;
   isDoctor: boolean;
 }) {
@@ -85,11 +83,9 @@ export default function SubscribePlanCards({
             <p className="text-xs font-semibold text-amber-300">
               {ar ? "الحساب والخريطة والمنشورات" : "Account, map & posts"}
             </p>
-            <p className="mt-2 text-3xl font-black text-white">$10</p>
+            <p className="mt-2 text-3xl font-black text-white" dir="ltr">$10</p>
             <p className="mt-1 text-xs text-white/40">
-              {onlinePaymentEnabled
-                ? `${formatIqd(basicPriceIqd, ar)} • ${ar ? "لمدة شهر" : "for 1 month"}`
-                : ar ? "مرة واحدة لمدة شهر" : "One-time per month"}
+              {ar ? "لمدة شهر واحد" : "For 1 month"}
             </p>
           </div>
           {isDoctor && (
@@ -123,7 +119,7 @@ export default function SubscribePlanCards({
             <p className="text-xs font-semibold text-white/45">
               {ar ? "اشتراك شهري — عيادة" : "Monthly — Clinic"}
             </p>
-            <p className="mt-2 text-3xl font-black text-white">{formatIqd(pricing.monthlyPrice, ar)}</p>
+            <p className="mt-2 text-3xl font-black text-white" dir="ltr">{formatUsd(pricing.monthlyPrice)}</p>
             <p className="mt-1 text-xs text-white/40">{ar ? "يُدفع كل شهر" : "Billed every month"}</p>
           </div>
           {isDoctor && (
@@ -156,18 +152,18 @@ export default function SubscribePlanCards({
           <div>
             {yearlySave > 0 && (
               <span className="absolute top-3 end-3 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                {ar ? `وفّر ${formatIqd(yearlySave, ar)}` : `Save ${formatIqd(yearlySave, ar)}`}
+                {ar ? `وفّر ${formatUsd(yearlySave)}` : `Save ${formatUsd(yearlySave)}`}
               </span>
             )}
             <p className="text-xs font-semibold text-indigo-300">
               {ar ? "اشتراك سنوي — عيادة" : "Yearly — Clinic"}
             </p>
-            <p className="mt-2 text-3xl font-black text-white">{formatIqd(pricing.yearlyPrice, ar)}</p>
+            <p className="mt-2 text-3xl font-black text-white" dir="ltr">{formatUsd(pricing.yearlyPrice)}</p>
             <p className="mt-1 text-xs text-white/40">
               {ar ? "دفعة واحدة لمدة 12 شهراً" : "One payment for 12 months"}
               {yearlySave > 0 && (
-                <span className="block mt-0.5 text-white/25 line-through">
-                  {formatIqd(yearlyFull, ar)}
+                <span className="block mt-0.5 text-white/25 line-through" dir="ltr">
+                  {formatUsd(yearlyFull)}
                 </span>
               )}
             </p>

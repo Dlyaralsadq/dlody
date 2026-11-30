@@ -5,8 +5,15 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { getAppSession } from "@/lib/auth";
 import { sendMessage, getAdminUserId } from "./messages";
 
-const DEFAULT_MONTHLY = 50000;
-const DEFAULT_YEARLY = 480000;
+const DEFAULT_MONTHLY = 50;
+const DEFAULT_YEARLY = 500;
+
+function normalizeUsd(value: number, fallback: number): number {
+  if (!Number.isFinite(value) || value < 0) return fallback;
+  // Auto-convert legacy IQD values (>= 1,000) to USD at 1,500 IQD/USD
+  if (value >= 1000) return Math.max(1, Math.round(value / 1500));
+  return Math.round(value);
+}
 
 export type SubscriptionPricing = {
   monthlyPrice: number;
@@ -21,7 +28,10 @@ export async function getSubscriptionPricing(): Promise<SubscriptionPricing> {
     });
     return { monthlyPrice: created.monthlyPrice, yearlyPrice: created.yearlyPrice };
   }
-  return { monthlyPrice: row.monthlyPrice, yearlyPrice: row.yearlyPrice };
+  return {
+    monthlyPrice: normalizeUsd(row.monthlyPrice, DEFAULT_MONTHLY),
+    yearlyPrice: normalizeUsd(row.yearlyPrice, DEFAULT_YEARLY),
+  };
 }
 
 export async function updateSubscriptionPricing(
@@ -44,6 +54,7 @@ export async function updateSubscriptionPricing(
   });
 
   revalidatePath("/[locale]/subscribe", "page");
+  revalidatePath("/[locale]/doctor/settings", "page");
   revalidatePath("/[locale]/admin", "page");
   return { success: true };
 }
@@ -79,12 +90,13 @@ export async function requestPlanChange(
   const adminId = await getAdminUserId();
   if (!doctor || !adminId) return { success: false, error: "unavailable" };
 
+  const pricing = await getSubscriptionPricing();
   const labels: Record<PlanRequest, string> = {
-    upgrade_monthly: "الترقية إلى الخطة الكاملة (شهري)",
-    upgrade_yearly: "الترقية إلى الخطة الكاملة (سنوي)",
-    renew_basic: "تجديد الخطة الأساسية $10",
-    renew_full: "تجديد الخطة الكاملة",
-    downgrade_basic: "التحويل إلى الخطة الأساسية $10",
+    upgrade_monthly: `الترقية إلى الخطة الكاملة — شهري ($${pricing.monthlyPrice})`,
+    upgrade_yearly: `الترقية إلى الخطة الكاملة — سنوي ($${pricing.yearlyPrice})`,
+    renew_basic: "تجديد الخطة الأساسية ($10)",
+    renew_full: `تجديد الخطة الكاملة ($${pricing.monthlyPrice}/شهر)`,
+    downgrade_basic: "التحويل إلى الخطة الأساسية ($10)",
   };
   const extra = note?.trim().slice(0, 300);
   const msg =

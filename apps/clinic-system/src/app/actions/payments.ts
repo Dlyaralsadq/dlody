@@ -6,6 +6,7 @@ import { getSubscriptionPricing } from "./subscription";
 import {
   isWaylConfigured,
   getBasicPriceIqd,
+  usdToIqd,
   getAppBaseUrl,
   createWaylPaymentLink,
   fetchWaylPaymentLink,
@@ -51,13 +52,13 @@ export async function startSubscriptionCheckout(
   } else if (tier === "full_yearly") {
     plan = "full";
     months = 12;
-    amountIqd = pricing.yearlyPrice;
-    label = "طبيبي — اشتراك العيادة الكامل (سنوي)";
+    amountIqd = usdToIqd(pricing.yearlyPrice);
+    label = `طبيبي — اشتراك العيادة الكامل ($${pricing.yearlyPrice} / سنة)`;
   } else {
     plan = "full";
     months = 1;
-    amountIqd = pricing.monthlyPrice;
-    label = "طبيبي — اشتراك العيادة الكامل (شهري)";
+    amountIqd = usdToIqd(pricing.monthlyPrice);
+    label = `طبيبي — اشتراك العيادة الكامل ($${pricing.monthlyPrice} / شهر)`;
   }
 
   const order = await prisma.subscriptionOrder.create({
