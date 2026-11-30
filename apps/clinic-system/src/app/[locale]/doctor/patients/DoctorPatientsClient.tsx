@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search, Pencil, User, CreditCard, Eye, Pill, FileText, Calendar, Stethoscope, Loader2, X } from "lucide-react";
+import { Plus, Search, Pencil, User, CreditCard, Eye, Pill, FileText, Calendar, Stethoscope, Loader2, X, ImageIcon, Upload } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
@@ -12,7 +12,8 @@ import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import { createPatientForDoctor, updatePatientForDoctor } from "@/app/actions/doctorPortal";
 import { getPatientHistoryForDoctor } from "@/app/actions/clinic";
-import PatientChartPanel from "@/components/clinic/PatientChartPanel";
+import { uploadPatientDocument } from "@/app/actions/patientChart";
+import PatientChartPanel, { preparePatientUploadFile } from "@/components/clinic/PatientChartPanel";
 import { formatDate, formatTime, calculateAge } from "@/lib/utils";
 
 interface Patient {
@@ -37,6 +38,9 @@ export default function DoctorPatientsClient({ patients, doctorId, locale, showR
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
+  const [stagedFiles, setStagedFiles] = useState<File[]>([]);
+  const stagedImgRef = useRef<HTMLInputElement>(null);
+  const stagedPdfRef = useRef<HTMLInputElement>(null);
 
   // Patient file / history modal
   type PatientHistory = Awaited<ReturnType<typeof getPatientHistoryForDoctor>>;
@@ -95,8 +99,22 @@ export default function DoctorPatientsClient({ patients, doctorId, locale, showR
     if (editPatient) {
       await updatePatientForDoctor(editPatient.id, doctorId, data);
     } else {
-      await createPatientForDoctor(doctorId, data as Parameters<typeof createPatientForDoctor>[1]);
+      const created = await createPatientForDoctor(doctorId, data as Parameters<typeof createPatientForDoctor>[1]);
+      if (created && "id" in created && created.id && stagedFiles.length > 0) {
+        for (const rawFile of stagedFiles) {
+          const prepared = await preparePatientUploadFile(rawFile);
+          const isPdf =
+            prepared.type === "application/pdf" || prepared.name.toLowerCase().endsWith(".pdf");
+          const uploadForm = new FormData();
+          uploadForm.set("doctorId", doctorId);
+          uploadForm.set("patientId", created.id);
+          uploadForm.set("category", isPdf ? "pdf" : "lab");
+          uploadForm.set("file", prepared);
+          await uploadPatientDocument(uploadForm).catch(() => undefined);
+        }
+      }
     }
+    setStagedFiles([]);
     setLoading(false); setModalOpen(false); setEditPatient(null);
     router.refresh();
   };
@@ -114,7 +132,7 @@ export default function DoctorPatientsClient({ patients, doctorId, locale, showR
           <h1 className="text-2xl font-bold text-gray-900">{dp("myPatients")}</h1>
           <p className="text-sm text-gray-500 mt-0.5">{t("subtitle")}</p>
         </div>
-        <Button onClick={() => { setEditPatient(null); setModalOpen(true); }}>
+        <Button onClick={() => { setStagedFiles([]); setEditPatient(null); setModalOpen(true); }}>
           <Plus className="h-4 w-4" />
           {t("addPatient")}
         </Button>
@@ -167,13 +185,17 @@ export default function DoctorPatientsClient({ patients, doctorId, locale, showR
                 <tr key={p.id}>
                   <td><span className="font-mono text-xs text-gray-500">{p.patientNumber}</span></td>
                   <td>
-                    <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => openHistory(p.id)}
+                      className="flex items-center gap-3 text-start hover:opacity-80 transition"
+                    >
                       <div className="patient-avatar patient-avatar-sm">{p.name[0]}</div>
                       <div>
                         <p className="patient-name-primary">{p.name}</p>
                         {p.nameAr && <p className="patient-name-secondary">{p.nameAr}</p>}
                       </div>
-                    </div>
+                    </button>
                   </td>
                   <td className="text-gray-600">{p.phone}</td>
                   <td>
@@ -197,15 +219,16 @@ export default function DoctorPatientsClient({ patients, doctorId, locale, showR
                   <td>{p.bloodType ? <span className="font-medium text-red-600">{p.bloodType}</span> : "—"}</td>
                   <td><span className="font-semibold text-gray-700">{p._count.appointments}</span></td>
                   <td>
-                    <div className="flex justify-center gap-1">
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-indigo-500 hover:bg-indigo-50"
-                        title={locale === "ar" ? "ملف المريض" : "Patient File"}
+                    <div className="flex justify-center items-center gap-1.5">
+                      <Button variant="ghost" size="sm" className="h-8 px-2.5 gap-1 text-xs text-emerald-400 hover:bg-emerald-500/10 border border-emerald-500/25"
+                        title={locale === "ar" ? "الملف الطبي والصور والتحاليل" : "Medical File & Labs"}
                         onClick={() => openHistory(p.id)}>
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>{locale === "ar" ? "الملف / التحاليل" : "Chart / Labs"}</span>
                       </Button>
                       <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-gray-600 hover:bg-gray-100"
                         title={locale === "ar" ? "تعديل" : "Edit"}
-                        onClick={() => { setEditPatient(p); setModalOpen(true); }}>
+                        onClick={() => { setStagedFiles([]); setEditPatient(p); setModalOpen(true); }}>
                         <Pencil className="h-4 w-4" />
                       </Button>
                     </div>
@@ -427,6 +450,78 @@ export default function DoctorPatientsClient({ patients, doctorId, locale, showR
           </div>}
           <Textarea name="notes" label={locale === "ar" ? "ملاحظات" : "Notes"} defaultValue={(editPatient as any)?.notes ?? ""} rows={2} placeholder={locale === "ar" ? "أي ملاحظات إضافية عن المريض..." : "Any additional notes about the patient..."} />
         </form>
+
+        {/* ── Images, Lab Tests & PDFs right inside Add / Edit Patient Modal ── */}
+        <div className="mt-4 pt-4 border-t border-white/10">
+          {editPatient ? (
+            <PatientChartPanel doctorId={doctorId} patientId={editPatient.id} locale={locale} compact />
+          ) : (
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.04] p-3.5 space-y-3">
+              <p className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                <ImageIcon className="h-4 w-4" />
+                {locale === "ar" ? "إرفاق صور أو تحاليل أو ملفات PDF (اختياري)" : "Attach images, lab tests, or PDFs (optional)"}
+              </p>
+              <input
+                ref={stagedImgRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                onChange={(e) => {
+                  const picked = e.target.files ? Array.from(e.target.files) : [];
+                  if (picked.length) setStagedFiles((prev) => [...prev, ...picked]);
+                  e.target.value = "";
+                }}
+              />
+              <input
+                ref={stagedPdfRef}
+                type="file"
+                accept=".pdf,application/pdf,image/*"
+                multiple
+                className="sr-only"
+                onChange={(e) => {
+                  const picked = e.target.files ? Array.from(e.target.files) : [];
+                  if (picked.length) setStagedFiles((prev) => [...prev, ...picked]);
+                  e.target.value = "";
+                }}
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => stagedImgRef.current?.click()}
+                  className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-2 text-xs font-bold text-white transition"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                  {locale === "ar" ? "إضافة صورة / تحليل" : "Add image / lab"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stagedPdfRef.current?.click()}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/15 hover:bg-indigo-500/25 px-3 py-2 text-xs font-bold text-indigo-200 transition"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  {locale === "ar" ? "إضافة ملف PDF" : "Add PDF"}
+                </button>
+              </div>
+              {stagedFiles.length > 0 && (
+                <div className="space-y-1.5">
+                  {stagedFiles.map((f, idx) => (
+                    <div key={`${f.name}-${idx}`} className="flex items-center justify-between gap-2 rounded-lg bg-black/25 px-3 py-1.5 text-xs text-slate-200">
+                      <span className="truncate">{f.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setStagedFiles((prev) => prev.filter((_, i) => i !== idx))}
+                        className="text-rose-400 hover:text-rose-300"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </Modal>
     </div>
   );

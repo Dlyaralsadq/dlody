@@ -130,16 +130,17 @@ export async function createPatientForDoctor(
     throw new Error("National ID is required");
   }
   const patientNumber = generateId("P");
-  await prisma.patient.create({
+  const created = await prisma.patient.create({
     data: {
       ...data,
       patientNumber,
       doctorId,
       dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : null,
     },
+    select: { id: true },
   });
   revalidatePath("/[locale]/doctor/patients", "page");
-  return { success: true };
+  return { success: true, id: created.id };
 }
 
 export async function updatePatientForDoctor(patientId: string, doctorId: string, data: Parameters<typeof createPatientForDoctor>[1]) {

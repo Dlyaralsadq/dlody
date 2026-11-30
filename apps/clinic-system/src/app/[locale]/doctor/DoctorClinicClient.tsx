@@ -14,6 +14,7 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Textarea from "@/components/ui/Textarea";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
+import PatientChartPanel from "@/components/clinic/PatientChartPanel";
 import { callNextPatient, confirmPatientEntry, completeAppointment, holdPatientForTest, callOnHoldPatient } from "@/app/actions/clinic";
 import { formatTime } from "@/lib/utils";
 import type { SpecialtyConfig } from "@/lib/specialtyConfig";
@@ -232,6 +233,11 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                     </Button>
                   )}
                 </div>
+
+                {/* Live consultation attachments & chart */}
+                <div className="mt-4 pt-4 border-t border-indigo-500/20">
+                  <PatientChartPanel doctorId={doctor.id} patientId={current.patient.id} locale={locale} compact />
+                </div>
               </div>
             </div>
           ) : !called && (
@@ -436,6 +442,7 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
           </Button>
         </>}>
         {activeApt && (
+          <div className="space-y-4">
           <form id="consult-form" onSubmit={handleComplete} className="space-y-4">
             <div className="flex items-center gap-3 rounded-xl bg-blue-500/8 border border-blue-500/15 p-3">
               <div className="patient-avatar patient-avatar-md">{activeApt.patient.name[0]}</div>
@@ -458,6 +465,10 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
               {ar ? "سيُحذف من قائمة اليوم وينتقل للأرشيف" : "Will be removed from today's list and archived"}
             </p>
           </form>
+          <div className="pt-3 border-t border-white/10">
+            <PatientChartPanel doctorId={doctor.id} patientId={activeApt.patient.id} locale={locale} compact />
+          </div>
+          </div>
         )}
       </Modal>
     </div>

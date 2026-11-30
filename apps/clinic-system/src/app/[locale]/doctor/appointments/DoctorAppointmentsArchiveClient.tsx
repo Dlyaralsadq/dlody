@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCheck, FileText, Pill, Clock, User, Calendar, Archive, Pencil, AlertCircle, X } from "lucide-react";
 import { formatDate, formatTime } from "@/lib/utils";
 import TimeSlotSelect from "@/components/ui/TimeSlotSelect";
+import PatientChartPanel from "@/components/clinic/PatientChartPanel";
 import { doctorEditAppointment } from "@/app/actions/doctorPortal";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
 
@@ -317,6 +318,10 @@ export default function DoctorAppointmentsArchiveClient({
                 </button>
               </div>
             </form>
+
+            <div className="pt-3 border-t border-white/10">
+              <PatientChartPanel doctorId={doctorId} patientId={editApt.patient.id} locale={locale} compact />
+            </div>
           </div>
         </div>
       )}

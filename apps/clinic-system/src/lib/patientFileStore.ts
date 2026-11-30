@@ -3,14 +3,61 @@ import path from "path";
 import crypto from "crypto";
 import { readStoredObjectOrDisk, saveStoredObject } from "@/lib/storedObjects";
 
-const MAX_BYTES = 8 * 1024 * 1024;
+export const MAX_PATIENT_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 
-const ALLOWED: Record<string, string> = {
+const ALLOWED_MIME: Record<string, string> = {
   "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/pjpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
+  "image/gif": "gif",
+  "image/heic": "heic",
+  "image/heif": "heif",
+  "image/avif": "avif",
+  "image/bmp": "bmp",
+  "image/x-ms-bmp": "bmp",
+  "image/tiff": "tiff",
   "application/pdf": "pdf",
+  "application/x-pdf": "pdf",
 };
+
+const EXT_TO_MIME: Record<string, { mime: string; ext: string }> = {
+  jpg: { mime: "image/jpeg", ext: "jpg" },
+  jpeg: { mime: "image/jpeg", ext: "jpg" },
+  png: { mime: "image/png", ext: "png" },
+  webp: { mime: "image/webp", ext: "webp" },
+  gif: { mime: "image/gif", ext: "gif" },
+  heic: { mime: "image/heic", ext: "heic" },
+  heif: { mime: "image/heif", ext: "heif" },
+  avif: { mime: "image/avif", ext: "avif" },
+  bmp: { mime: "image/bmp", ext: "bmp" },
+  tif: { mime: "image/tiff", ext: "tiff" },
+  tiff: { mime: "image/tiff", ext: "tiff" },
+  pdf: { mime: "application/pdf", ext: "pdf" },
+};
+
+function resolveMimeAndExt(file: File): { mime: string; ext: string } | null {
+  const rawType = (file.type || "").trim().toLowerCase();
+  if (rawType && rawType !== "application/octet-stream" && ALLOWED_MIME[rawType]) {
+    const normalizedMime =
+      rawType === "image/jpg" || rawType === "image/pjpeg"
+        ? "image/jpeg"
+        : rawType === "application/x-pdf"
+          ? "application/pdf"
+          : rawType === "image/x-ms-bmp"
+            ? "image/bmp"
+            : rawType;
+    return { mime: normalizedMime, ext: ALLOWED_MIME[rawType] };
+  }
+
+  const fileExt = file.name.split(".").pop()?.trim().toLowerCase() ?? "";
+  if (fileExt && EXT_TO_MIME[fileExt]) {
+    return EXT_TO_MIME[fileExt];
+  }
+
+  return null;
+}
 
 export function getPatientFilesDir(): string {
   const candidates = [
@@ -24,12 +71,12 @@ export async function savePatientFile(file: File): Promise<
   { storageKey: string; mimeType: string; sizeBytes: number; fileName: string } | { error: string }
 > {
   if (!file || file.size === 0) return { error: "no_file" };
-  if (file.size > MAX_BYTES) return { error: "file_too_large" };
+  if (file.size > MAX_PATIENT_FILE_BYTES) return { error: "file_too_large" };
 
-  const mime = file.type === "image/jpg" ? "image/jpeg" : file.type;
-  const ext = ALLOWED[mime];
-  if (!ext) return { error: "invalid_type" };
+  const resolved = resolveMimeAndExt(file);
+  if (!resolved) return { error: "invalid_type" };
 
+  const { mime, ext } = resolved;
   const storageKey = `${crypto.randomBytes(16).toString("hex")}.${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
   await saveStoredObject(`patient-files/${storageKey}`, mime, buffer);
@@ -46,7 +93,9 @@ export async function savePatientFile(file: File): Promise<
 }
 
 export async function readPatientFile(storageKey: string): Promise<Buffer | null> {
-  if (!/^[a-f0-9]{32}\.(jpg|png|webp|pdf)$/.test(storageKey)) return null;
+  if (!/^[a-f0-9]{32}\.(jpg|jpeg|png|webp|gif|heic|heif|avif|bmp|tif|tiff|pdf)$/.test(storageKey)) {
+    return null;
+  }
   const file = await readStoredObjectOrDisk(
     `patient-files/${storageKey}`,
     path.join(getPatientFilesDir(), storageKey)

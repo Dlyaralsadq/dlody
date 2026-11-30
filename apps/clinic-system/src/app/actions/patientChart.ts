@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { assertClinicAccess } from "@/lib/clinicAccess";
+import { savePatientFile } from "@/lib/patientFileStore";
+
+const VALID_CATEGORIES = new Set(["image", "lab", "pdf"]);
 
 async function ownsPatient(doctorId: string, patientId: string) {
   return prisma.patient.findFirst({
@@ -28,7 +31,7 @@ export async function getPatientChart(doctorId: string, patientId: string) {
     prisma.patientDocument.findMany({
       where: { doctorId, patientId },
       orderBy: { createdAt: "desc" },
-      take: 40,
+      take: 60,
     }),
   ]);
 
@@ -63,4 +66,79 @@ export async function setDiagnosisStatus(doctorId: string, diagnosisId: string, 
   if (!row) return { success: false as const, error: "not_found" };
   await prisma.patientDiagnosis.update({ where: { id: diagnosisId }, data: { status } });
   return { success: true as const };
+}
+
+export async function uploadPatientDocument(
+  formData: FormData
+): Promise<{ success: true; id: string } | { success: false; error: string }> {
+  try {
+    const doctorId = String(formData.get("doctorId") ?? "").trim();
+    const patientId = String(formData.get("patientId") ?? "").trim();
+    const rawCategory = String(formData.get("category") ?? "lab").trim();
+    const title = String(formData.get("title") ?? "").trim();
+    const note = String(formData.get("note") ?? "").trim();
+    const file = formData.get("file");
+
+    if (!doctorId || !patientId || !(file instanceof File)) {
+      return { success: false, error: "no_file" };
+    }
+    if (!(await assertClinicAccess(doctorId))) {
+      return { success: false, error: "unauthorized" };
+    }
+    if (!(await ownsPatient(doctorId, patientId))) {
+      return { success: false, error: "not_found" };
+    }
+
+    const saved = await savePatientFile(file);
+    if ("error" in saved) {
+      return { success: false, error: saved.error };
+    }
+
+    const autoCategory =
+      saved.mimeType === "application/pdf"
+        ? "pdf"
+        : VALID_CATEGORIES.has(rawCategory)
+          ? rawCategory
+          : "image";
+
+    const doc = await prisma.patientDocument.create({
+      data: {
+        doctorId,
+        patientId,
+        category: autoCategory,
+        title: title || saved.fileName,
+        note: note || null,
+        fileName: saved.fileName,
+        mimeType: saved.mimeType,
+        sizeBytes: saved.sizeBytes,
+        storageKey: saved.storageKey,
+      },
+    });
+
+    revalidatePath("/[locale]/doctor/patients", "page");
+    return { success: true, id: doc.id };
+  } catch (err) {
+    console.error("[uploadPatientDocument]", err);
+    return { success: false, error: "upload_failed" };
+  }
+}
+
+export async function deletePatientDocument(
+  doctorId: string,
+  documentId: string
+): Promise<{ success: boolean }> {
+  if (!(await assertClinicAccess(doctorId))) return { success: false };
+  const doc = await prisma.patientDocument.findFirst({
+    where: { id: documentId, doctorId },
+    select: { id: true, storageKey: true },
+  });
+  if (!doc) return { success: false };
+
+  await prisma.patientDocument.delete({ where: { id: doc.id } });
+  await prisma.storedObject
+    .delete({ where: { key: `patient-files/${doc.storageKey}` } })
+    .catch(() => undefined);
+
+  revalidatePath("/[locale]/doctor/patients", "page");
+  return { success: true };
 }

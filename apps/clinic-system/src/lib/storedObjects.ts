@@ -3,7 +3,7 @@ import path from "path";
 import { prisma } from "@/lib/prisma";
 
 const KEY_RE =
-  /^(patient-files\/[a-f0-9]{32}\.(jpg|png|webp|pdf)|uploads\/(posts|stories|avatars)\/[A-Za-z0-9._-]{1,180})$/;
+  /^(patient-files\/[a-f0-9]{32}\.(jpg|jpeg|png|webp|gif|heic|heif|avif|bmp|tif|tiff|pdf)|uploads\/(posts|stories|avatars)\/[A-Za-z0-9._-]{1,180})$/;
 
 const EXT_MIME: Record<string, string> = {
   jpg: "image/jpeg",
@@ -11,6 +11,12 @@ const EXT_MIME: Record<string, string> = {
   png: "image/png",
   webp: "image/webp",
   gif: "image/gif",
+  heic: "image/heic",
+  heif: "image/heif",
+  avif: "image/avif",
+  bmp: "image/bmp",
+  tif: "image/tiff",
+  tiff: "image/tiff",
   pdf: "application/pdf",
   mp4: "video/mp4",
   webm: "video/webm",
