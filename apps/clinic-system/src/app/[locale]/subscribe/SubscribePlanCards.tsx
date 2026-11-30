@@ -25,30 +25,15 @@ export default function SubscribePlanCards({
   const ar = locale === "ar";
   const [busyTier, setBusyTier] = useState<CheckoutTier | null>(null);
   const [sentTier, setSentTier] = useState<CheckoutTier | null>(null);
+  const [failedTier, setFailedTier] = useState<CheckoutTier | null>(null);
   const [error, setError] = useState("");
 
   const yearlyFull = pricing.monthlyPrice * 12;
   const yearlySave = yearlyFull - pricing.yearlyPrice;
 
-  async function choose(tier: CheckoutTier) {
+  async function sendManualRequest(tier: CheckoutTier) {
     setBusyTier(tier);
     setError("");
-
-    if (onlinePaymentEnabled) {
-      const r = await startSubscriptionCheckout(tier, locale);
-      if (r.success) {
-        window.location.href = r.checkoutUrl;
-        return;
-      }
-      setBusyTier(null);
-      setError(
-        ar
-          ? "تعذّر الاتصال ببوابة الدفع حالياً، حاول بعد لحظات"
-          : "Could not connect to the payment gateway. Please try again."
-      );
-      return;
-    }
-
     const reqMap: Record<CheckoutTier, PlanRequest> = {
       basic_monthly: "renew_basic",
       full_monthly: "upgrade_monthly",
@@ -58,9 +43,34 @@ export default function SubscribePlanCards({
     setBusyTier(null);
     if (r.success) {
       setSentTier(tier);
+      setFailedTier(null);
     } else {
       setError(ar ? "تعذّر إرسال الطلب حالياً" : "Could not send request right now");
     }
+  }
+
+  async function choose(tier: CheckoutTier) {
+    setBusyTier(tier);
+    setError("");
+    setFailedTier(null);
+
+    if (onlinePaymentEnabled) {
+      const r = await startSubscriptionCheckout(tier, locale);
+      if (r.success) {
+        window.location.href = r.checkoutUrl;
+        return;
+      }
+      setBusyTier(null);
+      setFailedTier(tier);
+      setError(
+        ar
+          ? "بوابة الدفع الإلكتروني قيد التفعيل حالياً — يمكنك إرسال طلب تفعيل مباشر للإدارة بالأسفل"
+          : "Online checkout is currently unavailable — you can send a direct activation request below."
+      );
+      return;
+    }
+
+    await sendManualRequest(tier);
   }
 
   return (
@@ -195,7 +205,22 @@ export default function SubscribePlanCards({
             : "Secure payment via ZainCash, QiCard, Visa & MasterCard — instant automatic activation"}
         </p>
       )}
-      {error && <p className="text-center text-xs text-rose-400">{error}</p>}
+      {error && (
+        <div className="text-center space-y-2">
+          <p className="text-xs text-amber-300">{error}</p>
+          {failedTier && (
+            <button
+              type="button"
+              disabled={!!busyTier}
+              onClick={() => sendManualRequest(failedTier)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-400/35 bg-indigo-500/15 px-4 py-2 text-xs font-bold text-indigo-200 hover:bg-indigo-500/25 transition"
+            >
+              <Send size={13} />
+              {ar ? "إرسال طلب تفعيل مباشر للإدارة" : "Send direct activation request"}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@ const WAYL_API_BASE = "https://api.thewayl.com";
 const DEFAULT_BASIC_IQD = 15000; // ~$10 at ~1,500 IQD/USD
 
 export function isWaylConfigured(): boolean {
+  if (process.env.WAYL_ENABLED?.trim().toLowerCase() === "false") return false;
   return Boolean(process.env.WAYL_API_KEY?.trim() && process.env.WAYL_WEBHOOK_SECRET?.trim());
 }
 
