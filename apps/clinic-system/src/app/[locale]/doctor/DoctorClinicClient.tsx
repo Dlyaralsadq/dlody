@@ -8,7 +8,7 @@ import {
   CheckCircle2, Clock, FileText, Phone, Activity,
   PlayCircle, Monitor, Calendar, NotebookPen,
   AlertCircle, DoorOpen, CheckCheck, Banknote,
-  FlaskConical, ChevronDown, ArrowRightCircle, CreditCard
+  FlaskConical, ChevronDown, ArrowRightCircle, CreditCard, Check, Send
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
@@ -17,7 +17,7 @@ import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import PatientChartPanel from "@/components/clinic/PatientChartPanel";
 import { callNextPatient, confirmPatientEntry, completeAppointment, holdPatientForTest, callOnHoldPatient } from "@/app/actions/clinic";
 import { formatTime } from "@/lib/utils";
-import type { SpecialtyConfig } from "@/lib/specialtyConfig";
+import { getSpecialtyConfig, type SpecialtyConfig } from "@/lib/specialtyConfig";
 
 interface Appointment {
   id: string; appointmentNumber: string; date: Date;
@@ -48,6 +48,11 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
   const [saving, setSaving] = useState(false);
   const [holdMenuOpen, setHoldMenuOpen] = useState(false);
   const [holdTargetId, setHoldTargetId] = useState<string | null>(null);
+  const [selectedHoldTests, setSelectedHoldTests] = useState<string[]>([]);
+  const [customHoldNote, setCustomHoldNote] = useState("");
+
+  const resolvedSpecialtyConfig = specialtyConfig ?? getSpecialtyConfig(doctor?.specialty ?? "");
+  const holdOptions = resolvedSpecialtyConfig.holdOptions;
 
   // Auto-refresh every 5 seconds to pick up secretary actions
   useEffect(() => {
@@ -218,14 +223,17 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                     onClick={() => { setActiveApt(current); setConsultOpen(true); }}>
                     <NotebookPen className="h-4 w-4" />{ar ? "إنهاء الكشف وتسجيله" : "Complete Consultation"}
                   </Button>
-                  {specialtyConfig?.hasHoldForTest && (
-                    <Button variant="outline" size="sm" className="gap-1.5 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 shrink-0"
-                      onClick={() => { setHoldTargetId(current.id); setHoldMenuOpen(true); }}>
-                      <FlaskConical className="h-4 w-4" />
-                      {ar ? "إرسال لفحص" : "Send for Test"}
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    </Button>
-                  )}
+                  <Button variant="outline" size="sm" className="gap-1.5 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 shrink-0"
+                    onClick={() => {
+                      setHoldTargetId(current.id);
+                      setSelectedHoldTests([]);
+                      setCustomHoldNote("");
+                      setHoldMenuOpen(true);
+                    }}>
+                    <FlaskConical className="h-4 w-4" />
+                    {ar ? "إرسال لفحص" : "Send for Test"}
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </Button>
                   {waiting.length > 0 && (
                     <Button variant="outline" size="sm" className="gap-1.5 shrink-0"
                       onClick={() => act(() => callNextPatient(doctor.id))} disabled={isPending}>
@@ -405,28 +413,126 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
       </div>
 
       {/* Hold for Test Modal */}
-      {holdMenuOpen && holdTargetId && specialtyConfig?.holdOptions && (
+      {holdMenuOpen && holdTargetId && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setHoldMenuOpen(false)} />
-          <div className="relative w-full max-w-sm rounded-2xl border border-[#2a3347] bg-[#111827] shadow-2xl overflow-hidden animate-fade-up">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#1e2536]">
-              <div className="flex items-center gap-2">
-                <FlaskConical className="h-5 w-5 text-amber-400" />
-                <h3 className="font-semibold text-white text-sm">
-                  {ar ? specialtyConfig.holdSectionTitle?.ar ?? "إرسال لفحص" : specialtyConfig.holdSectionTitle?.en ?? "Send for Test"}
-                </h3>
+          <div className="relative w-full max-w-md rounded-2xl border border-[#2a3347] bg-[#111827] shadow-2xl overflow-hidden animate-fade-up">
+            <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#1e2536]">
+              <div className="flex items-start gap-2.5">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/25">
+                  <FlaskConical className="h-4 w-4 text-amber-400" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white text-sm">
+                    {ar ? resolvedSpecialtyConfig.holdSectionTitle?.ar ?? "إرسال لفحص" : resolvedSpecialtyConfig.holdSectionTitle?.en ?? "Send for Test"}
+                  </h3>
+                  {doctor?.specialty && (
+                    <p className="text-[11px] text-amber-300/80 mt-0.5">
+                      {ar ? `فحوصات مخصصة لتخصص ${doctor.specialty.nameAr}` : `Tailored for ${doctor.specialty.name}`}
+                    </p>
+                  )}
+                </div>
               </div>
-              <button onClick={() => setHoldMenuOpen(false)} className="text-slate-500 hover:text-slate-300 text-xl leading-none">×</button>
+              <button type="button" onClick={() => setHoldMenuOpen(false)} className="text-slate-500 hover:text-slate-300 text-xl leading-none px-1">×</button>
             </div>
-            <div className="p-2 max-h-72 overflow-y-auto">
-              {specialtyConfig.holdOptions.map(opt => (
-                <button key={opt.value}
-                  onClick={() => { setHoldMenuOpen(false); setHoldTargetId(null); act(() => holdPatientForTest(holdTargetId!, doctor.id, ar ? opt.labelAr : opt.labelEn)); }}
-                  className="w-full flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-amber-500/10 hover:text-amber-200 transition-colors text-start">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-lg">🔬</span>
-                  {ar ? opt.labelAr : opt.labelEn}
-                </button>
-              ))}
+
+            <div className="p-3 max-h-72 overflow-y-auto space-y-1.5">
+              {holdOptions.map((opt) => {
+                const label = ar ? opt.labelAr : opt.labelEn;
+                const checked = selectedHoldTests.includes(label);
+                return (
+                  <div
+                    key={opt.value}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 transition-colors ${
+                      checked
+                        ? "border-amber-500/45 bg-amber-500/12 text-amber-100"
+                        : "border-white/5 bg-white/[0.02] text-slate-300 hover:bg-amber-500/8 hover:border-amber-500/25"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedHoldTests((prev) =>
+                          prev.includes(label) ? prev.filter((item) => item !== label) : [...prev, label]
+                        )
+                      }
+                      className="flex flex-1 items-center gap-2.5 text-start text-xs sm:text-sm leading-snug"
+                    >
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                          checked
+                            ? "border-amber-400 bg-amber-500 text-slate-950"
+                            : "border-slate-600 bg-slate-900/60"
+                        }`}
+                      >
+                        {checked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                      </span>
+                      <span className="flex-1">{label}</span>
+                    </button>
+                    <button
+                      type="button"
+                      title={ar ? "إرسال فوري لهذا الفحص" : "Instant send"}
+                      onClick={() => {
+                        const target = holdTargetId;
+                        setHoldMenuOpen(false);
+                        setHoldTargetId(null);
+                        setSelectedHoldTests([]);
+                        setCustomHoldNote("");
+                        act(() => holdPatientForTest(target, doctor.id, label));
+                      }}
+                      className="shrink-0 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition"
+                    >
+                      {ar ? "إرسال" : "Send"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-[#1e2536] p-3.5 space-y-2.5 bg-[#0c1220]">
+              <input
+                type="text"
+                value={customHoldNote}
+                onChange={(e) => setCustomHoldNote(e.target.value)}
+                placeholder={ar ? "أو اكتب فحصاً محدداً / ملاحظة إضافية..." : "Or write a custom test / note..."}
+                className="w-full rounded-xl border border-white/10 bg-[#111827] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500/40"
+              />
+              <div className="flex gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => setHoldMenuOpen(false)}
+                >
+                  {ar ? "إلغاء" : "Cancel"}
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={selectedHoldTests.length === 0 && !customHoldNote.trim()}
+                  onClick={() => {
+                    const parts = [...selectedHoldTests];
+                    if (customHoldNote.trim()) parts.push(customHoldNote.trim());
+                    const reason = parts.join(" + ");
+                    if (!reason) return;
+                    const target = holdTargetId;
+                    setHoldMenuOpen(false);
+                    setHoldTargetId(null);
+                    setSelectedHoldTests([]);
+                    setCustomHoldNote("");
+                    act(() => holdPatientForTest(target, doctor.id, reason));
+                  }}
+                  className="flex-1 gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  {selectedHoldTests.length > 0
+                    ? ar
+                      ? `إرسال للفحص (${selectedHoldTests.length})`
+                      : `Send for Test (${selectedHoldTests.length})`
+                    : ar
+                      ? "إرسال للفحص"
+                      : "Send for Test"}
+                </Button>
+              </div>
             </div>
           </div>
         </div>

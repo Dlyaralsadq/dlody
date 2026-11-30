@@ -34,7 +34,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ locale:
     getSecretaryDeletedAppointments(doctor.id),
     getTomorrowReminders(doctor.id, locale),
   ]);
-  const specialtyConfig = getSpecialtyConfig(doctor.specialty.name, (doctor.specialty as any).config);
+  const specialtyConfig = getSpecialtyConfig(doctor.specialty);
 
   return (
     <DashboardLayout locale={locale} userName={session.name} role="doctor" doctorSpecialty={doctor.specialty.name} doctorLogoUrl={doctor.logoUrl} recurringPatientsEnabled={doctor.recurringPatientsEnabled ?? true} recurringCount={doctor.recurringPatientsEnabled !== false ? recurringCount : undefined} userId={session.userId} messages={messages as any} unreadCount={unreadCount} adminUserId={adminUserId ?? undefined}>

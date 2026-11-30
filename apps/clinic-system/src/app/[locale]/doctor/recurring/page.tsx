@@ -27,7 +27,7 @@ export default async function RecurringPatientsPage({ params }: { params: Promis
     redirect(`/${locale}/doctor`);
   }
 
-  const specialtyConfig = getSpecialtyConfig(doctor.specialty.name, (doctor.specialty as any).config);
+  const specialtyConfig = getSpecialtyConfig(doctor.specialty);
   const defaultTypes = specialtyConfig.recurringTreatmentTypes ?? [
     { value: "recurring", labelAr: "علاج متكرر", labelEn: "Recurring Treatment" },
     { value: "followup", labelAr: "متابعة دورية", labelEn: "Periodic Follow-up" },

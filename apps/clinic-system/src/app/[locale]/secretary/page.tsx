@@ -35,7 +35,7 @@ export default async function SecretaryPage({ params }: { params: Promise<{ loca
   ]);
 
   const doctorDoc = await (await import("@/lib/prisma")).prisma.doctor.findUnique({ where: { id: doctorId! }, include: { specialty: true } });
-  const specialtyConfig = doctorDoc ? getSpecialtyConfig(doctorDoc.specialty.name, (doctorDoc.specialty as any).config) : undefined;
+  const specialtyConfig = doctorDoc ? getSpecialtyConfig(doctorDoc.specialty) : undefined;
 
   return (
     <DashboardLayout locale={locale} userName={session.name} role={session.role} doctorSpecialty={doctorDoc?.specialty?.name ?? undefined} doctorLogoUrl={doctorDoc?.logoUrl ?? null}>
