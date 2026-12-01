@@ -2,6 +2,7 @@ import { requireAuth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { getPatientAppointments, getPatientProfile } from "@/app/actions/patientAuth";
 import { getContactVerificationStatus } from "@/app/actions/contactVerification";
+import { getPatientDoctorMedicalFiles } from "@/lib/patientMedicalFiles";
 import PatientAccountClient from "./PatientAccountClient";
 
 export default async function PatientAccountPage({
@@ -16,15 +17,13 @@ export default async function PatientAccountPage({
     redirect(`/${locale}/patient/login`);
   }
 
-  const [profile, contactStatus, appointmentsRaw] = await Promise.all([
+  const [profile, contactStatus, medicalFiles] = await Promise.all([
     getPatientProfile(session.userId),
     getContactVerificationStatus(session.userId),
-    (async () => null)(), // placeholder, loaded below
+    getPatientDoctorMedicalFiles(session.userId),
   ]);
 
-  const appointments = profile?.phone
-    ? await getPatientAppointments(profile.phone)
-    : [];
+  const appointments = await getPatientAppointments(profile?.phone ?? "", session.userId);
 
   return (
     <PatientAccountClient
@@ -45,6 +44,7 @@ export default async function PatientAccountPage({
         email: profile?.email ?? null,
       }}
       appointments={appointments as any}
+      medicalFiles={medicalFiles}
       contactStatus={
         contactStatus
           ? {

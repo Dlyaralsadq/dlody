@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { generateId } from "@/lib/utils";
 import { isAppointmentSlotAvailable } from "@/app/actions/appointmentAvailability";
+import { resolveMatchingPatientUserId, syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
 
 // ─── Queue / Arrival ───────────────────────────────────────────
 export async function getTodayQueue(doctorId: string) {
@@ -42,11 +43,18 @@ export async function checkInPatient(appointmentId: string, doctorId: string) {
 }
 
 export async function callNextPatient(doctorId: string) {
+  const finishing = await prisma.appointment.findMany({
+    where: { doctorId, arrivalStatus: { in: ["with_doctor", "called"] } },
+    select: { id: true, patientId: true },
+  });
   // Mark current "with_doctor" or "called" as done
   await prisma.appointment.updateMany({
     where: { doctorId, arrivalStatus: { in: ["with_doctor", "called"] } },
-    data: { arrivalStatus: "done", status: "completed" },
+    data: { arrivalStatus: "done", status: "completed", completedAt: new Date() },
   });
+  for (const f of finishing) {
+    await syncPatientChartToPatientAccount(f.patientId);
+  }
 
   // Prioritize returnedFromTest patients, then by queue number
   const next = await prisma.appointment.findFirst({
@@ -88,11 +96,13 @@ export async function confirmPatientEntry(appointmentId: string, doctorId: strin
 export async function updateDiagnosis(appointmentId: string, doctorId: string, data: {
   diagnosis?: string; prescription?: string; notes?: string;
 }) {
-  await prisma.appointment.update({
+  const apt = await prisma.appointment.update({
     where: { id: appointmentId },
-    data: { ...data, arrivalStatus: "done", status: "completed" },
+    data: { ...data, arrivalStatus: "done", status: "completed", completedAt: new Date() },
+    select: { patientId: true },
   });
 
+  await syncPatientChartToPatientAccount(apt.patientId);
   revalidatePath("/[locale]/doctor", "page");
   return { success: true };
 }
@@ -121,8 +131,12 @@ export async function quickBookAppointment(doctorId: string, data: {
   let patientId = data.existingPatientId;
 
   if (!patientId) {
-    // Auto-create patient
+    // Auto-create patient & link to matching patient account if registered
     const patientNumber = generateId("P");
+    const linkedUserId = await resolveMatchingPatientUserId({
+      phone: data.patientPhone,
+      nationalId,
+    });
     const patient = await prisma.patient.create({
       data: {
         name: data.patientName,
@@ -132,6 +146,7 @@ export async function quickBookAppointment(doctorId: string, data: {
         nationalId,
         patientNumber,
         doctorId,
+        linkedUserId,
       },
     });
     patientId = patient.id;
@@ -377,6 +392,9 @@ export async function completeAppointment(appointmentId: string, doctorId: strin
     },
   });
 
+  // Automatically publish/update the patient's medical file in their account
+  await syncPatientChartToPatientAccount(apt.patientId);
+
   revalidatePath("/[locale]/doctor", "page");
   revalidatePath("/[locale]/secretary", "page");
   revalidatePath("/[locale]/waiting", "page");
@@ -499,11 +517,18 @@ export async function patientReturnedFromTest(appointmentId: string, doctorId: s
 }
 
 export async function callOnHoldPatient(appointmentId: string, doctorId: string) {
+  const finishing = await prisma.appointment.findMany({
+    where: { doctorId, arrivalStatus: { in: ["with_doctor", "called"] } },
+    select: { patientId: true },
+  });
   // Mark current with_doctor or called as done first
   await prisma.appointment.updateMany({
     where: { doctorId, arrivalStatus: { in: ["with_doctor", "called"] } },
     data: { arrivalStatus: "done", status: "completed", completedAt: new Date() },
   });
+  for (const f of finishing) {
+    await syncPatientChartToPatientAccount(f.patientId);
+  }
 
   // Set on_hold patient to called directly
   await prisma.appointment.update({

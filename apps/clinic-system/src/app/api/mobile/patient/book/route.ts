@@ -72,6 +72,7 @@ export async function POST(req: NextRequest) {
           nameAr:        bookedName,
           phone:         bookedPhone,
           email:         user?.email ?? null,
+          linkedUserId:  !patientName ? session.userId : null,
           gender:        user?.gender ?? "other",
           dateOfBirth:   user?.dateOfBirth ?? null,
           isActive:      true,

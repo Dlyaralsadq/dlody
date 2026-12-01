@@ -14,10 +14,9 @@ export async function GET(req: NextRequest) {
 
   if (!user) return unauthorized("User not found");
 
-  const orConditions: Record<string, unknown>[] = [];
+  const orConditions: Record<string, unknown>[] = [{ linkedUserId: session.userId }];
   if (user.email) orConditions.push({ email: user.email });
   if (user.phone) orConditions.push({ phone: user.phone });
-  if (orConditions.length === 0) return ok({ upcoming: [], past: [] });
 
   const appointments = await prisma.appointment.findMany({
     where: {

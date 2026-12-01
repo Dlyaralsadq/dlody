@@ -250,6 +250,10 @@ model Patient {
   emergencyPhone    String?
   doctorId          String?
   doctor            Doctor?   @relation(fields: [doctorId], references: [id])
+  /// Linked patient User.id so the patient automatically receives live medical files per doctor.
+  linkedUserId      String?
+  /// Timestamp when the doctor's medical file for this patient was sent/updated.
+  chartPublishedAt  DateTime?
   isActive          Boolean   @default(true)
   isRecurring       Boolean   @default(false)
   treatmentType     String?
@@ -266,6 +270,7 @@ model Patient {
 
   @@index([doctorId])
   @@index([doctorId, isActive])
+  @@index([linkedUserId])
 }
 
 model PatientDocument {

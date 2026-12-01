@@ -9,6 +9,7 @@ import { deliverEmailCode } from "@/app/actions/contactVerification";
 import { makePendingUsername } from "@/lib/usernamePolicy";
 import { parseCustomTreatmentTypes, type TreatmentTypeOption } from "@/lib/treatmentTypes";
 import { isAppointmentSlotAvailable } from "@/app/actions/appointmentAvailability";
+import { resolveMatchingPatientUserId, syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
 
 export async function createSecretaryForDoctor(
   doctorId: string,
@@ -130,15 +131,22 @@ export async function createPatientForDoctor(
     throw new Error("National ID is required");
   }
   const patientNumber = generateId("P");
+  const linkedUserId = await resolveMatchingPatientUserId({
+    phone: data.phone,
+    email: data.email,
+    nationalId: data.nationalId,
+  });
   const created = await prisma.patient.create({
     data: {
       ...data,
       patientNumber,
       doctorId,
+      linkedUserId,
       dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : null,
     },
     select: { id: true },
   });
+  await syncPatientChartToPatientAccount(created.id);
   revalidatePath("/[locale]/doctor/patients", "page");
   return { success: true, id: created.id };
 }
@@ -151,6 +159,7 @@ export async function updatePatientForDoctor(patientId: string, doctorId: string
     where: { id: patientId },
     data: { ...data, dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : undefined },
   });
+  await syncPatientChartToPatientAccount(patientId);
   revalidatePath("/[locale]/doctor/patients", "page");
   return { success: true };
 }
@@ -225,6 +234,7 @@ export async function doctorEditAppointment(
     },
   });
 
+  await syncPatientChartToPatientAccount(apt.patientId);
   revalidatePath("/[locale]/doctor/appointments", "page");
   revalidatePath("/[locale]/doctor", "page");
   revalidatePath("/[locale]/secretary", "page");
@@ -335,6 +345,7 @@ export async function updateRecurringPatientData(
     },
   });
 
+  await syncPatientChartToPatientAccount(patientId);
   revalidatePath("/[locale]/doctor/recurring", "page");
   return { success: true };
 }

@@ -6,7 +6,7 @@ import Link from "next/link";
 import {
   Calendar, Clock, MapPin, Phone, XCircle,
   Stethoscope, User, ShieldCheck, Palette, LogOut,
-  CheckCircle2, ChevronRight, Search,
+  CheckCircle2, ChevronRight, Search, FolderHeart,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ar as arLocale } from "date-fns/locale";
@@ -14,8 +14,10 @@ import { ar as arLocale } from "date-fns/locale";
 import { cancelPatientAppointment } from "@/app/actions/patientAuth";
 import { logoutAction } from "@/app/actions/auth";
 import PatientProfileForm from "./PatientProfileForm";
+import PatientMedicalFilesPanel from "./PatientMedicalFilesPanel";
 import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import type { DoctorMedicalFileDTO } from "@/lib/patientMedicalFiles";
 
 /* ─── types ─── */
 interface Apt {
@@ -54,6 +56,7 @@ export default function PatientAccountClient({
   userId,
   profile,
   appointments: initial,
+  medicalFiles = [],
   contactStatus,
   emailVerified,
 }: {
@@ -61,12 +64,15 @@ export default function PatientAccountClient({
   userId: string;
   profile: Profile;
   appointments: Apt[];
+  medicalFiles?: DoctorMedicalFileDTO[];
   contactStatus: { email?: string | null; phone?: string | null; emailVerified: boolean; phoneVerified: boolean } | null;
   emailVerified: boolean;
 }) {
   const ar = locale === "ar";
   const router = useRouter();
-  const [tab, setTab] = useState<"appts" | "info" | "settings">("appts");
+  const [tab, setTab] = useState<"records" | "appts" | "info" | "settings">(
+    medicalFiles.length > 0 ? "records" : "appts"
+  );
   const [appointments, setAppointments] = useState(initial);
   const [cancelling, setCancelling] = useState<string | null>(null);
 
@@ -106,6 +112,12 @@ export default function PatientAccountClient({
   const initials = (profile.name[0] ?? "P").toUpperCase();
 
   const navItems = [
+    {
+      id: "records" as const,
+      icon: FolderHeart,
+      label: ar ? "ملفي الطبي" : "Records",
+      badge: medicalFiles.length || undefined,
+    },
     {
       id: "appts" as const,
       icon: Calendar,
@@ -176,6 +188,11 @@ export default function PatientAccountClient({
 
         {/* ── Main content ── */}
         <main className="flex-1 min-w-0 px-4 py-5 space-y-4" dir={ar ? "rtl" : "ltr"}>
+
+          {/* TAB: ملفي الطبي */}
+          {tab === "records" && (
+            <PatientMedicalFilesPanel initialFiles={medicalFiles} locale={locale} />
+          )}
 
           {/* TAB: مواعيدي */}
           {tab === "appts" && (

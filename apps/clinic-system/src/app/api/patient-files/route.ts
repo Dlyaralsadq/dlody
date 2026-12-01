@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { assertClinicAccess } from "@/lib/clinicAccess";
 import { savePatientFile } from "@/lib/patientFileStore";
+import { syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
 
 export const runtime = "nodejs";
 
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    await syncPatientChartToPatientAccount(patientId);
     return NextResponse.json({ id: doc.id });
   } catch (err) {
     console.error("[patient-files]", err);

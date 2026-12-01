@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getAppSession } from "@/lib/auth";
 import { assertClinicAccess } from "@/lib/clinicAccess";
 import { readPatientFile } from "@/lib/patientFileStore";
+import { canPatientUserAccessPatientRecord } from "@/lib/patientMedicalFiles";
 
 export const runtime = "nodejs";
 
@@ -9,7 +11,17 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   const { id } = await context.params;
   const doc = await prisma.patientDocument.findUnique({ where: { id } });
   if (!doc) return NextResponse.json({ error: "not_found" }, { status: 404 });
-  if (!(await assertClinicAccess(doc.doctorId))) {
+
+  const hasClinicAccess = await assertClinicAccess(doc.doctorId);
+  let hasPatientAccess = false;
+  if (!hasClinicAccess) {
+    const session = await getAppSession();
+    if (session?.role === "patient") {
+      hasPatientAccess = await canPatientUserAccessPatientRecord(session.userId, doc.patientId);
+    }
+  }
+
+  if (!hasClinicAccess && !hasPatientAccess) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 

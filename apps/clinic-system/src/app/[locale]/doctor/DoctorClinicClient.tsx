@@ -105,10 +105,13 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
       )}
 
       {/* Doctor banner */}
-      <div className="rounded-2xl overflow-hidden border border-indigo-500/15">
-        <div className="bg-gradient-to-r from-[#1e1b4b] via-[#1a1f5e] to-[#0f172a] px-5 py-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
+      <div
+        className="rounded-2xl overflow-hidden border shadow-sm"
+        style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
+      >
+        <div className="px-5 py-4">
+          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3.5">
               <DoctorAvatar
                 logoUrl={doctor.logoUrl}
                 specialtyId={doctor.specialtyId}
@@ -116,32 +119,41 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                 size="md"
               />
               <div>
-                <p className="font-bold text-white">{ar ? doctor.nameAr : doctor.name}</p>
-                <p className="text-xs text-indigo-300">{ar ? doctor.specialty.nameAr : doctor.specialty.name}</p>
+                <p className="font-bold text-white text-base">{ar ? doctor.nameAr : doctor.name}</p>
+                <p className="text-xs text-sky-400 font-medium">{ar ? doctor.specialty.nameAr : doctor.specialty.name}</p>
               </div>
             </div>
-            {/* Quick stats row */}
-            <div className="flex items-center gap-2.5 text-xs flex-wrap">
+            {/* Quick stats + Display actions */}
+            <div className="flex items-center gap-2 text-xs flex-wrap">
               {([
-                { n: waiting.length, label: ar ? "انتظار" : "Waiting",    gradient: "linear-gradient(135deg,#f59e0b,#ef4444)", glow: "rgba(245,158,11,.25)" },
-                { n: onHold.length,  label: ar ? "فحص خارجي" : "On Hold", gradient: "linear-gradient(135deg,#10b981,#059669)", glow: "rgba(16,185,129,.25)" },
-                { n: pending.length, label: ar ? "لم يصلوا" : "Pending",  gradient: "linear-gradient(135deg,#6366f1,#4f46e5)", glow: "rgba(99,102,241,.25)"  },
-              ] as const).map(({ n, label, gradient, glow }) => (
-                <div key={label}
-                  className="relative overflow-hidden flex items-center gap-2 rounded-xl px-3 py-1.5"
-                  style={{ background: gradient, boxShadow: `0 4px 14px ${glow}` }}>
-                  <span className="text-base font-black text-white leading-none">{n}</span>
-                  <span className="text-white/75 font-medium">{label}</span>
+                { n: waiting.length, label: ar ? "انتظار" : "Waiting", dot: "bg-amber-500", badge: "border-amber-500/20 bg-amber-500/10 text-amber-400" },
+                { n: onHold.length,  label: ar ? "فحص خارجي" : "In Test", dot: "bg-emerald-500", badge: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400" },
+                { n: pending.length, label: ar ? "لم يصلوا" : "Pending", dot: "bg-sky-500", badge: "border-sky-500/20 bg-sky-500/10 text-sky-400" },
+              ] as const).map(({ n, label, dot, badge }) => (
+                <div
+                  key={label}
+                  className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 ${badge}`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${dot}`} />
+                  <span className="text-sm font-bold tabular-nums leading-none">{n}</span>
+                  <span className="font-medium opacity-90">{label}</span>
                 </div>
               ))}
-              <div className="hidden sm:flex gap-2 ms-2">
-                <Link href={`/${locale}/secretary`}
-                  className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
-                  <ClipboardList className="h-3.5 w-3.5" />{ar ? "الاستقبال" : "Reception"}
+              <div className="flex items-center gap-2 sm:ms-1">
+                <Link
+                  href={`/${locale}/secretary`}
+                  className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+                >
+                  <ClipboardList className="h-3.5 w-3.5" />
+                  {ar ? "الاستقبال" : "Reception"}
                 </Link>
-                <Link href={`/${locale}/waiting?d=${doctor.id}`} target="_blank"
-                  className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
-                  <Monitor className="h-3.5 w-3.5" />{ar ? "الشاشة" : "Screen"}
+                <Link
+                  href={`/${locale}/waiting?d=${doctor.id}`}
+                  target="_blank"
+                  className="flex items-center gap-1.5 rounded-xl border border-sky-500/25 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sky-400 hover:bg-sky-500/15 transition-colors"
+                >
+                  <Monitor className="h-3.5 w-3.5" />
+                  {ar ? "شاشة العرض" : "Waiting Screen"}
                 </Link>
               </div>
             </div>

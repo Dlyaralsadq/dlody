@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { assertClinicAccess } from "@/lib/clinicAccess";
 import { savePatientFile } from "@/lib/patientFileStore";
+import { syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
 
 const VALID_CATEGORIES = new Set(["image", "lab", "pdf"]);
 
@@ -45,6 +46,7 @@ export async function addClinicalNote(doctorId: string, patientId: string, body:
   if (text.length < 2 || text.length > 4000) return { success: false as const, error: "invalid" };
 
   await prisma.clinicalNote.create({ data: { doctorId, patientId, body: text } });
+  await syncPatientChartToPatientAccount(patientId);
   revalidatePath("/[locale]/doctor/patients", "page");
   return { success: true as const };
 }
@@ -56,6 +58,7 @@ export async function addPatientDiagnosis(doctorId: string, patientId: string, t
   if (text.length < 2 || text.length > 200) return { success: false as const, error: "invalid" };
 
   await prisma.patientDiagnosis.create({ data: { doctorId, patientId, title: text, status: "active" } });
+  await syncPatientChartToPatientAccount(patientId);
   revalidatePath("/[locale]/doctor/patients", "page");
   return { success: true as const };
 }
@@ -65,6 +68,7 @@ export async function setDiagnosisStatus(doctorId: string, diagnosisId: string, 
   const row = await prisma.patientDiagnosis.findFirst({ where: { id: diagnosisId, doctorId } });
   if (!row) return { success: false as const, error: "not_found" };
   await prisma.patientDiagnosis.update({ where: { id: diagnosisId }, data: { status } });
+  await syncPatientChartToPatientAccount(row.patientId);
   return { success: true as const };
 }
 
@@ -115,6 +119,7 @@ export async function uploadPatientDocument(
       },
     });
 
+    await syncPatientChartToPatientAccount(patientId);
     revalidatePath("/[locale]/doctor/patients", "page");
     return { success: true, id: doc.id };
   } catch (err) {
@@ -130,7 +135,7 @@ export async function deletePatientDocument(
   if (!(await assertClinicAccess(doctorId))) return { success: false };
   const doc = await prisma.patientDocument.findFirst({
     where: { id: documentId, doctorId },
-    select: { id: true, storageKey: true },
+    select: { id: true, storageKey: true, patientId: true },
   });
   if (!doc) return { success: false };
 
@@ -138,6 +143,7 @@ export async function deletePatientDocument(
   await prisma.storedObject
     .delete({ where: { key: `patient-files/${doc.storageKey}` } })
     .catch(() => undefined);
+  await syncPatientChartToPatientAccount(doc.patientId);
 
   revalidatePath("/[locale]/doctor/patients", "page");
   return { success: true };

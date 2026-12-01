@@ -49,7 +49,7 @@ export async function createOnlineBooking(data: {
   let emergencyPhone: string | null = null;
 
   if (bookingForSelf && accountUser) {
-    phone = accountUser.username;
+    phone = (accountUser.phone || accountUser.username || "").replace(/\D/g, "");
     patientName = accountUser.name;
     patientNameAr = accountUser.name;
     patientAge = calcAge(accountUser.dateOfBirth);
@@ -93,7 +93,13 @@ export async function createOnlineBooking(data: {
   if (!available) return { success: false, error: "slot_taken" };
 
   let patient = await prisma.patient.findFirst({
-    where: { phone, doctorId: data.doctorId },
+    where: {
+      doctorId: data.doctorId,
+      OR: [
+        ...(bookingForSelf && accountUser ? [{ linkedUserId: accountUser.id }] : []),
+        ...(phone ? [{ phone }] : []),
+      ],
+    },
   });
 
   if (!patient) {
@@ -104,6 +110,8 @@ export async function createOnlineBooking(data: {
         nameAr: patientNameAr,
         gender: patientGender ?? "unknown",
         phone,
+        email: bookingForSelf ? (accountUser?.email ?? null) : null,
+        linkedUserId: bookingForSelf ? (accountUser?.id ?? null) : null,
         bloodType: patientBloodType,
         nationalId,
         emergencyContact,
@@ -114,10 +122,13 @@ export async function createOnlineBooking(data: {
         doctorId: data.doctorId,
       },
     });
-  } else if (patientGender || patientBloodType || nationalId || emergencyContact || emergencyPhone) {
+  } else {
     await prisma.patient.update({
       where: { id: patient.id },
       data: {
+        ...(bookingForSelf && accountUser && !patient.linkedUserId
+          ? { linkedUserId: accountUser.id, email: patient.email ?? accountUser.email }
+          : {}),
         gender: patientGender ?? patient.gender,
         bloodType: patientBloodType ?? patient.bloodType,
         nationalId: nationalId ?? patient.nationalId,

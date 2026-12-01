@@ -190,12 +190,22 @@ export async function patientLoginAction(formData: FormData) {
   redirect(`/${locale}/patient/updates`);
 }
 
-export async function getPatientAppointments(phone: string) {
+export async function getPatientAppointments(phone: string, userId?: string) {
   const normalized = normalizePhone(phone);
+  const core = normalized.length >= 10 ? normalized.slice(-10) : normalized;
+  const orFilters: Array<Record<string, unknown>> = [];
+  if (userId) orFilters.push({ patient: { linkedUserId: userId } });
+  if (core.length >= 9) {
+    orFilters.push({ patientPhone: { endsWith: core } });
+    orFilters.push({ patient: { phone: { endsWith: core } } });
+  } else if (normalized) {
+    orFilters.push({ patientPhone: normalized });
+  }
+  if (orFilters.length === 0) return [];
+
   return prisma.appointment.findMany({
     where: {
-      patientPhone: normalized,
-      source: "online",
+      OR: orFilters,
       status: { not: "deleted" },
     },
     include: {

@@ -6,12 +6,19 @@ import { THEME_COOKIE, type ThemeMode } from "@/lib/theme";
 
 /** Self-contained: styled entirely off CSS variables so it stays legible
  * regardless of which theme is currently active or what card it sits on. */
-export default function ThemeToggle({ locale }: { locale: string }) {
+export default function ThemeToggle({
+  locale,
+  compact = false,
+}: {
+  locale: string;
+  compact?: boolean;
+}) {
   const ar = locale === "ar";
   const [theme, setTheme] = useState<ThemeMode>("dark");
 
   useEffect(() => {
-    const current = (document.documentElement.getAttribute("data-theme") as ThemeMode) || "dark";
+    const current =
+      (document.documentElement.getAttribute("data-theme") as ThemeMode) || "dark";
     setTheme(current);
   }, []);
 
@@ -24,6 +31,36 @@ export default function ThemeToggle({ locale }: { locale: string }) {
     } catch {
       // ignore (private browsing, etc.)
     }
+  }
+
+  if (compact) {
+    const isDark = theme === "dark";
+    const nextTheme: ThemeMode = isDark ? "light" : "dark";
+    return (
+      <button
+        type="button"
+        onClick={() => apply(nextTheme)}
+        title={isDark ? (ar ? "الوضع الفاتح" : "Light mode") : (ar ? "الوضع الداكن" : "Dark mode")}
+        className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-all hover:opacity-90"
+        style={{
+          border: "1px solid var(--border)",
+          background: "var(--bg-surface)",
+          color: "var(--text-1)",
+        }}
+      >
+        {isDark ? (
+          <>
+            <Sun size={14} className="text-amber-400" />
+            <span className="hidden sm:inline">{ar ? "فاتح" : "Light"}</span>
+          </>
+        ) : (
+          <>
+            <Moon size={14} className="text-sky-600" />
+            <span className="hidden sm:inline">{ar ? "داكن" : "Dark"}</span>
+          </>
+        )}
+      </button>
+    );
   }
 
   const options: { value: ThemeMode; icon: typeof Moon; label: string }[] = [

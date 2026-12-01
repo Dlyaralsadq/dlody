@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAppSession } from "@/lib/auth";
+import { syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
 
 export async function PATCH(request: NextRequest) {
   const session = await getAppSession();
@@ -31,5 +32,6 @@ export async function PATCH(request: NextRequest) {
   if (allergies)   update.allergies   = allergies;
 
   await prisma.patient.update({ where: { id: patientId }, data: update });
+  await syncPatientChartToPatientAccount(patientId);
   return NextResponse.json({ success: true });
 }
