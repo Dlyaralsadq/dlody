@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
 interface LivingBrandEmblemProps {
-  /** Preset scale for hero, auth side-panel, mobile auth header, or section */
-  variant?: "hero" | "auth-panel" | "auth-mobile" | "section";
+  /** Preset scale for hero, waiting screen backdrop, auth side-panel, mobile auth header, or section */
+  variant?: "hero" | "waiting-bg" | "auth-panel" | "auth-mobile" | "section";
   className?: string;
 }
 
@@ -12,6 +12,12 @@ const VARIANT_SIZES = {
     img: "w-56 h-56 sm:w-72 sm:h-72 lg:w-[335px] lg:h-[335px]",
     ecg: "w-[320px] sm:w-[420px] lg:w-[470px]",
     shadow: "w-32 sm:w-44 h-5",
+  },
+  "waiting-bg": {
+    wrap: "w-[300px] h-[300px] sm:w-[420px] sm:h-[420px] lg:w-[520px] lg:h-[520px]",
+    img: "w-[260px] h-[260px] sm:w-[360px] sm:h-[360px] lg:w-[450px] lg:h-[450px]",
+    ecg: "w-[440px] sm:w-[700px] lg:w-[980px]",
+    shadow: "w-44 sm:w-64 h-7",
   },
   "auth-panel": {
     wrap: "w-44 h-44 lg:w-52 lg:h-52",
@@ -57,10 +63,10 @@ export default function LivingBrandEmblem({
       {/* 1. Soft Breathing Ambient Aura — melts seamlessly into any light or dark canvas */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-[-18%] blur-3xl emblem-aura-breathe"
+        className="pointer-events-none absolute inset-[-28%] rounded-full blur-3xl emblem-aura-breathe"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 48%, rgba(14, 165, 233, 0.30) 0%, rgba(6, 182, 212, 0.16) 42%, transparent 72%)",
+            "radial-gradient(circle at 50% 48%, rgba(14, 165, 233, 0.28) 0%, rgba(6, 182, 212, 0.14) 38%, transparent 66%)",
         }}
       />
 

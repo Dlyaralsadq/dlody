@@ -10,8 +10,11 @@ import {
   Sun,
   Moon,
   FlaskConical,
+  Users,
+  Sparkles,
 } from "lucide-react";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
+import LivingBrandEmblem from "@/components/ui/LivingBrandEmblem";
 
 interface Appointment {
   id: string;
@@ -67,7 +70,7 @@ function playHospitalChime() {
     compressor.release.setValueAtTime(0.2, now);
     compressor.connect(ctx.destination);
 
-    // Classic warm hospital triad: C5 -> E5 -> G5 (with subtle octave shimmer)
+    // Warm hospital triad: C5 -> E5 -> G5
     const notes = [
       { freq: 523.25, start: 0.0, dur: 0.42, peak: 0.48 },
       { freq: 659.25, start: 0.22, dur: 0.46, peak: 0.52 },
@@ -75,7 +78,6 @@ function playHospitalChime() {
     ];
 
     notes.forEach(({ freq, start, dur, peak }) => {
-      // Fundamental tone
       const osc1 = ctx.createOscillator();
       const gain1 = ctx.createGain();
       osc1.type = "triangle";
@@ -88,7 +90,6 @@ function playHospitalChime() {
       osc1.start(now + start);
       osc1.stop(now + start + dur + 0.04);
 
-      // Soft upper harmonic for speaker clarity on TVs
       const osc2 = ctx.createOscillator();
       const gain2 = ctx.createGain();
       osc2.type = "sine";
@@ -126,10 +127,10 @@ export default function WaitingRoomDisplay({
   const [time, setTime] = useState<Date | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [screenTheme, setScreenTheme] = useState<"light" | "dark">("light");
+  const [screenTheme, setScreenTheme] = useState<"light" | "dark">("dark");
   const audioUnlockedRef = useRef(false);
 
-  // Sync initial theme from document / localStorage
+  // Sync initial theme from localStorage / document
   useEffect(() => {
     try {
       const saved = localStorage.getItem("waiting_screen_theme") as "light" | "dark" | null;
@@ -137,7 +138,7 @@ export default function WaitingRoomDisplay({
         setScreenTheme(saved);
       } else {
         const docTheme = document.documentElement.getAttribute("data-theme");
-        setScreenTheme(docTheme === "dark" ? "dark" : "light");
+        setScreenTheme(docTheme === "light" ? "light" : "dark");
       }
     } catch {
       /* ignore */
@@ -181,11 +182,12 @@ export default function WaitingRoomDisplay({
 
   const activeCalled = roomData.called;
   const activeWithDoc = roomData.withDoctor;
+  const currentActive = activeCalled ?? activeWithDoc ?? null;
   const onHold = roomData.onHold ?? [];
   const nextInLine = roomData.waiting[0] ?? null;
 
   // Ring immediately when a patient is in "called" state AND repeat every 5 seconds
-  // until the patient enters the doctor's room (activeCalled becomes null/undefined).
+  // until the patient enters the doctor's room (activeCalled clears).
   useEffect(() => {
     if (!activeCalled?.id || !soundEnabled) return;
 
@@ -228,464 +230,485 @@ export default function WaitingRoomDisplay({
 
   const isLight = screenTheme === "light";
 
-  // Clean, minimalist, global design tokens
-  const bgCanvas = isLight ? "#eef5fc" : "#070c18";
-  const surface = isLight ? "rgba(255, 255, 255, 0.88)" : "rgba(13, 20, 38, 0.84)";
-  const surfaceSubtle = isLight ? "#f5f9ff" : "rgba(255, 255, 255, 0.035)";
-  const borderCol = isLight ? "rgba(2, 105, 180, 0.11)" : "rgba(148, 163, 184, 0.10)";
-  const textPrimary = isLight ? "#0f172a" : "#f8fafc";
-  const textSecondary = isLight ? "#475569" : "#94a3b8";
-  const textMuted = isLight ? "#64748b" : "#64748b";
-  const cardShadow = isLight
-    ? "0 12px 36px rgba(2, 84, 160, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03)"
-    : "0 16px 44px rgba(0, 0, 0, 0.35)";
+  // Seamless logo-atmosphere color palette (matches Welcome Page in both Light & Dark)
+  const canvasStyle = isLight
+    ? {
+        background:
+          "radial-gradient(ellipse 68% 58% at 50% 38%, rgba(255, 255, 255, 0.94) 0%, rgba(235, 248, 255, 0.65) 48%, transparent 76%), radial-gradient(ellipse 80% 60% at 18% 22%, rgba(125, 211, 252, 0.42) 0%, transparent 68%), radial-gradient(ellipse 80% 60% at 85% 80%, rgba(56, 189, 248, 0.30) 0%, transparent 68%), linear-gradient(165deg, #d7edfe 0%, #eaf6ff 48%, #d5ecfe 100%)",
+      }
+    : {
+        background:
+          "radial-gradient(ellipse 72% 58% at 50% 42%, rgba(14, 165, 233, 0.26) 0%, rgba(6, 182, 212, 0.10) 45%, transparent 74%), radial-gradient(ellipse 70% 55% at 15% 20%, rgba(2, 132, 199, 0.22) 0%, transparent 68%), radial-gradient(ellipse 70% 55% at 85% 82%, rgba(20, 184, 166, 0.14) 0%, transparent 68%), linear-gradient(165deg, #04132a 0%, #072247 48%, #051834 100%)",
+      };
+
+  const glassSurface = isLight
+    ? "rgba(255, 255, 255, 0.72)"
+    : "rgba(7, 26, 54, 0.62)";
+  const glassElevated = isLight
+    ? "rgba(255, 255, 255, 0.86)"
+    : "rgba(8, 30, 62, 0.76)";
+  const glassSubtle = isLight
+    ? "rgba(255, 255, 255, 0.56)"
+    : "rgba(255, 255, 255, 0.05)";
+  const borderCol = isLight
+    ? "rgba(2, 132, 199, 0.15)"
+    : "rgba(56, 189, 248, 0.20)";
+  const textPrimary = isLight ? "#0c1e35" : "#f8fafc";
+  const textSecondary = isLight ? "#3b5875" : "#bae6fd";
+  const textMuted = isLight ? "#64829e" : "#7dd3fc";
 
   return (
     <div
-      className={`relative min-h-screen flex flex-col overflow-hidden select-none transition-colors duration-300 ${
+      className={`relative min-h-screen flex flex-col justify-between overflow-hidden select-none transition-colors duration-500 ${
         isLight ? "" : "theme-fixed-dark"
       }`}
-      style={{ background: bgCanvas, color: textPrimary }}
+      style={{ ...canvasStyle, color: textPrimary }}
       dir={ar ? "rtl" : "ltr"}
     >
       {/* ════════════════════════════════════════════════════════════
-          SUBTLE HARMONIOUS BACKGROUND WATERMARK & AMBIENT LIGHT
+          ANIMATED LIVING 3D LOGO IN THE BACKGROUND (Just like Welcome Page!)
+          Levitating 3D heart/infinity + live travelling ECG wave + breathing aura
       ════════════════════════════════════════════════════════════ */}
       <div
-        className="fixed inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden transition-opacity duration-700"
+        style={{
+          opacity: currentActive ? (isLight ? 0.26 : 0.30) : 0.96,
+          transform: currentActive ? "translateY(-4%)" : "translateY(-6%)",
+        }}
         aria-hidden
       >
-        <div
-          className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full blur-[130px]"
-          style={{
-            background: isLight
-              ? "radial-gradient(circle, rgba(14, 165, 233, 0.14) 0%, transparent 72%)"
-              : "radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, transparent 72%)",
-          }}
-        />
-        {/* Frameless 3D Brand Emblem Integrated Quietly into the Screen Backdrop */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/branding/logo-opt1-cutout.webp"
-          alt=""
-          draggable={false}
-          className="w-[46vmin] h-[46vmin] max-w-[440px] max-h-[440px] object-contain"
-          style={{
-            opacity: isLight ? 0.06 : 0.055,
-          }}
-        />
+        <LivingBrandEmblem variant="waiting-bg" />
       </div>
 
       {/* ════════════════════════════════════════════════════════════
-          MINIMALIST TOP BAR
+          TIER 1 — FLOATING PANORAMIC TOP HEADER BAR
       ════════════════════════════════════════════════════════════ */}
-      <header
-        className="relative z-10 flex items-center justify-between gap-4 px-6 sm:px-10 h-20 backdrop-blur-xl"
-        style={{
-          background: isLight ? "rgba(255, 255, 255, 0.82)" : "rgba(9, 15, 30, 0.78)",
-          borderBottom: `1px solid ${borderCol}`,
-        }}
-      >
-        {/* Clinic / Doctor Identity */}
-        <div className="flex items-center gap-3.5 min-w-0">
-          <DoctorAvatar
-            logoUrl={doctor.logoUrl}
-            specialtyId={doctor.specialtyId ?? doctor.specialty?.id}
-            size="lg"
-            className="h-12 w-12 rounded-2xl shrink-0"
-          />
-          <div className="min-w-0">
-            <h1
-              className="text-base sm:text-xl font-black tracking-tight truncate"
-              style={{ color: textPrimary }}
-            >
-              {ar ? doctor.nameAr : doctor.name}
-            </h1>
-            <p className="text-xs sm:text-sm font-semibold text-sky-600 truncate">
-              {ar ? doctor.specialty?.nameAr : doctor.specialty?.name}
-            </p>
-          </div>
-        </div>
-
-        {/* Center Minimal Brand Signature */}
-        <div className="hidden lg:flex items-center gap-2.5 opacity-90">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/branding/logo-opt1-cutout.webp"
-            alt="Tabibee"
-            draggable={false}
-            className="h-8 w-8 object-contain"
-          />
-          <span className="text-sm font-black tracking-tight" style={{ color: textPrimary }}>
-            {ar ? "طبيبي" : "Tabibee"}
-          </span>
-        </div>
-
-        {/* Clock & Clean Controls */}
-        <div className="flex items-center gap-4">
-          <div className="text-end">
-            <p
-              className="text-xl sm:text-2xl font-black tabular-nums tracking-tight leading-none"
-              style={{ color: textPrimary }}
-              dir="ltr"
-            >
-              {timeStr}
-            </p>
-            <p className="text-[11px] font-medium mt-1" style={{ color: textSecondary }}>
-              {dateStr}
-            </p>
+      <header className="relative z-10 px-4 sm:px-8 pt-4 sm:pt-5">
+        <div
+          className="mx-auto max-w-[1680px] flex items-center justify-between gap-4 px-5 sm:px-7 h-18 sm:h-20 rounded-2xl backdrop-blur-2xl"
+          style={{
+            background: glassSurface,
+            border: `1px solid ${borderCol}`,
+            boxShadow: isLight
+              ? "0 10px 30px rgba(2, 105, 180, 0.06)"
+              : "0 12px 34px rgba(2, 10, 24, 0.35)",
+          }}
+        >
+          {/* Doctor Identity */}
+          <div className="flex items-center gap-3.5 min-w-0">
+            <DoctorAvatar
+              logoUrl={doctor.logoUrl}
+              specialtyId={doctor.specialtyId ?? doctor.specialty?.id}
+              size="lg"
+              className="h-12 w-12 rounded-2xl shrink-0"
+            />
+            <div className="min-w-0">
+              <h1
+                className="text-base sm:text-xl font-black tracking-tight truncate"
+                style={{ color: textPrimary }}
+              >
+                {ar ? doctor.nameAr : doctor.name}
+              </h1>
+              <p className="text-xs sm:text-sm font-bold text-sky-500 truncate">
+                {ar ? doctor.specialty?.nameAr : doctor.specialty?.name}
+              </p>
+            </div>
           </div>
 
-          <div
-            className="hidden sm:flex items-center gap-1.5 ps-3"
-            style={{ borderInlineStart: `1px solid ${borderCol}` }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                const next = !soundEnabled;
-                setSoundEnabled(next);
-                if (next) playHospitalChime();
-              }}
-              title={ar ? "صوت النداء" : "Call Sound"}
-              className="flex h-9 w-9 items-center justify-center rounded-xl transition"
-              style={{
-                background: soundEnabled ? "rgba(2, 132, 199, 0.12)" : surfaceSubtle,
-                color: soundEnabled ? "#0284c7" : textMuted,
-                border: `1px solid ${soundEnabled ? "rgba(2, 132, 199, 0.25)" : borderCol}`,
-              }}
-            >
-              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </button>
+          {/* Center Brand Signature */}
+          <div className="hidden lg:flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/branding/logo-opt1-cutout.webp"
+              alt="Tabibee"
+              draggable={false}
+              className="h-9 w-9 object-contain"
+            />
+            <div className="flex flex-col">
+              <span className="text-sm font-black tracking-tight leading-none" style={{ color: textPrimary }}>
+                {ar ? "طبيبي" : "Tabibee"}
+              </span>
+              <span className="text-[10px] font-semibold text-sky-500 mt-0.5">
+                {ar ? "شاشة الانتظار الذكية" : "Smart Waiting Display"}
+              </span>
+            </div>
+          </div>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              title={ar ? "تغيير المظهر" : "Toggle Theme"}
-              className="flex h-9 w-9 items-center justify-center rounded-xl transition"
-              style={{
-                background: surfaceSubtle,
-                color: textSecondary,
-                border: `1px solid ${borderCol}`,
-              }}
-            >
-              {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-            </button>
+          {/* Live Clock & Display Controls */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="text-end">
+              <p
+                className="text-xl sm:text-2xl font-black tabular-nums tracking-tight leading-none"
+                style={{ color: textPrimary }}
+                dir="ltr"
+              >
+                {timeStr}
+              </p>
+              <p className="text-[11px] font-semibold mt-1" style={{ color: textSecondary }}>
+                {dateStr}
+              </p>
+            </div>
 
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              title={ar ? "ملء الشاشة" : "Fullscreen"}
-              className="flex h-9 w-9 items-center justify-center rounded-xl transition"
-              style={{
-                background: surfaceSubtle,
-                color: textSecondary,
-                border: `1px solid ${borderCol}`,
-              }}
+            <div
+              className="flex items-center gap-1.5 ps-3"
+              style={{ borderInlineStart: `1px solid ${borderCol}` }}
             >
-              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !soundEnabled;
+                  setSoundEnabled(next);
+                  if (next) playHospitalChime();
+                }}
+                title={ar ? "صوت التنبيه" : "Alert Chime"}
+                className="flex h-9 w-9 items-center justify-center rounded-xl transition hover:scale-105"
+                style={{
+                  background: soundEnabled ? "rgba(14, 165, 233, 0.18)" : glassSubtle,
+                  color: soundEnabled ? "#0ea5e9" : textSecondary,
+                  border: `1px solid ${soundEnabled ? "rgba(14, 165, 233, 0.35)" : borderCol}`,
+                }}
+              >
+                {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title={ar ? "تبديل الثيم" : "Switch Theme"}
+                className="flex h-9 w-9 items-center justify-center rounded-xl transition hover:scale-105"
+                style={{
+                  background: glassSubtle,
+                  color: textPrimary,
+                  border: `1px solid ${borderCol}`,
+                }}
+              >
+                {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4 text-amber-300" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                title={ar ? "ملء الشاشة" : "Fullscreen"}
+                className="hidden sm:flex h-9 w-9 items-center justify-center rounded-xl transition hover:scale-105"
+                style={{
+                  background: glassSubtle,
+                  color: textPrimary,
+                  border: `1px solid ${borderCol}`,
+                }}
+              >
+                {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
       {/* ════════════════════════════════════════════════════════════
-          CLEAN, MINIMALIST 2-COLUMN WORKSPACE
+          TIER 2 — CENTER PANORAMIC STAGE (Current Call / Active Consultation)
       ════════════════════════════════════════════════════════════ */}
-      <main className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:px-10 sm:py-7 max-w-[1600px] w-full mx-auto items-stretch">
-        {/* ── MAIN DISPLAY CARD (7 Cols) ── */}
-        <section className="lg:col-span-7 flex flex-col">
+      <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 py-5">
+        {currentActive ? (
           <div
-            className="relative flex-1 flex flex-col justify-between rounded-3xl backdrop-blur-xl overflow-hidden transition-all duration-300"
+            className="w-full max-w-5xl rounded-[2.25rem] backdrop-blur-xl px-6 py-7 sm:px-10 sm:py-9 transition-all duration-500"
             style={{
-              background: surface,
+              background: glassElevated,
               border: activeCalled
-                ? "2px solid #0284c7"
+                ? "2px solid #0ea5e9"
                 : `1px solid ${borderCol}`,
               boxShadow: activeCalled
-                ? "0 20px 50px rgba(2, 132, 199, 0.14)"
-                : cardShadow,
+                ? "0 24px 64px rgba(14, 165, 233, 0.24)"
+                : isLight
+                  ? "0 20px 50px rgba(2, 105, 180, 0.09)"
+                  : "0 24px 60px rgba(2, 10, 24, 0.45)",
             }}
           >
-            {/* Top Status Strip */}
-            <div
-              className="flex items-center justify-between px-7 h-16"
-              style={{ borderBottom: `1px solid ${borderCol}` }}
-            >
-              {activeCalled ? (
-                <div className="inline-flex items-center gap-2.5">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-500" />
-                  </span>
-                  <span className="text-sm font-extrabold text-sky-600">
-                    {ar ? "نداء الآن — تفضّل بالدخول إلى غرفة الطبيب" : "Now Calling — Please Enter Room"}
-                  </span>
-                </div>
-              ) : activeWithDoc ? (
-                <div className="inline-flex items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  <span className="text-sm font-bold" style={{ color: textSecondary }}>
-                    {ar ? "المراجع الحالي داخل غرفة الكشف" : "Currently in Consultation"}
-                  </span>
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  <span className="text-sm font-bold" style={{ color: textSecondary }}>
-                    {ar ? "حالة العيادة" : "Clinic Status"}
-                  </span>
-                </div>
-              )}
-
-              {(activeCalled || activeWithDoc) && (
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-10">
+              {/* Queue Ticket Number Medallion */}
+              <div className="flex flex-col items-center justify-center shrink-0">
                 <span
-                  className="text-xs font-semibold px-3 py-1 rounded-full"
-                  style={{ background: surfaceSubtle, color: textSecondary }}
-                >
-                  {ar ? "غرفة الكشف" : "Consultation Room"}
-                </span>
-              )}
-            </div>
-
-            {/* Center Focal Area — Pure Swiss Typographic Simplicity */}
-            {activeCalled || activeWithDoc ? (
-              <div className="flex-1 flex flex-col items-center justify-center px-8 py-10 text-center">
-                {/* Clean Number Badge */}
-                <span
-                  className="text-xs font-bold tracking-wider uppercase mb-2"
-                  style={{ color: textMuted }}
+                  className="text-[11px] font-extrabold uppercase tracking-wider mb-2"
+                  style={{ color: activeCalled ? "#0ea5e9" : textMuted }}
                 >
                   {activeCalled
-                    ? ar ? "رقم النداء" : "Calling Number"
-                    : ar ? "الدور الحالي" : "Current Number"}
+                    ? ar ? "رقم النداء" : "Calling Ticket"
+                    : ar ? "الدور الحالي" : "Current Ticket"}
                 </span>
-
                 <div
-                  className="text-6xl sm:text-7xl xl:text-[5.25rem] font-black tabular-nums leading-none tracking-tight"
-                  style={{ color: activeCalled ? "#0284c7" : textPrimary }}
                   dir="ltr"
+                  className={`flex h-28 min-w-[7.5rem] sm:h-34 sm:min-w-[9rem] px-5 items-center justify-center rounded-3xl text-5xl sm:text-7xl font-black tabular-nums leading-none ${
+                    activeCalled ? "animate-pulse" : ""
+                  }`}
+                  style={{
+                    background: activeCalled
+                      ? "linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #06b6d4 100%)"
+                      : isLight
+                        ? "rgba(16, 185, 129, 0.12)"
+                        : "rgba(16, 185, 129, 0.18)",
+                    color: activeCalled ? "#ffffff" : "#10b981",
+                    boxShadow: activeCalled
+                      ? "0 16px 36px rgba(14, 165, 233, 0.34)"
+                      : "none",
+                  }}
                 >
-                  {padQueue((activeCalled ?? activeWithDoc)?.queueNumber)}
+                  {padQueue(currentActive.queueNumber)}
+                </div>
+              </div>
+
+              {/* Vertical Divider on Desktop */}
+              <div
+                className="hidden md:block w-px self-stretch my-2"
+                style={{ background: borderCol }}
+              />
+
+              {/* Patient Name & Status */}
+              <div className="flex-1 min-w-0 text-center md:text-start">
+                <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 mb-3"
+                  style={{
+                    background: activeCalled
+                      ? "rgba(14, 165, 233, 0.14)"
+                      : "rgba(16, 185, 129, 0.14)",
+                  }}
+                >
+                  <span className="relative flex h-2.5 w-2.5">
+                    {activeCalled && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
+                    )}
+                    <span
+                      className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+                        activeCalled ? "bg-sky-500" : "bg-emerald-500"
+                      }`}
+                    />
+                  </span>
+                  <span
+                    className={`text-xs sm:text-sm font-extrabold ${
+                      activeCalled ? "text-sky-500" : "text-emerald-500"
+                    }`}
+                  >
+                    {activeCalled
+                      ? ar
+                        ? "نداء الآن — تفضّل بالدخول إلى حجرة الطبيب"
+                        : "Now Calling — Please Enter Doctor's Room"
+                      : ar
+                        ? "المراجع الحالي داخل حجرة الطبيب"
+                        : "Currently Inside Doctor's Room"}
+                  </span>
                 </div>
 
-                {/* Minimal Hairline */}
-                <div
-                  className="my-6 h-px w-16"
-                  style={{ background: borderCol }}
-                />
-
-                {/* Harmonized Patient Name */}
                 <h2
-                  className="text-2xl sm:text-4xl xl:text-[2.5rem] font-extrabold tracking-tight leading-snug max-w-xl break-words"
+                  className="text-3xl sm:text-5xl font-black tracking-tight leading-tight break-words"
                   style={{ color: textPrimary }}
                 >
-                  {(activeCalled ?? activeWithDoc)?.patient.name}
+                  {currentActive.patient.name}
                 </h2>
 
-                {(activeCalled ?? activeWithDoc)?.patient.nameAr &&
-                  (activeCalled ?? activeWithDoc)?.patient.nameAr !==
-                    (activeCalled ?? activeWithDoc)?.patient.name && (
+                {currentActive.patient.nameAr &&
+                  currentActive.patient.nameAr !== currentActive.patient.name && (
                     <p
-                      className="text-lg font-semibold mt-1.5"
+                      className="text-lg sm:text-xl font-bold mt-1"
                       style={{ color: textSecondary }}
                     >
-                      {(activeCalled ?? activeWithDoc)?.patient.nameAr}
+                      {currentActive.patient.nameAr}
                     </p>
                   )}
               </div>
-            ) : (
-              /* Idle / Ready State */
-              <div className="flex-1 flex flex-col items-center justify-center px-8 py-12 text-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/branding/logo-opt1-cutout.webp"
-                  alt="Tabibee"
-                  draggable={false}
-                  className="h-24 w-24 sm:h-28 sm:w-28 object-contain mb-5 emblem-sculpture-float"
-                />
-                <h2
-                  className="text-2xl sm:text-3xl font-extrabold tracking-tight"
-                  style={{ color: textPrimary }}
-                >
-                  {ar ? "العيادة جاهزة لاستقبالكم" : "Clinic Ready to Welcome You"}
-                </h2>
-                <p
-                  className="mt-2 text-sm sm:text-base max-w-md leading-relaxed"
-                  style={{ color: textSecondary }}
-                >
-                  {ar
-                    ? "سيظهر رقم الدور والاسم هنا مع تنبيه صوتي فور النداء"
-                    : "Your number and name will appear here with an audio chime when called"}
-                </p>
-              </div>
-            )}
 
-            {/* Bottom Footer Bar inside Card */}
-            <div
-              className="flex items-center justify-between gap-4 px-7 h-14 text-xs sm:text-sm"
-              style={{
-                background: surfaceSubtle,
-                borderTop: `1px solid ${borderCol}`,
-                color: textSecondary,
-              }}
-            >
-              {nextInLine ? (
-                <>
-                  <span className="font-semibold">
-                    {ar ? "المراجع التالي في الدور:" : "Up next in queue:"}
-                  </span>
-                  <span className="font-extrabold" style={{ color: textPrimary }}>
-                    <span className="text-sky-600 me-2" dir="ltr">
-                      #{padQueue(nextInLine.queueNumber)}
-                    </span>
+              {/* Up-Next Mini Preview Pod */}
+              {nextInLine && (
+                <div
+                  className="shrink-0 rounded-2xl px-5 py-4 text-center md:text-start min-w-[180px]"
+                  style={{
+                    background: glassSubtle,
+                    border: `1px solid ${borderCol}`,
+                  }}
+                >
+                  <p className="text-[11px] font-bold mb-1" style={{ color: textSecondary }}>
+                    {ar ? "المستعد التالي" : "Up Next"}
+                  </p>
+                  <p className="text-lg font-black text-sky-500 tabular-nums" dir="ltr">
+                    #{padQueue(nextInLine.queueNumber)}
+                  </p>
+                  <p
+                    className="text-sm font-bold truncate max-w-[180px] mt-0.5"
+                    style={{ color: textPrimary }}
+                  >
                     {nextInLine.patient.name}
-                  </span>
-                </>
-              ) : (
-                <span className="mx-auto font-medium" style={{ color: textMuted }}>
-                  {ar
-                    ? "نتمنى لجميع المراجعين الكرام دوام الصحة والعافية"
-                    : "Wishing all our patients good health"}
-                </span>
+                  </p>
+                </div>
               )}
             </div>
           </div>
-        </section>
-
-        {/* ── WAITING QUEUE LIST (5 Cols) ── */}
-        <aside className="lg:col-span-5 flex flex-col gap-5">
-          <div
-            className="flex-1 flex flex-col rounded-3xl backdrop-blur-xl overflow-hidden"
-            style={{
-              background: surface,
-              border: `1px solid ${borderCol}`,
-              boxShadow: cardShadow,
-            }}
-          >
-            {/* Matching h-16 Header */}
+        ) : (
+          /* Open Airy Idle Stage — Lets the Living Animated Background Logo Take Spotlight */
+          <div className="flex flex-col items-center justify-end text-center pt-56 sm:pt-72">
             <div
-              className="flex items-center justify-between px-6 h-16"
-              style={{ borderBottom: `1px solid ${borderCol}` }}
+              className="rounded-3xl backdrop-blur-xl px-8 py-5 max-w-xl"
+              style={{
+                background: glassSurface,
+                border: `1px solid ${borderCol}`,
+              }}
             >
-              <h2 className="text-sm sm:text-base font-extrabold" style={{ color: textPrimary }}>
-                {ar ? "قائمة الانتظار" : "Waiting Queue"}
-              </h2>
+              <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-500 mb-1">
+                <Sparkles className="h-3.5 w-3.5" />
+                {ar ? "العيادة جاهزة لاستقبالكم" : "Clinic Ready to Welcome You"}
+              </p>
+              <p className="text-sm sm:text-base font-semibold" style={{ color: textPrimary }}>
+                {ar
+                  ? "سيظهر رقم الدور واسم المراجع هنا مع تنبيه صوتي فور النداء"
+                  : "Your ticket number and name will appear here with a chime when called"}
+              </p>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* ════════════════════════════════════════════════════════════
+          TIER 3 — BOTTOM HORIZONTAL QUEUE RIBBON / DOCK
+          Clean widescreen strip instead of a side column
+      ════════════════════════════════════════════════════════════ */}
+      <section className="relative z-10 px-4 sm:px-8 pb-4 sm:pb-6">
+        <div
+          className="mx-auto max-w-[1680px] rounded-3xl backdrop-blur-2xl px-5 sm:px-7 py-4 sm:py-5"
+          style={{
+            background: glassSurface,
+            border: `1px solid ${borderCol}`,
+            boxShadow: isLight
+              ? "0 12px 32px rgba(2, 105, 180, 0.06)"
+              : "0 16px 40px rgba(2, 10, 24, 0.38)",
+          }}
+        >
+          {/* Dock Header + On-Hold External Test Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+            <div className="flex items-center gap-2.5">
+              <Users className="h-4 w-4 text-sky-500" />
+              <h3 className="text-sm sm:text-base font-black" style={{ color: textPrimary }}>
+                {ar ? "طابور الانتظار القادم" : "Upcoming Waiting Queue"}
+              </h3>
               <span
-                className="rounded-full px-3 py-0.5 text-xs font-extrabold tabular-nums"
+                className="rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums"
                 style={{
-                  background: "rgba(2, 132, 199, 0.10)",
-                  color: "#0284c7",
+                  background: "rgba(14, 165, 233, 0.15)",
+                  color: "#0ea5e9",
                 }}
               >
                 {roomData.waiting.length}
               </span>
             </div>
 
-            {roomData.waiting.length === 0 ? (
-              <div className="flex-1 flex items-center justify-center px-6 py-16 text-center">
-                <p className="text-sm font-medium" style={{ color: textMuted }}>
-                  {ar ? "لا يوجد مراجعون في الانتظار حالياً" : "No patients waiting right now"}
-                </p>
+            {/* External Lab / X-Ray Priority Kept Pills */}
+            {onHold.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-500">
+                  <FlaskConical className="h-3.5 w-3.5" />
+                  {ar ? "في الفحص (الأولوية محفوظة):" : "In Test (Priority Kept):"}
+                </span>
+                {onHold.map((apt) => (
+                  <span
+                    key={apt.id}
+                    className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold"
+                    style={{
+                      background: "rgba(245, 158, 11, 0.12)",
+                      border: "1px solid rgba(245, 158, 11, 0.26)",
+                      color: textPrimary,
+                    }}
+                  >
+                    <strong className="text-amber-500 tabular-nums" dir="ltr">
+                      #{padQueue(apt.queueNumber)}
+                    </strong>
+                    {apt.patient.name}
+                  </span>
+                ))}
               </div>
-            ) : (
-              <div className="flex-1 overflow-y-auto max-h-[60vh]">
-                {roomData.waiting.map((apt, i) => {
-                  const isNext = i === 0;
-                  const isReturning = Boolean(apt.returnedFromTest);
-                  return (
-                    <div
-                      key={apt.id}
-                      className="flex items-center gap-3.5 px-6 py-3.5"
+            )}
+          </div>
+
+          {/* Horizontal Queue Cards Grid */}
+          {roomData.waiting.length === 0 ? (
+            <div
+              className="rounded-2xl py-5 text-center text-sm font-semibold"
+              style={{ background: glassSubtle, color: textSecondary }}
+            >
+              {ar
+                ? "لا يوجد مراجعون في الانتظار حالياً — نتمنى للجميع دوام الصحة والعافية"
+                : "No patients currently waiting — wishing everyone good health"}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+              {roomData.waiting.slice(0, 12).map((apt, idx) => {
+                const isNext = idx === 0;
+                const isReturning = Boolean(apt.returnedFromTest);
+                return (
+                  <div
+                    key={apt.id}
+                    className="flex items-center gap-3 rounded-2xl px-3.5 py-3 transition"
+                    style={{
+                      background: isNext
+                        ? isLight
+                          ? "rgba(2, 132, 199, 0.10)"
+                          : "rgba(14, 165, 233, 0.16)"
+                        : glassSubtle,
+                      border: isNext
+                        ? "1px solid rgba(14, 165, 233, 0.38)"
+                        : `1px solid ${borderCol}`,
+                    }}
+                  >
+                    <span
+                      dir="ltr"
+                      className="flex h-10 min-w-[2.6rem] px-2 shrink-0 items-center justify-center rounded-xl text-sm font-black tabular-nums"
                       style={{
-                        borderTop: i > 0 ? `1px solid ${borderCol}` : undefined,
-                        background: isNext
-                          ? isLight
-                            ? "rgba(2, 132, 199, 0.04)"
-                            : "rgba(14, 165, 233, 0.06)"
-                          : undefined,
+                        background: isReturning
+                          ? "rgba(16, 185, 129, 0.18)"
+                          : isNext
+                            ? "linear-gradient(135deg, #0284c7, #06b6d4)"
+                            : isLight
+                              ? "rgba(2, 132, 199, 0.08)"
+                              : "rgba(255, 255, 255, 0.07)",
+                        color: isReturning
+                          ? "#10b981"
+                          : isNext
+                            ? "#ffffff"
+                            : textPrimary,
                       }}
                     >
-                      <span
-                        dir="ltr"
-                        className="flex h-10 min-w-[2.75rem] px-2.5 shrink-0 items-center justify-center rounded-xl text-sm sm:text-base font-black tabular-nums"
-                        style={{
-                          background: isReturning
-                            ? "rgba(16, 185, 129, 0.12)"
-                            : isNext
-                              ? "rgba(2, 132, 199, 0.12)"
-                              : surfaceSubtle,
-                          color: isReturning
-                            ? "#059669"
-                            : isNext
-                              ? "#0284c7"
-                              : textSecondary,
-                        }}
-                      >
-                        {padQueue(apt.queueNumber)}
-                      </span>
+                      {padQueue(apt.queueNumber)}
+                    </span>
 
+                    <div className="min-w-0 flex-1">
                       <p
-                        className="flex-1 min-w-0 text-base font-bold truncate"
+                        className="text-sm font-extrabold truncate"
                         style={{ color: textPrimary }}
                       >
                         {apt.patient.name}
                       </p>
-
-                      {isReturning ? (
-                        <span className="shrink-0 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600">
-                          {ar ? "عاد من الفحص" : "Returned"}
-                        </span>
-                      ) : isNext ? (
-                        <span className="shrink-0 rounded-full bg-sky-500/12 px-2.5 py-0.5 text-[11px] font-bold text-sky-600">
-                          {ar ? "التالي" : "Next"}
-                        </span>
-                      ) : null}
+                      <p
+                        className={`text-[10px] font-bold truncate ${
+                          isReturning
+                            ? "text-emerald-500"
+                            : isNext
+                              ? "text-sky-500"
+                              : ""
+                        }`}
+                        style={!isReturning && !isNext ? { color: textSecondary } : undefined}
+                      >
+                        {isReturning
+                          ? ar
+                            ? "عاد من الفحص"
+                            : "Returned"
+                          : isNext
+                            ? ar
+                              ? "الدور التالي"
+                              : "Up Next"
+                            : ar
+                              ? `بالانتظار (${idx + 1})`
+                              : `Waiting (${idx + 1})`}
+                      </p>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Compact On-Hold Section Integrated Cleanly Inside Queue Card */}
-            {onHold.length > 0 && (
-              <div
-                className="px-6 py-3.5 space-y-2"
-                style={{
-                  background: surfaceSubtle,
-                  borderTop: `1px solid ${borderCol}`,
-                }}
-              >
-                <div className="flex items-center justify-between text-xs font-bold text-amber-600">
-                  <span className="flex items-center gap-1.5">
-                    <FlaskConical className="h-3.5 w-3.5" />
-                    {ar ? "في الفحص الخارجي (الأولوية محفوظة)" : "In Test (Priority Kept)"}
-                  </span>
-                  <span className="tabular-nums">{onHold.length}</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {onHold.map((apt) => (
-                    <span
-                      key={apt.id}
-                      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold"
-                      style={{
-                        background: isLight ? "#ffffff" : "rgba(255,255,255,0.05)",
-                        border: `1px solid ${borderCol}`,
-                        color: textPrimary,
-                      }}
-                    >
-                      <strong className="text-amber-600 tabular-nums" dir="ltr">
-                        #{padQueue(apt.queueNumber)}
-                      </strong>
-                      {apt.patient.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </aside>
-      </main>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

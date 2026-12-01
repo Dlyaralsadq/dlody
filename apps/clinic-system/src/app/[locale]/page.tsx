@@ -67,7 +67,7 @@ export default async function LocaleRootPage({
     },
     {
       icon: Shield,
-      accent: "#3b82f6",
+      accent: "#38bdf8",
       titleAr: "ملف طبي رقمي لكل طبيب تزوره",
       titleEn: "Per-Doctor Live Medical Files",
       descAr:
@@ -87,7 +87,7 @@ export default async function LocaleRootPage({
     },
     {
       icon: Stethoscope,
-      accent: "#0284c7",
+      accent: "#0ea5e9",
       titleAr: "نظام تشغيل شامل للعيادات",
       titleEn: "Complete Clinic Operating System",
       descAr:
@@ -123,20 +123,19 @@ export default async function LocaleRootPage({
 
   return (
     <div
-      className="min-h-screen overflow-x-hidden selection:bg-sky-500/20"
-      style={{ background: "var(--bg-root)", color: "var(--text-1)" }}
+      className="welcome-page-canvas relative min-h-screen overflow-x-hidden selection:bg-sky-500/20"
+      style={{ color: "var(--text-1)" }}
       dir={ar ? "rtl" : "ltr"}
     >
       {/* ════════════════════════════════════════════════════════════
-          GLOBAL FLAGSHIP HEADER — Frameless 3D Brand Mark + Dark/Light Toggle
+          CONTINUOUS FULL-PAGE LOGO ATMOSPHERE (Zero Seams / Zero Cutoffs)
       ════════════════════════════════════════════════════════════ */}
-      <header
-        className="sticky top-0 z-50 backdrop-blur-2xl"
-        style={{
-          background: "color-mix(in srgb, var(--bg-surface) 84%, transparent)",
-          borderBottom: "1px solid var(--border)",
-        }}
-      >
+      <div className="welcome-ambient-backdrop pointer-events-none fixed inset-0 z-0" aria-hidden />
+
+      {/* ════════════════════════════════════════════════════════════
+          GLOBAL FLAGSHIP HEADER — Seamlessly Blended Glass + Theme Toggle
+      ════════════════════════════════════════════════════════════ */}
+      <header className="welcome-header sticky top-0 z-50 backdrop-blur-2xl">
         <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 py-3">
           {/* Brand Logo — Floating cleanly with ZERO border or box */}
           <Link href={`/${locale}`} className="group flex items-center gap-3">
@@ -173,11 +172,10 @@ export default async function LocaleRootPage({
 
           {/* Actions, Theme Switcher & Language Switcher */}
           <div className="flex items-center gap-2">
-            {/* Dark / Light Theme Option */}
             <ThemeToggle locale={locale} compact />
 
             <div
-              className="flex items-center rounded-full p-0.5"
+              className="flex items-center rounded-full p-0.5 backdrop-blur-md"
               style={{
                 background: "var(--bg-hover)",
                 border: "1px solid var(--border)",
@@ -207,12 +205,7 @@ export default async function LocaleRootPage({
 
             <Link
               href={`/${locale}/login`}
-              className="hidden lg:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition hover:opacity-90"
-              style={{
-                background: "var(--bg-surface)",
-                border: "1px solid var(--border)",
-                color: "var(--text-1)",
-              }}
+              className="welcome-bento-card hidden lg:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-app-1 transition hover:opacity-95"
             >
               <Stethoscope size={14} className="text-sky-500" />
               {ar ? "دخول الأطباء" : "Doctor Login"}
@@ -223,7 +216,7 @@ export default async function LocaleRootPage({
               className="inline-flex items-center gap-1.5 rounded-xl px-3.5 sm:px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105"
               style={{
                 background: "linear-gradient(135deg, #0284c7 0%, #0ea5e9 60%, #06b6d4 100%)",
-                boxShadow: "0 6px 18px rgba(2, 132, 199, 0.24)",
+                boxShadow: "0 6px 18px rgba(2, 132, 199, 0.28)",
               }}
             >
               {ar ? "ابدأ الآن" : "Get Started"}
@@ -234,34 +227,14 @@ export default async function LocaleRootPage({
 
       {/* ════════════════════════════════════════════════════════════
           INTERNATIONAL FLAGSHIP HERO SECTION
-          Supports both Luminous Pearl-Sky (Light) & Midnight Cosmos (Dark)
+          No overflow-hidden clipping — blends seamlessly into the full-page aura
       ════════════════════════════════════════════════════════════ */}
-      <section className="welcome-hero relative overflow-hidden pt-10 pb-20 sm:pt-16 sm:pb-28 lg:pt-20 lg:pb-32">
-        {/* Soft atmospheric light blooms — zero circles/rings/borders */}
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div
-            className="absolute -top-32 end-[-8%] h-[560px] w-[560px] rounded-full blur-[130px]"
-            style={{ background: "rgba(56, 189, 248, 0.16)" }}
-          />
-          <div
-            className="absolute top-1/3 start-[-10%] h-[460px] w-[460px] rounded-full blur-[130px]"
-            style={{ background: "rgba(14, 165, 233, 0.10)" }}
-          />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+      <section className="relative z-10 pt-10 pb-18 sm:pt-14 sm:pb-24 lg:pt-18 lg:pb-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-12 lg:gap-8">
             {/* ── Editorial Copy Column ── */}
             <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-start order-2 lg:order-1">
-              <div
-                className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold mb-6"
-                style={{
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--border)",
-                  color: "var(--text-1)",
-                  boxShadow: "var(--shadow-sm)",
-                }}
-              >
+              <div className="welcome-bento-card inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-app-1 mb-6">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 {ar
                   ? "المنصة الطبية الرقمية المتكاملة في العراق · ١٨ محافظة"
@@ -276,7 +249,7 @@ export default async function LocaleRootPage({
                       className="block mt-1.5"
                       style={{
                         background:
-                          "linear-gradient(135deg, #0284c7 0%, #0ea5e9 48%, #06b6d4 100%)",
+                          "linear-gradient(135deg, #0284c7 0%, #38bdf8 50%, #2dd4bf 100%)",
                         WebkitBackgroundClip: "text",
                         WebkitTextFillColor: "transparent",
                         backgroundClip: "text",
@@ -292,7 +265,7 @@ export default async function LocaleRootPage({
                       className="block mt-1.5"
                       style={{
                         background:
-                          "linear-gradient(135deg, #0284c7 0%, #0ea5e9 48%, #06b6d4 100%)",
+                          "linear-gradient(135deg, #0284c7 0%, #38bdf8 50%, #2dd4bf 100%)",
                         WebkitBackgroundClip: "text",
                         WebkitTextFillColor: "transparent",
                         backgroundClip: "text",
@@ -318,7 +291,7 @@ export default async function LocaleRootPage({
                   style={{
                     background:
                       "linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #06b6d4 100%)",
-                    boxShadow: "0 14px 34px rgba(2, 132, 199, 0.30)",
+                    boxShadow: "0 14px 34px rgba(2, 132, 199, 0.32)",
                   }}
                 >
                   <User size={19} className="stroke-[2.3]" />
@@ -335,13 +308,7 @@ export default async function LocaleRootPage({
 
                 <Link
                   href={`/${locale}/login`}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-base font-bold transition-all duration-200 hover:-translate-y-0.5"
-                  style={{
-                    background: "var(--bg-surface)",
-                    border: "1px solid var(--border)",
-                    color: "var(--text-1)",
-                    boxShadow: "var(--shadow-sm)",
-                  }}
+                  className="welcome-bento-card inline-flex items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-base font-bold text-app-1 transition-all duration-200 hover:-translate-y-0.5"
                 >
                   <Stethoscope size={19} className="text-sky-500" />
                   {ar ? "أنا طبيب / موظف عيادة" : "Doctor / Clinic Staff"}
@@ -351,7 +318,7 @@ export default async function LocaleRootPage({
               {/* Trust Metrics Bar */}
               <div
                 className="mt-10 pt-8 grid grid-cols-3 gap-6 sm:gap-10 w-full max-w-lg"
-                style={{ borderTop: "1px solid var(--border)" }}
+                style={{ borderTop: "1px solid rgba(56, 189, 248, 0.18)" }}
               >
                 {[
                   {
@@ -371,7 +338,7 @@ export default async function LocaleRootPage({
                     <span className="text-2xl sm:text-3xl font-black text-app-1 tracking-tight">
                       {value}
                     </span>
-                    <span className="text-xs font-semibold text-app-3 mt-0.5">
+                    <span className="text-xs font-semibold text-app-2 mt-0.5">
                       {label}
                     </span>
                   </div>
@@ -379,14 +346,14 @@ export default async function LocaleRootPage({
               </div>
             </div>
 
-            {/* ── 3D Brand Sculpture Showcase Column ── */}
-            <div className="lg:col-span-5 relative flex items-center justify-center order-1 lg:order-2 py-2 sm:py-6">
-              <div className="relative flex items-center justify-center w-full max-w-[440px]">
+            {/* ── 3D Brand Sculpture Showcase Column (Generous Breathing Room — Zero Edge Clipping) ── */}
+            <div className="lg:col-span-5 relative flex items-center justify-center order-1 lg:order-2 py-8 sm:py-12">
+              <div className="relative flex items-center justify-center w-full max-w-[460px] py-6 sm:py-8">
                 {/* THE CHOSEN DESIGN #1 LIVING SCULPTURE — Frameless, Blended, Animated */}
                 <LivingBrandEmblem variant="hero" />
 
-                {/* Floating Frosted Glass UI Card 1 */}
-                <div className="welcome-float-card hidden sm:flex items-center gap-3 rounded-2xl backdrop-blur-xl px-4 py-3 absolute -top-2 -start-4 z-20">
+                {/* Floating Frosted Glass UI Card 1 — Positioned cleanly inside safe bounds */}
+                <div className="welcome-float-card hidden sm:flex items-center gap-3 rounded-2xl backdrop-blur-xl px-4 py-3 absolute top-0 start-0 sm:-start-2 z-20">
                   <div
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
                     style={{ background: "linear-gradient(135deg, #0284c7, #06b6d4)" }}
@@ -402,14 +369,14 @@ export default async function LocaleRootPage({
                         <Star size={10} className="fill-amber-400 text-amber-400" /> 4.9
                       </span>
                     </div>
-                    <p className="text-[11px] font-medium text-app-3">
+                    <p className="text-[11px] font-medium text-app-2">
                       {ar ? "٣٩ تخصصاً طبياً معتمداً" : "39 Verified Medical Specialties"}
                     </p>
                   </div>
                 </div>
 
-                {/* Floating Frosted Glass UI Card 2 */}
-                <div className="welcome-float-card hidden sm:flex items-center gap-3 rounded-2xl backdrop-blur-xl px-4 py-3 absolute -bottom-3 -end-2 z-20">
+                {/* Floating Frosted Glass UI Card 2 — Positioned cleanly inside safe bounds */}
+                <div className="welcome-float-card hidden sm:flex items-center gap-3 rounded-2xl backdrop-blur-xl px-4 py-3 absolute bottom-0 end-0 sm:-end-2 z-20">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500 font-black text-sm border border-emerald-500/25">
                     #04
                   </div>
@@ -429,20 +396,15 @@ export default async function LocaleRootPage({
         </div>
       </section>
 
+      <div className="relative z-10 mx-auto max-w-5xl welcome-divider" />
+
       {/* ════════════════════════════════════════════════════════════
-          BENTO FEATURES GRID
+          BENTO FEATURES GRID — Floating Glass Over Unified Logo Canvas
       ════════════════════════════════════════════════════════════ */}
-      <section
-        id="features"
-        className="py-20 sm:py-24 px-5 sm:px-8"
-        style={{
-          background: "var(--bg-surface)",
-          borderTop: "1px solid var(--border)",
-        }}
-      >
+      <section id="features" className="relative z-10 py-20 sm:py-24 px-5 sm:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-sky-500 bg-sky-500/10 px-3.5 py-1 rounded-full border border-sky-500/20 mb-3">
+            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-sky-500 bg-sky-500/12 px-3.5 py-1 rounded-full border border-sky-500/25 mb-3">
               {ar ? "لماذا طبيبي؟" : "Why Tabibee?"}
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-app-1 tracking-tight">
@@ -466,8 +428,8 @@ export default async function LocaleRootPage({
                 <div
                   className="flex h-13 w-13 items-center justify-center rounded-2xl mb-5 transition-transform duration-300 group-hover:scale-105"
                   style={{
-                    background: `color-mix(in srgb, ${accent} 14%, transparent)`,
-                    border: `1px solid color-mix(in srgb, ${accent} 24%, transparent)`,
+                    background: `color-mix(in srgb, ${accent} 16%, transparent)`,
+                    border: `1px solid color-mix(in srgb, ${accent} 28%, transparent)`,
                   }}
                 >
                   <Icon size={24} style={{ color: accent }} />
@@ -484,17 +446,15 @@ export default async function LocaleRootPage({
         </div>
       </section>
 
+      <div className="relative z-10 mx-auto max-w-5xl welcome-divider" />
+
       {/* ════════════════════════════════════════════════════════════
           HOW IT WORKS — 3 Seamless Steps
       ════════════════════════════════════════════════════════════ */}
-      <section
-        id="how-it-works"
-        className="welcome-steps-band py-20 sm:py-24 px-5 sm:px-8"
-        style={{ borderTop: "1px solid var(--border)" }}
-      >
+      <section id="how-it-works" className="relative z-10 py-20 sm:py-24 px-5 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <div className="text-center max-w-xl mx-auto mb-16">
-            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-sky-500 bg-sky-500/10 px-3.5 py-1 rounded-full border border-sky-500/20 mb-3">
+            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-sky-500 bg-sky-500/12 px-3.5 py-1 rounded-full border border-sky-500/25 mb-3">
               {ar ? "كيف يعمل؟" : "How It Works"}
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-app-1 tracking-tight">
@@ -504,15 +464,7 @@ export default async function LocaleRootPage({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
             {steps.map(({ num, titleAr, titleEn, descAr, descEn }) => (
-              <div
-                key={num}
-                className="relative rounded-3xl p-7"
-                style={{
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--border)",
-                  boxShadow: "var(--shadow-card)",
-                }}
-              >
+              <div key={num} className="welcome-bento-card relative rounded-3xl p-7">
                 <span
                   className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-base font-black text-white mb-5"
                   style={{
@@ -534,28 +486,17 @@ export default async function LocaleRootPage({
         </div>
       </section>
 
+      <div className="relative z-10 mx-auto max-w-5xl welcome-divider" />
+
       {/* ════════════════════════════════════════════════════════════
           FOR PATIENTS & FOR DOCTORS — Flagship Dual Portals
       ════════════════════════════════════════════════════════════ */}
-      <section
-        id="portals"
-        className="py-20 sm:py-24 px-5 sm:px-8"
-        style={{
-          background: "var(--bg-surface)",
-          borderTop: "1px solid var(--border)",
-        }}
-      >
+      <section id="portals" className="relative z-10 py-20 sm:py-24 px-5 sm:px-8">
         <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* For Patients */}
           <div className="welcome-patient-card rounded-[2rem] p-8 sm:p-10 relative overflow-hidden flex flex-col justify-between">
             <div>
-              <div
-                className="inline-flex h-14 w-14 items-center justify-center rounded-2xl text-sky-500 shadow-sm mb-6"
-                style={{
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--border)",
-                }}
-              >
+              <div className="welcome-bento-card inline-flex h-14 w-14 items-center justify-center rounded-2xl text-sky-500 mb-6">
                 <User size={26} />
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-app-1 mb-2.5">
@@ -606,16 +547,16 @@ export default async function LocaleRootPage({
 
           {/* For Doctors & Clinics — Executive Royal Sapphire Card */}
           <div
-            className="theme-fixed-dark rounded-[2rem] p-8 sm:p-10 relative overflow-hidden text-white flex flex-col justify-between"
+            className="theme-fixed-dark rounded-[2rem] p-8 sm:p-10 relative overflow-hidden text-white flex flex-col justify-between border border-sky-400/20"
             style={{
               background:
-                "linear-gradient(145deg, #071936 0%, #0b2954 55%, #0c3b6e 100%)",
-              boxShadow: "0 24px 60px rgba(7, 25, 54, 0.22)",
+                "linear-gradient(145deg, rgba(6, 25, 54, 0.92) 0%, rgba(11, 41, 84, 0.90) 55%, rgba(12, 59, 110, 0.90) 100%)",
+              boxShadow: "0 24px 60px rgba(4, 18, 40, 0.28)",
             }}
           >
             <div
               className="pointer-events-none absolute -top-20 -end-20 h-64 w-64 rounded-full blur-3xl"
-              style={{ background: "rgba(56, 189, 248, 0.18)" }}
+              style={{ background: "rgba(56, 189, 248, 0.20)" }}
               aria-hidden
             />
             <div className="relative">
@@ -633,8 +574,8 @@ export default async function LocaleRootPage({
               <ul className="space-y-3.5 mb-9">
                 {[
                   ar
-                    ? "إدارة الطابور المباشر، الاستقبال، وشاشة عرض مبسطة وعالمية"
-                    : "Live queue desk, reception workflow, and minimalist smart display",
+                    ? "إدارة الطابور المباشر، الاستقبال، وشاشة عرض بانورامية ذكية"
+                    : "Live queue desk, reception workflow, and panoramic smart display",
                   ar
                     ? "مزامنة تلقائية لملف المريض الطبي والوصفات والتحاليل بعد الكشف"
                     : "Automatic sync of patient medical records, prescriptions & labs",
@@ -675,13 +616,12 @@ export default async function LocaleRootPage({
         </div>
       </section>
 
+      <div className="relative z-10 mx-auto max-w-5xl welcome-divider" />
+
       {/* ════════════════════════════════════════════════════════════
-          CLOSING BRAND STATEMENT & PRESTIGE FOOTER
+          CLOSING BRAND STATEMENT & SEAMLESS FOOTER
       ════════════════════════════════════════════════════════════ */}
-      <section
-        className="welcome-closing py-18 sm:py-22 px-5 sm:px-8"
-        style={{ borderTop: "1px solid var(--border)" }}
-      >
+      <section className="relative z-10 py-18 sm:py-22 px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center flex flex-col items-center">
           <div className="mb-3">
             <LivingBrandEmblem variant="section" />
@@ -700,7 +640,7 @@ export default async function LocaleRootPage({
               className="inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-3.5 text-sm font-bold text-white transition hover:brightness-105"
               style={{
                 background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
-                boxShadow: "0 10px 26px rgba(2, 132, 199, 0.24)",
+                boxShadow: "0 10px 26px rgba(2, 132, 199, 0.26)",
               }}
             >
               <User size={17} />
@@ -708,12 +648,7 @@ export default async function LocaleRootPage({
             </Link>
             <Link
               href={`/${locale}/login`}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-3.5 text-sm font-bold transition"
-              style={{
-                background: "var(--bg-surface)",
-                border: "1px solid var(--border)",
-                color: "var(--text-1)",
-              }}
+              className="welcome-bento-card inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-3.5 text-sm font-bold text-app-1 transition"
             >
               <Stethoscope size={17} className="text-sky-500" />
               {ar ? "دخول الطاقم الطبي" : "Medical Staff Login"}
@@ -722,13 +657,7 @@ export default async function LocaleRootPage({
         </div>
       </section>
 
-      <footer
-        className="px-5 py-7 text-center"
-        style={{
-          background: "var(--bg-surface)",
-          borderTop: "1px solid var(--border)",
-        }}
-      >
+      <footer className="welcome-header relative z-10 px-5 py-7 text-center backdrop-blur-xl">
         <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -740,7 +669,7 @@ export default async function LocaleRootPage({
             <span className="text-sm font-black text-app-1">
               {ar ? "طبيبي" : "Tabibee"}
             </span>
-            <span className="text-xs text-app-3">
+            <span className="text-xs text-app-2">
               &copy; 2026 · {ar ? "جميع الحقوق محفوظة" : "All rights reserved"}
             </span>
           </div>
