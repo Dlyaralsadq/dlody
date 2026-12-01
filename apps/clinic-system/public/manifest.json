@@ -6,7 +6,7 @@
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
-  "background_color": "#00061c",
+  "background_color": "#eef7ff",
   "theme_color": "#0284c7",
   "orientation": "any",
   "lang": "ar",

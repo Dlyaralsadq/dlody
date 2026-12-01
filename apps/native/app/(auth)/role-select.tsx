@@ -10,14 +10,13 @@ export default function RoleSelectScreen() {
       <SafeAreaView style={styles.safe}>
         {/* Logo */}
         <View style={styles.logoWrap}>
-          <LinearGradient
-            colors={[Colors.indigo, Colors.violet]}
-            style={styles.logoGrad}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-          >
-            <Text style={styles.logoText}>ط</Text>
-          </LinearGradient>
+          <View style={styles.logoGrad}>
+            <Image
+              source={require("../../assets/icon.png")}
+              style={styles.logoImg}
+              resizeMode="cover"
+            />
+          </View>
           <Text style={styles.brandAr}>طبيبي</Text>
           <Text style={styles.brandEn}>Tabibee</Text>
           <Text style={styles.tagline}>منصة صحية متكاملة</Text>
@@ -76,12 +75,14 @@ const styles = StyleSheet.create({
 
   logoWrap: { alignItems: "center", marginBottom: Spacing.xl * 2 },
   logoGrad: {
-    width: 80, height: 80, borderRadius: 24,
+    width: 84, height: 84, borderRadius: 24,
+    overflow: "hidden",
     alignItems: "center", justifyContent: "center",
     marginBottom: Spacing.sm,
-    shadowColor: Colors.indigo, shadowOpacity: 0.5, shadowRadius: 20, elevation: 10,
+    backgroundColor: "#eaf5fe",
+    shadowColor: "#0284c7", shadowOpacity: 0.35, shadowRadius: 20, elevation: 10,
   },
-  logoText:  { fontSize: 40, color: "#fff", fontWeight: "900" },
+  logoImg:   { width: "100%", height: "100%" },
   brandAr:   { fontSize: Typography.sizes["2xl"], fontWeight: "900", color: Colors.text1, writingDirection: "rtl" },
   brandEn:   { fontSize: Typography.sizes.base, color: Colors.text2, fontWeight: "600", letterSpacing: 2 },
   tagline:   { fontSize: Typography.sizes.sm, color: Colors.text3, marginTop: 4, writingDirection: "rtl" },

@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#00061c"
+      "backgroundColor": "#eef7ff"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -31,7 +31,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
-        "backgroundColor": "#00061c"
+        "backgroundColor": "#e4f3fe"
       },
       "package": "com.tabibee.app",
       "versionCode": 9,
@@ -58,7 +58,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#00061c",
+          "backgroundColor": "#eef7ff",
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain"
         }

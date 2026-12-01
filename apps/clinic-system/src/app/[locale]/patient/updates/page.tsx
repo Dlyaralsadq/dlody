@@ -29,7 +29,7 @@ export default async function PatientUpdatesPage({
       {/* Header */}
       <header className="sticky top-0 z-10 flex items-center gap-2.5 px-4 py-3 backdrop-blur-xl"
         style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-root) 92%, transparent)" }}>
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#00061c] ring-1 ring-cyan-400/30">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eaf5fe] shadow-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/branding/logo-icon.webp" alt="" className="h-full w-full object-cover" />
         </span>

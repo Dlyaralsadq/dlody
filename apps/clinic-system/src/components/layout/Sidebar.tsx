@@ -96,7 +96,7 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
 
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: "1px solid var(--border)" }}>
-          <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-lg text-base overflow-hidden ring-1 ring-sky-400/25 bg-[#00061c]", showDoctorLogo && roleColor)}>
+          <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md text-base overflow-hidden bg-[#eaf5fe]", showDoctorLogo && roleColor)}>
             {showDoctorLogo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={doctorLogoUrl!} alt="" className="h-full w-full object-cover" />

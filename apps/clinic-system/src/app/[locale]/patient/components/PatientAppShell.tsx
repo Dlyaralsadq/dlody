@@ -83,7 +83,7 @@ export default function PatientAppShell() {
         }}
       >
         <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: "1px solid var(--border)" }}>
-          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-[#00061c] ring-1 ring-cyan-400/30 shadow-lg">
+          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-[#eaf5fe] shadow-md">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/branding/logo-icon.webp" alt="" className="h-full w-full object-cover" />
           </div>

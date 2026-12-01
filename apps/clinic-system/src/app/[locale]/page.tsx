@@ -11,7 +11,9 @@ import {
   Search,
   ChevronRight,
   CheckCircle2,
-  Sparkles,
+  Star,
+  Clock,
+  Activity,
 } from "lucide-react";
 
 export default async function LocaleRootPage({
@@ -33,136 +35,159 @@ export default async function LocaleRootPage({
   const features = [
     {
       icon: MapPin,
-      color: "#38bdf8",
-      glow: "rgba(56,189,248,.18)",
+      accent: "#0284c7",
+      bg: "#e0f2fe",
       titleAr: "خريطة الأطباء التفاعلية",
       titleEn: "Interactive Doctors Map",
-      descAr: "اكتشف الأطباء في محافظتك على خريطة ذكية بالموقع الدقيق للعيادة والمسافة الفعلية",
-      descEn: "Find doctors in your governorate on a live interactive map with exact clinic locations",
+      descAr:
+        "اكتشف الأطباء المعتمدين في محافظتك على خريطة ذكية تعرض الموقع الدقيق للعيادة والمسافة الفعلية وأوقات الدوام.",
+      descEn:
+        "Explore verified doctors in your governorate on a live map with exact clinic locations, distance, and working hours.",
     },
     {
       icon: CalendarDays,
-      color: "#22d3ee",
-      glow: "rgba(34,211,238,.16)",
-      titleAr: "حجز فوري للمواعيد",
-      titleEn: "Instant Booking",
-      descAr: "احجز موعدك في ثوانٍ واحصل على تأكيد فوري مع تذكيرات تلقائية قبل الموعد",
-      descEn: "Book your appointment in seconds with instant confirmation and smart reminders",
-    },
-    {
-      icon: Search,
-      color: "#2dd4bf",
-      glow: "rgba(45,212,191,.16)",
-      titleAr: "مجتمع ومحتوى طبي موثوق",
-      titleEn: "Trusted Medical Feed",
-      descAr: "تابع منشورات وقصص الأطباء المعتمدين، تعرّف على تخصصاتهم، وابحث بسهولة",
-      descEn: "Follow verified doctor posts and stories, explore specialties, and search effortlessly",
+      accent: "#0ea5e9",
+      bg: "#e0f7fa",
+      titleAr: "حجز فوري ومؤكد للمواعيد",
+      titleEn: "Instant Confirmed Booking",
+      descAr:
+        "احجز موعدك في ثوانٍ معدودة واحصل على تأكيد فوري ورقم الحجز مع تنبيهات ذكية قبل موعد الزيارة.",
+      descEn:
+        "Book your appointment in seconds with instant confirmation, queue ticket, and automated visit reminders.",
     },
     {
       icon: Bell,
-      color: "#60a5fa",
-      glow: "rgba(96,165,250,.16)",
-      titleAr: "تنبيهات وطابور ذكي",
-      titleEn: "Smart Queue & Alerts",
-      descAr: "تابع دورك في العيادة وتلقَّ إشعارات فورية بتحديثات موعدك لحظة بلحظة",
-      descEn: "Track your clinic queue and receive instant real-time updates for your visit",
+      accent: "#0891b2",
+      bg: "#cffafe",
+      titleAr: "طابور ذكي وتحديثات لحظية",
+      titleEn: "Live Smart Queue & Alerts",
+      descAr:
+        "تابع دورك في العيادة مباشرة عبر هاتفك أو شاشة الانتظار الذكية وتلقَّ إشعاراً فورياً عند اقتراب دورك.",
+      descEn:
+        "Track your live turn from your phone or the clinic waiting screen with real-time notifications.",
     },
     {
       icon: Shield,
-      color: "#818cf8",
-      glow: "rgba(129,140,248,.18)",
-      titleAr: "ملف طبي رقمي آمن",
-      titleEn: "Secure Medical File",
-      descAr: "حفظ التاريخ المرضي والتشخيصات والوصفات والتحاليل وملفات PDF بأعلى معايير الأمان",
-      descEn: "Diagnoses, prescriptions, lab results, and PDFs stored with enterprise-grade privacy",
+      accent: "#2563eb",
+      bg: "#dbeafe",
+      titleAr: "ملف طبي رقمي متكامل وآمن",
+      titleEn: "Unified Digital Medical Record",
+      descAr:
+        "حفظ التشخيصات والوصفات وصور الأشعة والتحاليل المختبرية وملفات PDF بخصوصية تامة وسهولة وصول.",
+      descEn:
+        "Diagnoses, prescriptions, imaging, lab tests, and PDF reports organized securely in one medical record.",
+    },
+    {
+      icon: Search,
+      accent: "#0d9488",
+      bg: "#ccfbf1",
+      titleAr: "مجتمع ومحتوى طبي موثوق",
+      titleEn: "Verified Medical Community",
+      descAr:
+        "تابع النصائح والمنشورات والقصص اليومية من نخبة الأطباء المعتمدين في مختلف التخصصات الطبية.",
+      descEn:
+        "Follow daily medical insights, posts, and stories published directly by board-verified specialists.",
     },
     {
       icon: Stethoscope,
-      color: "#0ea5e9",
-      glow: "rgba(14,165,233,.18)",
-      titleAr: "نظام متكامل لإدارة العيادة",
-      titleEn: "Full Clinic OS",
-      descAr: "للأطباء: إدارة الطابور، الاستقبال، الفحوصات التخصصية، الأرشيف، والتقارير المالية",
-      descEn: "For doctors: live queue, reception desk, specialty test workflows, archive, and reports",
+      accent: "#0369a1",
+      bg: "#e0f2fe",
+      titleAr: "نظام تشغيل شامل للعيادات",
+      titleEn: "Complete Clinic Operating System",
+      descAr:
+        "للأطباء والسكرتارية: إدارة الاستقبال، الفحوصات التخصصية، شاشة الانتظار، الأرشيف، والتقارير المالية.",
+      descEn:
+        "For doctors and staff: reception desk, specialty diagnostic workflows, TV queue screen, archive, and analytics.",
     },
   ];
 
   const steps = [
     {
-      num: "١",
-      numEn: "1",
-      titleAr: "أنشئ حسابك",
-      titleEn: "Create your account",
-      descAr: "سجّل كمريض أو طبيب في أقل من دقيقة",
-      descEn: "Sign up as a patient or doctor in under a minute",
+      num: ar ? "٠١" : "01",
+      titleAr: "اختر بوابتك في ثوانٍ",
+      titleEn: "Choose Your Portal",
+      descAr: "سجّل كمريض للبحث والحجز الفوري، أو كطبيب لتفعيل عيادتك الرقمية المتكاملة.",
+      descEn: "Sign in as a patient to book instantly, or as a doctor to launch your digital clinic.",
     },
     {
-      num: "٢",
-      numEn: "2",
-      titleAr: "اكتشف أو أضف عيادتك",
-      titleEn: "Discover or add your clinic",
-      descAr: "ابحث عن الأطباء على الخريطة أو فعّل صفحة عيادتك",
-      descEn: "Explore doctors on the map or launch your digital clinic",
+      num: ar ? "٠٢" : "02",
+      titleAr: "تصفّح الخريطة أو خصّص عيادتك",
+      titleEn: "Explore or Configure",
+      descAr: "ابحث بالتخصص والمحافظة والمنطقة، أو اضبط مواعيد دوامك وطاقم الاستقبال بمرونة كاملة.",
+      descEn: "Filter specialists by governorate and map pin, or customize your clinic schedule and staff.",
     },
     {
-      num: "٣",
-      numEn: "3",
-      titleAr: "احجز أو استقبل المرضى",
-      titleEn: "Book or manage visits",
-      descAr: "تجربة صحية رقمية متصلة وسلسة من الحجز حتى الكشف",
-      descEn: "A seamless connected care flow from booking to consultation",
+      num: ar ? "٠٣" : "03",
+      titleAr: "تجربة رعاية متصلة بالكامل",
+      titleEn: "Seamless Connected Care",
+      descAr: "من لحظة الحجز والطابور الذكي وحتى التشخيص وحفظ التحاليل والوصفات في ملفك الطبي.",
+      descEn: "From booking and live queue tracking to consultation, lab attachments, and digital records.",
     },
   ];
 
   return (
     <div
-      className="min-h-screen overflow-x-hidden"
-      style={{ background: "#050814", color: "var(--text-1)" }}
+      className="min-h-screen overflow-x-hidden selection:bg-sky-500/20 selection:text-sky-900"
+      style={{ background: "#f7fbff", color: "#0f172a" }}
       dir={ar ? "rtl" : "ltr"}
     >
-      {/* ════════════════════════════
-          FLOATING GLASS NAVBAR
-      ════════════════════════════ */}
-      <header className="fixed top-0 inset-x-0 z-40 px-4 sm:px-8 pt-4 pointer-events-none">
-        <div
-          className="pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl px-4 py-2.5 backdrop-blur-2xl"
-          style={{
-            background: "rgba(6, 12, 28, 0.72)",
-            border: "1px solid rgba(56, 189, 248, 0.14)",
-            boxShadow: "0 12px 40px rgba(0, 0, 0, 0.45)",
-          }}
-        >
-          <div className="flex items-center gap-2.5">
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl p-1.5 shadow-md"
-              style={{ background: "linear-gradient(150deg, #ffffff 0%, #dff2fe 100%)" }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/branding/logo-3d-transparent.webp" alt="" className="h-full w-full object-contain" />
-            </span>
-            <span className="text-base font-black tracking-tight text-white">
-              {ar ? "طبيبي" : "Tabibee"}
-            </span>
-          </div>
+      {/* ════════════════════════════════════════════════════════════
+          GLOBAL FLAGSHIP HEADER — Borderless 3D Brand Mark
+      ════════════════════════════════════════════════════════════ */}
+      <header className="sticky top-0 z-50 border-b border-sky-900/[0.06] bg-white/80 backdrop-blur-2xl">
+        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8 py-3">
+          {/* Brand Logo — Floating cleanly with ZERO border or circle */}
+          <Link href={`/${locale}`} className="group flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/branding/logo-opt1-cutout.webp"
+              alt="Tabibee"
+              draggable={false}
+              className="h-10 w-10 sm:h-11 sm:w-11 object-contain select-none transition-transform duration-300 group-hover:scale-105"
+              style={{ filter: "drop-shadow(0 6px 14px rgba(2, 132, 199, 0.22))" }}
+            />
+            <div className="flex flex-col">
+              <span className="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">
+                {ar ? "طبيبي" : "Tabibee"}
+              </span>
+              <span className="text-[10px] font-semibold text-sky-700/80 mt-0.5 hidden sm:block">
+                {ar ? "المنصة الطبية الرقمية" : "Digital Health Platform"}
+              </span>
+            </div>
+          </Link>
 
-          <div className="flex items-center gap-2">
-            <div className="flex items-center rounded-full p-0.5 border border-white/10 bg-white/[0.03]">
+          {/* Center Navigation Links (Desktop) */}
+          <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
+            <a href="#features" className="hover:text-sky-600 transition-colors">
+              {ar ? "المميزات" : "Features"}
+            </a>
+            <a href="#how-it-works" className="hover:text-sky-600 transition-colors">
+              {ar ? "كيف يعمل" : "How it Works"}
+            </a>
+            <a href="#portals" className="hover:text-sky-600 transition-colors">
+              {ar ? "للأطباء والمرضى" : "Portals"}
+            </a>
+          </nav>
+
+          {/* Actions & Language Switcher */}
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center rounded-full bg-slate-100/90 p-0.5 border border-slate-200/80">
               <Link
                 href="/ar"
-                className={`text-[11px] font-semibold px-2.5 py-1 rounded-full transition ${
+                className={`text-[11px] font-bold px-2.5 py-1 rounded-full transition ${
                   locale === "ar"
-                    ? "bg-sky-500/20 text-cyan-200 border border-cyan-400/30"
-                    : "text-white/45 hover:text-white/80"
+                    ? "bg-white text-sky-700 shadow-xs"
+                    : "text-slate-500 hover:text-slate-800"
                 }`}
               >
                 العربية
               </Link>
               <Link
                 href="/en"
-                className={`text-[11px] font-semibold px-2.5 py-1 rounded-full transition ${
+                className={`text-[11px] font-bold px-2.5 py-1 rounded-full transition ${
                   locale === "en"
-                    ? "bg-sky-500/20 text-cyan-200 border border-cyan-400/30"
-                    : "text-white/45 hover:text-white/80"
+                    ? "bg-white text-sky-700 shadow-xs"
+                    : "text-slate-500 hover:text-slate-800"
                 }`}
               >
                 EN
@@ -171,239 +196,273 @@ export default async function LocaleRootPage({
 
             <Link
               href={`/${locale}/login`}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold text-cyan-100 transition hover:bg-white/10"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:text-sky-700 hover:bg-sky-50/80 border border-slate-200/90 bg-white transition"
+            >
+              <Stethoscope size={14} className="text-sky-600" />
+              {ar ? "دخول الأطباء" : "Doctor Login"}
+            </Link>
+
+            <Link
+              href={`/${locale}/patient`}
+              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105"
               style={{
-                border: "1px solid rgba(56,189,248,0.25)",
-                background: "rgba(14,165,233,0.1)",
+                background: "linear-gradient(135deg, #0284c7 0%, #0ea5e9 60%, #06b6d4 100%)",
+                boxShadow: "0 6px 18px rgba(2, 132, 199, 0.24)",
               }}
             >
-              <Stethoscope size={13} className="text-cyan-300" />
-              {ar ? "بوابة الأطباء" : "Doctor Portal"}
+              {ar ? "ابدأ الآن" : "Get Started"}
             </Link>
           </div>
         </div>
       </header>
 
-      {/* ════════════════════════════
-          WORLD-CLASS FLAGSHIP HERO
-      ════════════════════════════ */}
-      <section className="relative min-h-screen flex items-center justify-center px-5 pt-28 pb-20 overflow-hidden">
-        {/* Multi-layered cosmic medical aurora */}
-        <div className="absolute inset-0 pointer-events-none" aria-hidden>
-          <div
-            className="absolute -top-28 left-1/2 -translate-x-1/2 w-[920px] h-[540px] rounded-full blur-[150px]"
-            style={{ background: "radial-gradient(circle, rgba(14,165,233,0.18) 0%, rgba(37,99,235,0.08) 50%, transparent 75%)" }}
-          />
-          <div
-            className="absolute top-1/4 -end-24 w-[520px] h-[520px] rounded-full blur-[130px]"
-            style={{ background: "rgba(34,211,238,0.10)" }}
-          />
-          <div
-            className="absolute bottom-0 -start-24 w-[460px] h-[420px] rounded-full blur-[120px]"
-            style={{ background: "rgba(45,212,191,0.07)" }}
-          />
-          {/* Subtle architectural coordinate grid */}
-          <div
-            className="absolute inset-0 opacity-[0.025]"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(125,211,252,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.6) 1px,transparent 1px)",
-              backgroundSize: "64px 64px",
-              maskImage: "radial-gradient(ellipse at center, black 35%, transparent 80%)",
-              WebkitMaskImage: "radial-gradient(ellipse at center, black 35%, transparent 80%)",
-            }}
-          />
-        </div>
-
-        <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center text-center">
-          {/* Clean, Circle-Free, Border-Free Light-Surface Flagship App Emblem */}
-          <div
-            className="mb-7 flex h-28 w-28 sm:h-32 sm:w-32 items-center justify-center rounded-[2.1rem] p-4 transition-transform duration-300 hover:scale-[1.03]"
-            style={{
-              background: "linear-gradient(155deg, #ffffff 0%, #eef7ff 55%, #dff2fe 100%)",
-              boxShadow: "0 24px 68px rgba(14, 165, 233, 0.28), 0 4px 16px rgba(0, 0, 0, 0.25)",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/branding/logo-3d-transparent.webp"
-              alt="Tabibee"
-              draggable={false}
-              className="h-full w-full object-contain select-none"
-            />
-          </div>
-
-          <div
-            className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold mb-6"
-            style={{
-              border: "1px solid rgba(56,189,248,0.25)",
-              background: "linear-gradient(90deg, rgba(14,165,233,0.12), rgba(45,212,191,0.08))",
-              color: "#bae6fd",
-            }}
-          >
-            <Sparkles size={13} className="text-cyan-300" />
-            {ar ? "المنصة الطبية الرقمية المتكاملة في العراق" : "Iraq's Next-Gen Digital Healthcare Platform"}
-          </div>
-
-          <h1
-            className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08]"
-            style={{
-              background: "linear-gradient(135deg, #ffffff 20%, #7dd3fc 62%, #2dd4bf 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            {ar ? "طبيبي" : "Tabibee"}
-          </h1>
-
-          <p className="mt-4 text-xl sm:text-2xl lg:text-[1.7rem] font-extrabold text-white/90 max-w-2xl leading-snug">
-            {ar
-              ? "نبض الرعاية الصحية الحديثة — ابحث عن طبيبك، احجز موعدك، وأدِر عيادتك بذكاء"
-              : "Modern healthcare in motion — find top doctors, book instantly, and run your clinic smarter"}
-          </p>
-
-          <p className="mt-3.5 text-sm sm:text-base text-slate-400 max-w-xl leading-relaxed">
-            {ar
-              ? "منظومة طبية رقمية تجمع المرضى بأمهر الأطباء والعيادات في العراق عبر خريطة تفاعلية دقيقة، حجز فوري، وملف طبي إلكتروني متكامل."
-              : "A unified health ecosystem connecting patients with verified doctors across Iraq through an interactive map, instant booking, and smart clinic tools."}
-          </p>
-
-          {/* Primary & Secondary CTAs */}
-          <div className="mt-9 flex flex-col sm:flex-row gap-3.5 w-full max-w-md justify-center">
-            <Link
-              href={`/${locale}/patient`}
-              className="group flex flex-1 items-center justify-center gap-2.5 rounded-2xl py-4 px-6 text-base font-bold text-slate-950 transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5 active:scale-98"
-              style={{
-                background: "linear-gradient(135deg, #38bdf8 0%, #22d3ee 55%, #2dd4bf 100%)",
-                boxShadow: "0 12px 36px rgba(34,211,238,0.35)",
-              }}
-            >
-              <User size={18} className="stroke-[2.4]" />
-              {ar ? "أنا مريض" : "I'm a Patient"}
-              <ChevronRight size={16} className={ar ? "rotate-180" : ""} />
-            </Link>
-            <Link
-              href={`/${locale}/login`}
-              className="group flex flex-1 items-center justify-center gap-2.5 rounded-2xl py-4 px-6 text-base font-bold text-white transition-all duration-200 hover:bg-white/[0.09] hover:-translate-y-0.5 active:scale-98"
-              style={{
-                border: "1px solid rgba(56,189,248,0.25)",
-                background: "rgba(15, 23, 42, 0.65)",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
-              }}
-            >
-              <Stethoscope size={18} className="text-cyan-300" />
-              {ar ? "أنا طبيب / موظف" : "Doctor / Staff"}
-            </Link>
-          </div>
-
-          {/* Glass KPI Strip */}
-          <div
-            className="mt-10 grid grid-cols-3 gap-4 rounded-2xl px-6 py-4 w-full max-w-md backdrop-blur-xl"
-            style={{
-              background: "rgba(255,255,255,0.025)",
-              border: "1px solid rgba(255,255,255,0.07)",
-            }}
-          >
-            {[
-              { n: ar ? "+٢٥٠٠" : "2,500+", label: ar ? "طبيب وعيادة" : "Doctors" },
-              { n: ar ? "١٨" : "18", label: ar ? "محافظة عراقية" : "Governorates" },
-              { n: ar ? "٢٤/٧" : "24/7", label: ar ? "حجز فوري" : "Online Access" },
-            ].map(({ n, label }) => (
-              <div key={label} className="flex flex-col items-center gap-0.5">
-                <span className="text-xl sm:text-2xl font-black text-white">{n}</span>
-                <span className="text-[11px] text-slate-400">{label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════
-          FEATURES
-      ════════════════════════════ */}
-      <section className="px-5 py-20 max-w-6xl mx-auto">
-        <div className="text-center mb-14 mx-auto">
-          <p className="text-xs font-bold tracking-widest uppercase mb-3 text-cyan-400">
-            {ar ? "لماذا طبيبي؟" : "Why Tabibee?"}
-          </p>
-          <h2 className="text-3xl sm:text-4xl font-black text-white">
-            {ar ? "كل ما تحتاجه في مكان واحد" : "Everything you need in one place"}
-          </h2>
-          <p className="mt-3 text-sm text-white/45 max-w-md mx-auto leading-relaxed">
-            {ar
-              ? "منصة متكاملة صُمِّمت بأحدث التقنيات لتلبية احتياجات المرضى والأطباء في العراق"
-              : "A complete platform engineered for patients and clinics across Iraq"}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {features.map(({ icon: Icon, color, glow, titleAr, titleEn, descAr, descEn }) => (
-            <div
-              key={titleEn}
-              className="group rounded-2xl p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl"
-              style={{
-                border: "1px solid rgba(255,255,255,0.07)",
-                background: "rgba(12, 18, 36, 0.72)",
-              }}
-            >
-              <div
-                className="flex h-12 w-12 items-center justify-center rounded-2xl mb-5 transition-transform duration-200 group-hover:scale-110"
-                style={{
-                  background: `color-mix(in srgb, ${color} 12%, transparent)`,
-                  border: `1px solid color-mix(in srgb, ${color} 28%, transparent)`,
-                  boxShadow: `0 4px 20px ${glow}`,
-                }}
-              >
-                <Icon size={22} style={{ color }} />
-              </div>
-              <h3 className="font-bold text-white text-base mb-2">
-                {ar ? titleAr : titleEn}
-              </h3>
-              <p className="text-sm leading-relaxed text-slate-400">
-                {ar ? descAr : descEn}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ════════════════════════════
-          HOW IT WORKS
-      ════════════════════════════ */}
+      {/* ════════════════════════════════════════════════════════════
+          INTERNATIONAL FLAGSHIP HERO SECTION
+          Luminous Pearl-Sky Canvas + Unboxed 3D Brand Sculpture
+      ════════════════════════════════════════════════════════════ */}
       <section
-        className="px-5 py-20"
-        style={{ borderTop: "1px solid rgba(255,255,255,0.06)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}
+        className="relative overflow-hidden pt-10 pb-20 sm:pt-16 sm:pb-28 lg:pt-20 lg:pb-32"
+        style={{
+          background:
+            "radial-gradient(1100px 640px at 50% 0%, #e4f3fe 0%, #f3f9ff 52%, #ffffff 100%)",
+        }}
       >
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-14 mx-auto">
-            <p className="text-xs font-bold tracking-widest uppercase mb-3 text-cyan-400">
-              {ar ? "كيف يعمل؟" : "How it works"}
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-black text-white">
-              {ar ? "ثلاث خطوات بسيطة" : "Three simple steps"}
-            </h2>
-          </div>
+        {/* Soft atmospheric light blooms — zero circles/rings/borders */}
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          <div
+            className="absolute -top-32 end-[-8%] h-[560px] w-[560px] rounded-full blur-[130px]"
+            style={{ background: "rgba(56, 189, 248, 0.20)" }}
+          />
+          <div
+            className="absolute top-1/3 start-[-10%] h-[460px] w-[460px] rounded-full blur-[130px]"
+            style={{ background: "rgba(14, 165, 233, 0.12)" }}
+          />
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 relative place-items-center sm:place-items-start">
-            <div
-              className="hidden sm:block absolute top-8 start-[18%] end-[18%] h-px"
-              style={{ background: "linear-gradient(to end, transparent, rgba(56,189,248,0.28), rgba(45,212,191,0.28), transparent)" }}
-            />
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-12 lg:gap-8">
+            {/* ── Editorial Copy Column (7 cols on Desktop, order-2 on mobile so Sculpture shines immediately) ── */}
+            <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-start order-2 lg:order-1">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-sky-800 shadow-xs border border-sky-200/70 mb-6">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                {ar
+                  ? "المنصة الطبية الرقمية المتكاملة في العراق · ١٨ محافظة"
+                  : "Iraq's Connected Digital Healthcare Ecosystem · 18 Governorates"}
+              </div>
 
-            {steps.map(({ num, numEn, titleAr, titleEn, descAr, descEn }, i) => (
-              <div key={i} className="flex flex-col items-center text-center gap-4 relative">
-                <div
-                  className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full text-2xl font-black text-slate-950"
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.85rem] font-black tracking-tight text-slate-950 leading-[1.12]">
+                {ar ? (
+                  <>
+                    نبض الرعاية الصحية،
+                    <span
+                      className="block mt-1.5"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #0369a1 0%, #0284c7 48%, #06b6d4 100%)",
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent",
+                        backgroundClip: "text",
+                      }}
+                    >
+                      بتجربة رقمية عالمية.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    Modern Healthcare,
+                    <span
+                      className="block mt-1.5"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #0369a1 0%, #0284c7 48%, #06b6d4 100%)",
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent",
+                        backgroundClip: "text",
+                      }}
+                    >
+                      Designed Around You.
+                    </span>
+                  </>
+                )}
+              </h1>
+
+              <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed font-medium">
+                {ar
+                  ? "تجمع منصة طبيبي المرضى بأمهر الأطباء والعيادات المعتمدة في جميع محافظات العراق عبر خريطة تفاعلية دقيقة، حجز فوري، طابور انتظار ذكي، وملف طبي إلكتروني متكامل."
+                  : "Tabibee connects patients with verified specialists and clinics across Iraq through a precision map, instant booking, live smart queue, and unified electronic medical records."}
+              </p>
+
+              {/* Dual Primary & Secondary CTAs */}
+              <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
+                <Link
+                  href={`/${locale}/patient`}
+                  className="group inline-flex items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-base font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105"
                   style={{
-                    background: "linear-gradient(135deg, #38bdf8, #2dd4bf)",
-                    boxShadow: "0 8px 28px rgba(34,211,238,.35)",
+                    background:
+                      "linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #06b6d4 100%)",
+                    boxShadow: "0 14px 34px rgba(2, 132, 199, 0.30)",
                   }}
                 >
-                  {ar ? num : numEn}
+                  <User size={19} className="stroke-[2.3]" />
+                  {ar ? "أنا مريض — احجز موعدك" : "I'm a Patient — Book Now"}
+                  <ChevronRight
+                    size={17}
+                    className={`transition-transform duration-200 ${
+                      ar
+                        ? "rotate-180 group-hover:-translate-x-1"
+                        : "group-hover:translate-x-1"
+                    }`}
+                  />
+                </Link>
+
+                <Link
+                  href={`/${locale}/login`}
+                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-white px-7 py-4 text-base font-bold text-slate-800 border border-slate-200/90 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:text-sky-800"
+                >
+                  <Stethoscope size={19} className="text-sky-600" />
+                  {ar ? "أنا طبيب / موظف عيادة" : "Doctor / Clinic Staff"}
+                </Link>
+              </div>
+
+              {/* Trust Metrics Bar */}
+              <div className="mt-10 pt-8 border-t border-slate-200/80 grid grid-cols-3 gap-6 sm:gap-10 w-full max-w-lg">
+                {[
+                  {
+                    value: ar ? "+٢,٥٠٠" : "2,500+",
+                    label: ar ? "طبيب وعيادة" : "Doctors & Clinics",
+                  },
+                  {
+                    value: ar ? "١٨" : "18",
+                    label: ar ? "محافظة عراقية" : "Governorates",
+                  },
+                  {
+                    value: ar ? "٢٤/٧" : "24/7",
+                    label: ar ? "حجز وتنبيهات فورية" : "Instant Booking",
+                  },
+                ].map(({ value, label }) => (
+                  <div key={label} className="flex flex-col">
+                    <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                      {value}
+                    </span>
+                    <span className="text-xs font-semibold text-slate-500 mt-0.5">
+                      {label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ── 3D Brand Sculpture Showcase Column (5 cols on Desktop, order-1 on mobile) ── */}
+            <div className="lg:col-span-5 relative flex items-center justify-center order-1 lg:order-2 py-2 sm:py-6">
+              {/* Soft Luminous Sky Aura behind the 3D Sculpture (Zero borders, zero circles) */}
+              <div
+                className="pointer-events-none absolute h-72 w-72 sm:h-96 sm:w-96 blur-[75px]"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(2, 132, 199, 0.12) 58%, transparent 78%)",
+                }}
+                aria-hidden
+              />
+
+              <div className="relative flex items-center justify-center w-full max-w-[430px]">
+                {/* THE CHOSEN DESIGN #1 SCULPTURE — Completely Free, Borderless, Circle-Free in Open Space */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/branding/logo-opt1-cutout.webp"
+                  alt={ar ? "شعار طبيبي" : "Tabibee Emblem"}
+                  draggable={false}
+                  className="relative z-10 w-56 h-56 sm:w-80 sm:h-80 lg:w-[360px] lg:h-[360px] object-contain select-none transition-transform duration-500 hover:scale-[1.03]"
+                  style={{
+                    filter:
+                      "drop-shadow(0 28px 44px rgba(3, 105, 161, 0.24)) drop-shadow(0 8px 18px rgba(14, 165, 233, 0.16))",
+                  }}
+                />
+
+                {/* Floating Frosted Glass UI Card 1 — Verified Doctor & Instant Slot (Desktop/Tablet) */}
+                <div
+                  className="hidden sm:flex items-center gap-3 rounded-2xl bg-white/88 backdrop-blur-xl px-4 py-3 shadow-[0_18px_40px_rgba(15,23,42,0.09)] border border-white/90 absolute -top-2 -start-4 z-20"
+                >
+                  <div
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                    style={{ background: "linear-gradient(135deg, #0284c7, #06b6d4)" }}
+                  >
+                    <Activity size={18} />
+                  </div>
+                  <div className="text-start">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-extrabold text-slate-900">
+                        {ar ? "حجز مؤكد فوري" : "Instant Confirmed Slot"}
+                      </span>
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-500">
+                        <Star size={10} className="fill-amber-400 text-amber-400" /> 4.9
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-medium text-slate-500">
+                      {ar ? "٣٩ تخصصاً طبياً معتمداً" : "39 Verified Medical Specialties"}
+                    </p>
+                  </div>
                 </div>
-                <h3 className="font-bold text-white text-base">{ar ? titleAr : titleEn}</h3>
-                <p className="text-sm leading-relaxed text-slate-400">
+
+                {/* Floating Frosted Glass UI Card 2 — Smart Live Clinic Queue (Desktop/Tablet) */}
+                <div
+                  className="hidden sm:flex items-center gap-3 rounded-2xl bg-white/90 backdrop-blur-xl px-4 py-3 shadow-[0_18px_40px_rgba(15,23,42,0.09)] border border-white/90 absolute -bottom-3 -end-2 z-20"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 font-black text-sm border border-emerald-200/70">
+                    #04
+                  </div>
+                  <div className="text-start">
+                    <p className="text-xs font-extrabold text-slate-900">
+                      {ar ? "الطابور الذكي المباشر" : "Smart Live Queue"}
+                    </p>
+                    <p className="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
+                      <Clock size={11} />
+                      {ar ? "تحديث لحظي بدون انتظار" : "Real-time turn tracking"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════
+          BENTO FEATURES GRID
+      ════════════════════════════════════════════════════════════ */}
+      <section id="features" className="py-20 sm:py-24 px-5 sm:px-8 bg-white border-t border-slate-100">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-sky-600 bg-sky-50 px-3.5 py-1 rounded-full border border-sky-100 mb-3">
+              {ar ? "لماذا طبيبي؟" : "Why Tabibee?"}
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              {ar
+                ? "منظومة صحية متكاملة بمعايير عالمية"
+                : "A Complete Healthcare Ecosystem"}
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-slate-500 leading-relaxed">
+              {ar
+                ? "صُممت كل أداة في طبيبي لتمنح المريض تجربة حجز ورعاية سلسة، وتمنح الطبيب إدارة عيادة ذكية وعالية الكفاءة."
+                : "Every detail is engineered to give patients effortless access to care and empower doctors with smart clinic tools."}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map(({ icon: Icon, accent, bg, titleAr, titleEn, descAr, descEn }) => (
+              <div
+                key={titleEn}
+                className="group rounded-3xl p-7 bg-slate-50/70 hover:bg-white border border-slate-200/75 hover:border-sky-200 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(2,132,199,0.08)]"
+              >
+                <div
+                  className="flex h-13 w-13 items-center justify-center rounded-2xl mb-5 transition-transform duration-300 group-hover:scale-105"
+                  style={{ background: bg }}
+                >
+                  <Icon size={24} style={{ color: accent }} />
+                </div>
+                <h3 className="text-lg font-extrabold text-slate-900 mb-2">
+                  {ar ? titleAr : titleEn}
+                </h3>
+                <p className="text-sm leading-relaxed text-slate-600">
                   {ar ? descAr : descEn}
                 </p>
               </div>
@@ -412,179 +471,268 @@ export default async function LocaleRootPage({
         </div>
       </section>
 
-      {/* ════════════════════════════
-          FOR PATIENTS / FOR DOCTORS
-      ════════════════════════════ */}
-      <section className="px-5 py-20 max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* For patients */}
-          <div
-            className="rounded-3xl p-8 relative overflow-hidden"
-            style={{
-              background: "linear-gradient(135deg, rgba(14,165,233,.11) 0%, rgba(59,130,246,.06) 100%)",
-              border: "1px solid rgba(56,189,248,.22)",
-            }}
-          >
-            <div className="absolute -top-8 -end-8 w-32 h-32 rounded-full blur-3xl bg-sky-500/20 pointer-events-none" />
-            <div
-              className="inline-flex h-14 w-14 items-center justify-center rounded-2xl mb-6"
-              style={{ background: "rgba(14,165,233,.18)", border: "1px solid rgba(56,189,248,.3)" }}
-            >
-              <User size={26} className="text-sky-300" />
-            </div>
-            <h3 className="text-2xl font-black text-white mb-2">
-              {ar ? "للمرضى" : "For Patients"}
-            </h3>
-            <p className="text-sm mb-6 text-slate-300">
-              {ar
-                ? "كل ما تحتاجه للعثور على الطبيب المناسب وحجز موعدك"
-                : "Everything you need to find the right doctor and book your appointment"}
-            </p>
-            <ul className="space-y-3 mb-8">
-              {[
-                ar ? "بحث سريع بالاسم أو التخصص أو المنطقة" : "Quick search by name, specialty, or area",
-                ar ? "خريطة تفاعلية لعيادات قريبة منك" : "Interactive map of clinics near you",
-                ar ? "استعراض ملفات الأطباء ومنشوراتهم والتقييمات" : "Browse doctor profiles, posts, and ratings",
-                ar ? "حجز مباشر وتأكيد فوري" : "Direct booking with instant confirmation",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-slate-300">
-                  <CheckCircle2 size={16} className="text-sky-400 shrink-0 mt-0.5" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href={`/${locale}/patient`}
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110"
-              style={{ background: "linear-gradient(135deg, #38bdf8, #22d3ee)" }}
-            >
-              {ar ? "ابدأ الآن" : "Get started"}
-              <ChevronRight size={16} className={ar ? "rotate-180" : ""} />
-            </Link>
+      {/* ════════════════════════════════════════════════════════════
+          HOW IT WORKS — 3 Seamless Steps
+      ════════════════════════════════════════════════════════════ */}
+      <section
+        id="how-it-works"
+        className="py-20 sm:py-24 px-5 sm:px-8 border-t border-slate-200/70"
+        style={{
+          background: "linear-gradient(180deg, #f4f9ff 0%, #edf6ff 100%)",
+        }}
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="text-center max-w-xl mx-auto mb-16">
+            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-sky-700 bg-white px-3.5 py-1 rounded-full border border-sky-200/70 mb-3">
+              {ar ? "كيف يعمل؟" : "How It Works"}
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              {ar ? "ثلاث خطوات بسيطة وواضحة" : "Three Simple Steps"}
+            </h2>
           </div>
 
-          {/* For doctors */}
-          <div
-            className="rounded-3xl p-8 relative overflow-hidden"
-            style={{
-              background: "linear-gradient(135deg, rgba(45,212,191,.09) 0%, rgba(14,165,233,.06) 100%)",
-              border: "1px solid rgba(45,212,191,.2)",
-            }}
-          >
-            <div className="absolute -top-8 -start-8 w-32 h-32 rounded-full blur-3xl bg-teal-500/15 pointer-events-none" />
-            <div
-              className="inline-flex h-14 w-14 items-center justify-center rounded-2xl mb-6"
-              style={{ background: "rgba(45,212,191,.15)", border: "1px solid rgba(45,212,191,.28)" }}
-            >
-              <Stethoscope size={26} className="text-teal-300" />
-            </div>
-            <h3 className="text-2xl font-black text-white mb-2">
-              {ar ? "للأطباء والعيادات" : "For Doctors & Clinics"}
-            </h3>
-            <p className="text-sm mb-6 text-slate-300">
-              {ar
-                ? "نظام متكامل لإدارة عيادتك وتوسيع قاعدة مرضاك"
-                : "Complete system to manage your clinic and grow your patient base"}
-            </p>
-            <ul className="space-y-3 mb-8">
-              {[
-                ar ? "جدولة المواعيد وإدارة طابور العيادة والاستقبال" : "Queue, reception, and calendar management",
-                ar ? "ملفات المرضى والصور والتحاليل وملفات PDF" : "Electronic records with labs, images & PDFs",
-                ar ? "نشر منشورات وقصص طبية ومشاركة رابط العيادة" : "Publish medical posts, stories & bio link",
-                ar ? "تقارير وإحصائيات شاملة للعيادة" : "Clinic analytics and revenue reports",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-slate-300">
-                  <CheckCircle2 size={16} className="text-teal-400 shrink-0 mt-0.5" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href={`/${locale}/register`}
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110"
-              style={{ background: "linear-gradient(135deg, #2dd4bf, #38bdf8)" }}
-            >
-              {ar ? "سجّل عيادتك الآن" : "Register your clinic"}
-              <ChevronRight size={16} className={ar ? "rotate-180" : ""} />
-            </Link>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {steps.map(({ num, titleAr, titleEn, descAr, descEn }) => (
+              <div
+                key={num}
+                className="relative rounded-3xl bg-white p-7 border border-sky-100 shadow-[0_10px_30px_rgba(2,132,199,0.05)]"
+              >
+                <span
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-base font-black text-white mb-5"
+                  style={{
+                    background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
+                    boxShadow: "0 8px 20px rgba(2, 132, 199, 0.24)",
+                  }}
+                >
+                  {num}
+                </span>
+                <h3 className="text-lg font-extrabold text-slate-900 mb-2">
+                  {ar ? titleAr : titleEn}
+                </h3>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  {ar ? descAr : descEn}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ════════════════════════════
-          ABOUT / FOOTER CTA
-      ════════════════════════════ */}
-      <section
-        className="px-5 py-20"
-        style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
-      >
-        <div className="max-w-2xl mx-auto text-center">
+      {/* ════════════════════════════════════════════════════════════
+          FOR PATIENTS & FOR DOCTORS — Flagship Dual Portals
+      ════════════════════════════════════════════════════════════ */}
+      <section id="portals" className="py-20 sm:py-24 px-5 sm:px-8 bg-white border-t border-slate-200/60">
+        <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* For Patients — Luminous Sky Card */}
           <div
-            className="inline-flex h-20 w-20 items-center justify-center rounded-[1.5rem] p-3 shadow-[0_14px_44px_rgba(14,165,233,0.26)] mx-auto mb-6"
-            style={{ background: "linear-gradient(150deg, #ffffff 0%, #dff2fe 100%)" }}
+            className="rounded-[2rem] p-8 sm:p-10 relative overflow-hidden border border-sky-200/80 flex flex-col justify-between"
+            style={{
+              background: "linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%)",
+            }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/branding/logo-3d-transparent.webp" alt="" className="h-full w-full object-contain" />
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-black text-white mb-4">
-            {ar ? "من نحن" : "About Tabibee"}
-          </h2>
-          <p className="text-sm leading-relaxed mb-8 text-slate-300">
-            {ar
-              ? "طبيبي منصة طبية رقمية عراقية تهدف إلى تسهيل الوصول إلى الرعاية الصحية. نربط المرضى بالأطباء من جميع محافظات العراق، ونوفر لهم أدوات حجز مواعيد سهلة وبيانات طبية موثوقة. للأطباء، نوفر نظام إدارة عيادات متكاملاً يساعدهم على تنظيم عملهم وتوسيع خدماتهم."
-              : "Tabibee is an Iraqi digital medical platform designed to simplify access to healthcare. We connect patients with doctors from all Iraqi governorates, providing easy appointment booking tools and reliable medical data. For doctors, we offer a comprehensive clinic management system to organize their work and expand their services."}
-          </p>
+            <div>
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-sky-600 shadow-sm border border-sky-100 mb-6">
+                <User size={26} />
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2.5">
+                {ar ? "بوابة المرضى" : "For Patients"}
+              </h3>
+              <p className="text-sm sm:text-base text-slate-600 mb-7">
+                {ar
+                  ? "اعثر على الطبيب الأنسب في محافظتك واحجز موعدك بضغطة زر."
+                  : "Find the right specialist in your governorate and book with confidence."}
+              </p>
+              <ul className="space-y-3.5 mb-9">
+                {[
+                  ar
+                    ? "بحث ذكي بالاسم أو التخصص الدقيق أو المحافظة"
+                    : "Smart search by doctor name, specialty, or governorate",
+                  ar
+                    ? "خريطة تفاعلية تعرض موقع العيادة الدقيق وأقرب الأطباء إليك"
+                    : "Interactive clinic map showing exact locations near you",
+                  ar
+                    ? "استعراض السيرة الطبية والمنشورات وأسعار الكشفية بوضوح"
+                    : "Transparent consultation fees, profiles, and medical posts",
+                  ar
+                    ? "متابعة رقم الدور في العيادة وحفظ ملفك الطبي الرقمي"
+                    : "Live queue tracking and personal digital medical history",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-sm font-medium text-slate-700">
+                    <CheckCircle2 size={18} className="text-sky-600 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mx-auto">
+            <div>
+              <Link
+                href={`/${locale}/patient`}
+                className="inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-sm font-bold text-white transition hover:brightness-105"
+                style={{
+                  background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
+                  boxShadow: "0 10px 24px rgba(2, 132, 199, 0.25)",
+                }}
+              >
+                {ar ? "دخول بوابة المرضى" : "Explore Patient Portal"}
+                <ChevronRight size={16} className={ar ? "rotate-180" : ""} />
+              </Link>
+            </div>
+          </div>
+
+          {/* For Doctors & Clinics — Executive Royal Sapphire Card */}
+          <div
+            className="rounded-[2rem] p-8 sm:p-10 relative overflow-hidden text-white flex flex-col justify-between"
+            style={{
+              background:
+                "linear-gradient(145deg, #071936 0%, #0b2954 55%, #0c3b6e 100%)",
+              boxShadow: "0 24px 60px rgba(7, 25, 54, 0.18)",
+            }}
+          >
+            <div
+              className="pointer-events-none absolute -top-20 -end-20 h-64 w-64 rounded-full blur-3xl"
+              style={{ background: "rgba(56, 189, 248, 0.18)" }}
+              aria-hidden
+            />
+            <div className="relative">
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-cyan-300 border border-white/15 mb-6">
+                <Stethoscope size={26} />
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black text-white mb-2.5">
+                {ar ? "للأطباء والعيادات" : "For Doctors & Clinics"}
+              </h3>
+              <p className="text-sm sm:text-base text-sky-100/80 mb-7">
+                {ar
+                  ? "نظام متكامل لإدارة عيادتك باحترافية وتوسيع حضورك الرقمي أمام المرضى."
+                  : "An executive operating system to run your clinic smoothly and grow your practice."}
+              </p>
+              <ul className="space-y-3.5 mb-9">
+                {[
+                  ar
+                    ? "إدارة الطابور المباشر، الاستقبال، وشاشة انتظار تلفزيونية ذكية"
+                    : "Live queue desk, reception workflow, and smart TV waiting display",
+                  ar
+                    ? "إرسال للفحوصات التخصصية ورفع صور الأشعة والتحاليل وملفات PDF"
+                    : "Specialty test holds plus lab images, scans, and PDF attachments",
+                  ar
+                    ? "صفحة رسمية للعيادة على الخريطة ونشر مقالات وقصص طبية"
+                    : "Verified map profile plus medical posts, stories, and shareable link",
+                  ar
+                    ? "أرشيف كامل للزيارات وتقارير مالية وإحصائيات دقيقة"
+                    : "Complete visit archive, financial reports, and performance insights",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-sm font-medium text-sky-50/90">
+                    <CheckCircle2 size={18} className="text-cyan-300 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="relative flex flex-wrap gap-3">
+              <Link
+                href={`/${locale}/register`}
+                className="inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-sm font-bold text-slate-950 transition hover:brightness-105"
+                style={{
+                  background: "linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%)",
+                }}
+              >
+                {ar ? "سجّل عيادتك الآن" : "Register Your Clinic"}
+                <ChevronRight size={16} className={ar ? "rotate-180" : ""} />
+              </Link>
+              <Link
+                href={`/${locale}/login`}
+                className="inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white bg-white/10 hover:bg-white/15 border border-white/15 transition"
+              >
+                {ar ? "تسجيل الدخول" : "Staff Sign In"}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════
+          CLOSING BRAND STATEMENT & PRESTIGE FOOTER
+      ════════════════════════════════════════════════════════════ */}
+      <section
+        className="py-18 sm:py-22 px-5 sm:px-8 border-t border-sky-100"
+        style={{
+          background: "radial-gradient(800px 380px at 50% 0%, #e6f4fe 0%, #f8fbff 100%)",
+        }}
+      >
+        <div className="mx-auto max-w-2xl text-center flex flex-col items-center">
+          {/* Borderless 3D Emblem */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/branding/logo-opt1-cutout.webp"
+            alt=""
+            draggable={false}
+            className="h-20 w-20 sm:h-24 sm:w-24 object-contain select-none mb-5"
+            style={{ filter: "drop-shadow(0 14px 26px rgba(2, 132, 199, 0.22))" }}
+          />
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-3">
+            {ar ? "طبيبي — الرعاية الصحية أقرب إليك" : "Tabibee — Healthcare Closer to You"}
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-8">
+            {ar
+              ? "منصة طبية رقمية عراقية تربط المرضى بالأطباء والعيادات في جميع المحافظات بأعلى معايير الموثوقية والسهولة والأمان."
+              : "An Iraqi digital health platform connecting patients with verified doctors and clinics across every governorate."}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3.5 justify-center w-full sm:w-auto">
             <Link
               href={`/${locale}/patient`}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-4 text-base font-bold text-slate-950 transition hover:brightness-110 hover:-translate-y-0.5"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-3.5 text-sm font-bold text-white transition hover:brightness-105"
               style={{
-                background: "linear-gradient(135deg, #38bdf8, #22d3ee, #2dd4bf)",
-                boxShadow: "0 8px 32px rgba(34,211,238,.32)",
+                background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
+                boxShadow: "0 10px 26px rgba(2, 132, 199, 0.24)",
               }}
             >
-              <User size={18} />
+              <User size={17} />
               {ar ? "ابدأ كمريض" : "Start as Patient"}
             </Link>
             <Link
               href={`/${locale}/login`}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-4 text-base font-bold transition hover:bg-white/[0.08] hover:-translate-y-0.5"
-              style={{
-                border: "1px solid rgba(56,189,248,.22)",
-                background: "rgba(255,255,255,.04)",
-                color: "var(--text-1)",
-              }}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-8 py-3.5 text-sm font-bold text-slate-800 border border-slate-200 hover:border-sky-300 transition"
             >
-              <Stethoscope size={18} className="text-cyan-300" />
+              <Stethoscope size={17} className="text-sky-600" />
               {ar ? "دخول الطاقم الطبي" : "Medical Staff Login"}
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer
-        className="px-5 py-6 text-center"
-        style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
-      >
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-3 mx-auto">
-          <Link href="/ar" className="text-xs text-slate-400 hover:text-white transition">العربية</Link>
-          <span className="text-slate-700">·</span>
-          <Link href="/en" className="text-xs text-slate-400 hover:text-white transition">English</Link>
-          <span className="text-slate-700">·</span>
-          <Link href={`/${locale}/patient`} className="text-xs text-slate-400 hover:text-white transition">
-            {ar ? "بوابة المريض" : "Patient Portal"}
-          </Link>
-          <span className="text-slate-700">·</span>
-          <Link href={`/${locale}/login`} className="text-xs text-slate-400 hover:text-white transition">
-            {ar ? "دخول الأطباء" : "Doctor Login"}
-          </Link>
+      <footer className="bg-white border-t border-slate-200/80 px-5 py-7 text-center">
+        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/branding/logo-opt1-cutout.webp"
+              alt=""
+              className="h-7 w-7 object-contain"
+            />
+            <span className="text-sm font-black text-slate-800">
+              {ar ? "طبيبي" : "Tabibee"}
+            </span>
+            <span className="text-xs text-slate-400">
+              &copy; 2026 · {ar ? "جميع الحقوق محفوظة" : "All rights reserved"}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-slate-500">
+            <Link href="/ar" className="hover:text-sky-600 transition">
+              العربية
+            </Link>
+            <Link href="/en" className="hover:text-sky-600 transition">
+              English
+            </Link>
+            <Link href={`/${locale}/patient`} className="hover:text-sky-600 transition">
+              {ar ? "بوابة المريض" : "Patient Portal"}
+            </Link>
+            <Link href={`/${locale}/login`} className="hover:text-sky-600 transition">
+              {ar ? "دخول الأطباء" : "Doctor Login"}
+            </Link>
+          </div>
         </div>
-        <p className="text-xs text-slate-500">
-          &copy; 2026 {ar ? "طبيبي" : "Tabibee"} ·{" "}
-          {ar ? "جميع الحقوق محفوظة" : "All rights reserved"}
-        </p>
       </footer>
     </div>
   );

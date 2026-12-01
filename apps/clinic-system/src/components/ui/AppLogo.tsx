@@ -17,13 +17,13 @@ const sizes = {
 export default function AppLogo({ size = "md", accent = "staff", className }: AppLogoProps) {
   const glow =
     accent === "patient"
-      ? "shadow-[0_8px_28px_rgba(34,211,238,0.32)] ring-1 ring-cyan-400/30"
-      : "shadow-[0_8px_28px_rgba(14,165,233,0.34)] ring-1 ring-sky-400/30";
+      ? "shadow-[0_8px_24px_rgba(14,165,233,0.24)]"
+      : "shadow-[0_8px_24px_rgba(2,132,199,0.26)]";
 
   return (
     <div
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-[#00061c]",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-[#eaf5fe]",
         sizes[size],
         glow,
         className
