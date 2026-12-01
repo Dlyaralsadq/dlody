@@ -7,11 +7,11 @@
     "icon": "./assets/icon.png",
     "scheme": "tabibee",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#060912",
+    "backgroundColor": "#00061c",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#060912"
+      "backgroundColor": "#00061c"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -29,7 +29,9 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundColor": "#060912"
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#00061c"
       },
       "package": "com.tabibee.app",
       "versionCode": 9,
@@ -56,7 +58,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#060912",
+          "backgroundColor": "#00061c",
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain"
         }

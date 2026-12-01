@@ -83,8 +83,9 @@ export default function PatientAppShell() {
         }}
       >
         <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: "1px solid var(--border)" }}>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-lg">
-            <Heart className="h-4 w-4" />
+          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-[#00061c] ring-1 ring-cyan-400/30 shadow-lg">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/branding/logo-icon.webp" alt="" className="h-full w-full object-cover" />
           </div>
           <div>
             <p className="text-sm font-bold tracking-tight" style={{ color: "var(--text-1)" }}>{ar ? "طبيبي" : "Tabibee"}</p>

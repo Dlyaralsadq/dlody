@@ -93,15 +93,7 @@ export default function AuthShell({
         {/* Top: logo */}
         <div className="relative">
           <div className="flex items-center gap-3">
-            <div
-              className="flex h-11 w-11 items-center justify-center rounded-2xl text-2xl shadow-lg"
-              style={{
-                background: `linear-gradient(135deg, ${accentColor}, #8b5cf6)`,
-                boxShadow: `0 8px 24px ${accentGlow}`,
-              }}
-            >
-              🏥
-            </div>
+            <AppLogo size="sm" accent={accent} className="h-11 w-11 rounded-2xl" />
             <div>
               <p className="text-lg font-black tracking-tight text-white">
                 {ar ? "طبيبي" : "Tabibee"}

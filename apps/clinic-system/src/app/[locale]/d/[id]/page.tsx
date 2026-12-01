@@ -94,8 +94,9 @@ export default async function PublicDoctorSharePage({
         style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-root) 92%, transparent)" }}
       >
         <Link href={`/${locale}`} className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
-            <Stethoscope size={16} />
+          <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-xl bg-[#00061c] ring-1 ring-cyan-400/30 shadow-md">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/branding/logo-icon.webp" alt="" className="h-full w-full object-cover" />
           </span>
           <span className="text-sm font-black tracking-tight" style={{ color: "var(--text-1)" }}>
             {ar ? "طبيبي" : "Tabibee"}

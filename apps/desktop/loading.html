@@ -7,7 +7,7 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    background: #060912;
+    background: radial-gradient(circle at 50% 42%, #071638 0%, #060912 65%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -22,47 +22,39 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
   }
-  .logo-circle {
-    width: 96px;
-    height: 96px;
-    background: linear-gradient(135deg, #7c3aed, #4f46e5);
-    border-radius: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 48px;
-    box-shadow: 0 8px 40px rgba(124, 58, 237, 0.5);
-    animation: pulse 2s ease-in-out infinite;
+  .logo-box {
+    width: 112px;
+    height: 112px;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 12px 48px rgba(14, 165, 233, 0.42), 0 0 0 1px rgba(56, 189, 248, 0.25);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
   @keyframes pulse {
-    0%, 100% { box-shadow: 0 8px 40px rgba(124,58,237,0.5); }
-    50% { box-shadow: 0 8px 60px rgba(124,58,237,0.9); }
-  }
-  h1 {
-    font-size: 32px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-  }
-  .sub {
-    font-size: 14px;
-    color: #8b8fa8;
-    margin-top: -8px;
+    0%, 100% { transform: scale(1); box-shadow: 0 12px 44px rgba(14,165,233,0.38), 0 0 0 1px rgba(56,189,248,0.22); }
+    50% { transform: scale(1.03); box-shadow: 0 16px 64px rgba(34,211,238,0.62), 0 0 0 1px rgba(56,189,248,0.45); }
   }
   .bar-wrap {
-    margin-top: 48px;
-    width: 200px;
+    margin-top: 36px;
+    width: 190px;
     height: 3px;
-    background: #1a1f35;
+    background: rgba(255,255,255,0.08);
     border-radius: 999px;
     overflow: hidden;
   }
   .bar {
     height: 100%;
-    background: linear-gradient(90deg, #7c3aed, #4f46e5);
+    background: linear-gradient(90deg, #0284c7, #22d3ee, #2dd4bf);
     border-radius: 999px;
-    animation: load 1.1s ease-in-out infinite;
+    animation: load 1.15s ease-in-out infinite;
   }
   @keyframes load {
     0%   { width: 0%;   margin-left: 0%; }
@@ -73,9 +65,9 @@
 </head>
 <body>
   <div class="logo-wrap">
-    <div class="logo-circle">🩺</div>
-    <h1>طبيبي</h1>
-    <p class="sub">منصة الرعاية الصحية</p>
+    <div class="logo-box">
+      <img src="icon.png" alt="Tabibee" />
+    </div>
   </div>
   <div class="bar-wrap"><div class="bar"></div></div>
 </body>
