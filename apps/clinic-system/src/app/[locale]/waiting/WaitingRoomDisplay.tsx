@@ -2,7 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Volume2, VolumeX, Maximize2, Minimize2, Sparkles, Clock, FlaskConical, ArrowUpRight, Stethoscope } from "lucide-react";
+import {
+  Volume2,
+  VolumeX,
+  Maximize2,
+  Minimize2,
+  Clock,
+  FlaskConical,
+  ArrowUpRight,
+  Stethoscope,
+  Sparkles,
+} from "lucide-react";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
 
 interface Appointment {
@@ -26,14 +36,16 @@ interface RoomData {
 
 function playHospitalChime() {
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
 
     const notes = [
-      { freq: 659.25, start: 0, dur: 0.45 },    // E5
-      { freq: 880.0, start: 0.24, dur: 0.65 },  // A5
+      { freq: 659.25, start: 0, dur: 0.45 },
+      { freq: 880.0, start: 0.24, dur: 0.65 },
     ];
 
     notes.forEach(({ freq, start, dur }) => {
@@ -52,6 +64,11 @@ function playHospitalChime() {
   } catch {
     /* audio blocked until user interaction */
   }
+}
+
+function formatQueueNum(n: number | null | undefined) {
+  if (n == null) return "--";
+  return n < 10 ? `0${n}` : String(n);
 }
 
 export default function WaitingRoomDisplay({
@@ -89,7 +106,6 @@ export default function WaitingRoomDisplay({
     return () => document.removeEventListener("fullscreenchange", onFs);
   }, []);
 
-  // Play gentle hospital chime whenever a newly called patient appears
   useEffect(() => {
     const currentCalledId = roomData.called?.id ?? null;
     if (currentCalledId && currentCalledId !== lastCalledIdRef.current && soundEnabled) {
@@ -103,7 +119,7 @@ export default function WaitingRoomDisplay({
       setPulse(true);
       return;
     }
-    const t = setInterval(() => setPulse((b) => !b), 900);
+    const t = setInterval(() => setPulse((b) => !b), 1000);
     return () => clearInterval(t);
   }, [roomData.called]);
 
@@ -142,51 +158,59 @@ export default function WaitingRoomDisplay({
 
   return (
     <div
-      className="theme-fixed-dark min-h-screen flex flex-col justify-between overflow-x-hidden bg-[#050914] text-white select-none"
+      className="theme-fixed-dark relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#060d1d] text-white select-none"
       dir={ar ? "rtl" : "ltr"}
     >
-      {/* Ambient architectural lighting */}
-      <div className="fixed inset-0 pointer-events-none" aria-hidden>
+      {/* ════════════════════════════════════════════════════════════════
+          SEAMLESS ARCHITECTURAL BACKGROUND + HARMONIOUS BRAND WATERMARK
+      ════════════════════════════════════════════════════════════════ */}
+      <div className="fixed inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden" aria-hidden>
+        {/* Ambient radial light blooms */}
         <div
-          className="absolute -top-32 left-1/2 -translate-x-1/2 w-[1000px] h-[460px] rounded-full blur-[150px]"
+          className="absolute -top-36 left-1/2 -translate-x-1/2 w-[980px] h-[480px] rounded-full blur-[150px] transition-colors duration-1000"
           style={{
             background: activeCalled
-              ? "radial-gradient(circle, rgba(245,158,11,0.16) 0%, rgba(14,165,233,0.08) 55%, transparent 75%)"
-              : "radial-gradient(circle, rgba(14,165,233,0.16) 0%, rgba(45,212,191,0.06) 55%, transparent 75%)",
+              ? "radial-gradient(circle, rgba(245,158,11,0.14) 0%, rgba(14,165,233,0.09) 55%, transparent 78%)"
+              : "radial-gradient(circle, rgba(14,165,233,0.16) 0%, rgba(6,182,212,0.08) 55%, transparent 78%)",
           }}
         />
-        <div className="absolute bottom-0 end-0 w-[600px] h-[420px] bg-sky-500/[0.05] blur-[130px] rounded-full" />
-        <div
-          className="absolute inset-0 opacity-[0.02]"
+        <div className="absolute bottom-[-15%] start-[-8%] w-[560px] h-[420px] bg-sky-500/[0.06] blur-[140px] rounded-full" />
+        <div className="absolute bottom-[-10%] end-[-8%] w-[520px] h-[420px] bg-cyan-500/[0.05] blur-[140px] rounded-full" />
+
+        {/* Harmonious Frameless Brand Emblem Integrated into Screen Backdrop */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/branding/logo-opt1-cutout.webp"
+          alt=""
+          draggable={false}
+          className="w-[54vmin] h-[54vmin] max-w-[520px] max-h-[520px] object-contain opacity-[0.075] emblem-sculpture-float"
           style={{
-            backgroundImage:
-              "linear-gradient(rgba(148,163,184,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.5) 1px, transparent 1px)",
-            backgroundSize: "72px 72px",
+            filter: "drop-shadow(0 0 60px rgba(14, 165, 233, 0.35))",
           }}
         />
       </div>
 
-      {/* ══════════════════════════════════════════════════
-          EXECUTIVE HEADER BAR
-      ══════════════════════════════════════════════════ */}
+      {/* ════════════════════════════════════════════════════════════════
+          EXECUTIVE HEADER BAR — Aligned Proportions & Frameless Mark
+      ════════════════════════════════════════════════════════════════ */}
       <header
-        className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 sm:px-10 py-4 backdrop-blur-2xl"
+        className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 sm:px-10 py-3.5 backdrop-blur-2xl"
         style={{
-          background: "rgba(8, 14, 30, 0.78)",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.07)",
+          background: "rgba(8, 15, 32, 0.72)",
+          borderBottom: "1px solid rgba(148, 163, 184, 0.10)",
         }}
       >
         {/* Doctor Identity */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3.5">
           <DoctorAvatar
             logoUrl={doctor.logoUrl}
             specialtyId={doctor.specialtyId ?? doctor.specialty?.id}
             size="xl"
-            className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl shadow-xl ring-1 ring-white/10"
+            className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl shadow-lg ring-1 ring-white/10"
           />
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight">
+              <h1 className="text-base sm:text-xl font-black text-white tracking-tight">
                 {ar ? doctor.nameAr : doctor.name}
               </h1>
               <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 border border-emerald-400/25 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
@@ -200,48 +224,39 @@ export default function WaitingRoomDisplay({
           </div>
         </div>
 
-        {/* Center Platform Signature — Clean Light Surface Brand Mark */}
-        <div
-          className="hidden xl:flex items-center gap-3 rounded-2xl px-4 py-2"
-          style={{
-            background: "rgba(255, 255, 255, 0.03)",
-            border: "1px solid rgba(255, 255, 255, 0.07)",
-          }}
-        >
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-xl p-1.5 shadow-md"
-            style={{
-              background: "linear-gradient(145deg, #f8fbff 0%, #e0f2fe 100%)",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/branding/logo-3d-transparent.webp"
-              alt="Tabibee"
-              className="h-full w-full object-contain"
-              draggable={false}
-            />
-          </div>
-          <div className="pe-1">
-            <p className="text-sm font-black tracking-tight text-white leading-tight">
+        {/* Center Platform Signature — Frameless Blended 3D Emblem */}
+        <div className="hidden xl:flex items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/branding/logo-opt1-cutout.webp"
+            alt="Tabibee"
+            className="h-10 w-10 object-contain"
+            style={{ filter: "drop-shadow(0 4px 14px rgba(14, 165, 233, 0.35))" }}
+            draggable={false}
+          />
+          <div>
+            <p className="text-sm font-black tracking-tight text-white leading-none">
               {ar ? "طبيبي" : "Tabibee"}
             </p>
-            <p className="text-[10px] font-medium text-sky-300/75">
+            <p className="text-[10px] font-semibold text-sky-300/75 mt-1">
               {ar ? "شاشة المواعيد الذكية" : "Smart Queue Display"}
             </p>
           </div>
         </div>
 
-        {/* Live Clock & Discreet TV Controls */}
+        {/* Live Clock & TV Controls */}
         <div className="flex items-center gap-4 ms-auto xl:ms-0">
           <div className="text-end">
-            <p className="text-3xl sm:text-4xl font-black tabular-nums tracking-tight text-white leading-none" dir="ltr">
+            <p
+              className="text-2xl sm:text-3xl font-black tabular-nums tracking-tight text-white leading-none"
+              dir="ltr"
+            >
               {timeStr}
             </p>
-            <p className="text-xs text-slate-400 mt-1 font-medium">{dateStr}</p>
+            <p className="text-[11px] text-slate-400 mt-1 font-medium">{dateStr}</p>
           </div>
 
-          <div className="hidden sm:flex flex-col gap-1.5 ps-3 border-s border-white/10">
+          <div className="hidden sm:flex items-center gap-1.5 ps-3 border-s border-white/10">
             <button
               type="button"
               onClick={() => {
@@ -250,7 +265,7 @@ export default function WaitingRoomDisplay({
                 if (next) playHospitalChime();
               }}
               title={ar ? "التنبيه الصوتي عند النداء" : "Call Chime"}
-              className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+              className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
                 soundEnabled
                   ? "border-sky-400/30 bg-sky-500/15 text-sky-300"
                   : "border-white/10 bg-white/5 text-slate-500 hover:text-slate-300"
@@ -262,7 +277,7 @@ export default function WaitingRoomDisplay({
               type="button"
               onClick={toggleFullscreen}
               title={ar ? "ملء الشاشة" : "Fullscreen"}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 transition"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 transition"
             >
               {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </button>
@@ -270,209 +285,320 @@ export default function WaitingRoomDisplay({
         </div>
       </header>
 
-      {/* ══════════════════════════════════════════════════
-          MAIN WIDESCREEN SPLIT STAGE
-      ══════════════════════════════════════════════════ */}
-      <main className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 px-6 sm:px-10 py-6 items-stretch">
-        {/* ── PRIMARY STAGE: NOW CALLING / IN CONSULTATION / CLINIC READY (7 cols) ── */}
+      {/* ════════════════════════════════════════════════════════════════
+          HARMONIZED WIDESCREEN SPLIT STAGE
+          Both columns share identical header height (h-15), border radius,
+          glass translucency, and balanced typographic scale.
+      ════════════════════════════════════════════════════════════════ */}
+      <main className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 px-6 sm:px-10 py-5 items-stretch max-w-[1680px] w-full mx-auto">
+        {/* ── PRIMARY STAGE: CALLING / CONSULTATION / READY (7 cols) ── */}
         <section className="lg:col-span-7 flex flex-col">
           {activeCalled ? (
-            /* STATE 1: CALLING PATIENT NOW */
+            /* STATE 1: CALLING PATIENT NOW — Balanced Centered Architectural Ticket */
             <div
-              className={`flex-1 flex flex-col justify-between rounded-[2rem] p-8 sm:p-10 transition-all duration-700 ${
+              className={`relative flex-1 flex flex-col rounded-3xl overflow-hidden backdrop-blur-xl transition-all duration-700 ${
                 pulse
-                  ? "shadow-[0_20px_90px_rgba(245,158,11,0.22)]"
-                  : "shadow-[0_12px_50px_rgba(245,158,11,0.10)]"
+                  ? "shadow-[0_20px_70px_rgba(245,158,11,0.18)]"
+                  : "shadow-[0_12px_40px_rgba(15,23,42,0.45)]"
               }`}
               style={{
-                background: "linear-gradient(145deg, rgba(245,158,11,0.16) 0%, rgba(15,23,42,0.92) 65%)",
+                background:
+                  "linear-gradient(160deg, rgba(245, 158, 11, 0.11) 0%, rgba(11, 20, 40, 0.84) 55%, rgba(8, 15, 32, 0.90) 100%)",
                 border: pulse
-                  ? "2px solid rgba(251, 191, 36, 0.72)"
-                  : "2px solid rgba(251, 191, 36, 0.28)",
+                  ? "1.5px solid rgba(251, 191, 36, 0.55)"
+                  : "1.5px solid rgba(251, 191, 36, 0.24)",
               }}
             >
-              <div className="flex items-center justify-between gap-3">
-                <div className="inline-flex items-center gap-2.5 rounded-full bg-amber-400/15 border border-amber-300/35 px-4 py-2">
-                  <span className="relative flex h-3 w-3">
+              {/* Subtle Corner Brand Watermark inside Card */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/branding/logo-opt1-cutout.webp"
+                alt=""
+                aria-hidden
+                className="pointer-events-none absolute -bottom-10 -end-10 w-56 h-56 object-contain opacity-[0.05]"
+              />
+
+              {/* Aligned Top Header Strip (h-15) */}
+              <div
+                className="flex h-15 items-center justify-between gap-3 px-6 sm:px-7"
+                style={{ borderBottom: "1px solid rgba(251, 191, 36, 0.16)" }}
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="relative flex h-2.5 w-2.5">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-400" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
                   </span>
-                  <span className="text-sm sm:text-base font-extrabold text-amber-200 tracking-wide">
-                    {ar ? "نداء الآن — يُرجى التوجّه إلى غرفة الطبيب" : "Now Calling — Please Enter Doctor's Room"}
+                  <span className="text-sm sm:text-base font-extrabold text-amber-200">
+                    {ar
+                      ? "نداء الآن — يُرجى التوجّه إلى غرفة الطبيب"
+                      : "Now Calling — Please Enter Doctor's Room"}
                   </span>
                 </div>
                 {typeLabel(activeCalled.type) && (
-                  <span className="hidden sm:inline-flex rounded-xl bg-white/6 border border-white/10 px-3 py-1 text-xs font-semibold text-amber-100/80">
+                  <span className="rounded-full bg-amber-400/12 border border-amber-300/25 px-3 py-1 text-xs font-bold text-amber-200">
                     {typeLabel(activeCalled.type)}
                   </span>
                 )}
               </div>
 
-              <div className="my-8 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-8 sm:gap-10">
-                {/* Giant Queue Number Podium */}
+              {/* Center Harmonized Patient Ticket — Proportional Number & Name */}
+              <div className="relative flex-1 flex flex-col items-center justify-center px-6 sm:px-10 py-8 text-center">
+                {/* Proportional Queue Number Capsule */}
                 <div
-                  className="flex flex-col items-center justify-center rounded-[1.8rem] px-10 py-7 min-w-[180px] sm:min-w-[210px]"
+                  className="inline-flex flex-col items-center justify-center rounded-2xl px-8 py-4 min-w-[148px] sm:min-w-[172px]"
                   style={{
-                    background: "linear-gradient(160deg, rgba(251,191,36,0.22), rgba(245,158,11,0.06))",
-                    border: "1px solid rgba(251,191,36,0.4)",
-                    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.2)",
+                    background:
+                      "linear-gradient(160deg, rgba(251, 191, 36, 0.18) 0%, rgba(245, 158, 11, 0.06) 100%)",
+                    border: "1px solid rgba(251, 191, 36, 0.36)",
+                    boxShadow: "0 12px 32px rgba(245, 158, 11, 0.14)",
                   }}
                 >
-                  <span className="text-xs font-bold uppercase tracking-widest text-amber-200/75 mb-1">
-                    {ar ? "رقم الدور" : "Queue No."}
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-amber-200/80 mb-1">
+                    {ar ? "رقم الدور" : "Queue Number"}
                   </span>
-                  <span className="text-7xl sm:text-[108px] font-black tabular-nums leading-none text-amber-300">
-                    {activeCalled.queueNumber}
+                  <span
+                    className="text-5xl sm:text-6xl xl:text-[4.25rem] font-black tabular-nums leading-none text-amber-300"
+                    dir="ltr"
+                  >
+                    #{formatQueueNum(activeCalled.queueNumber)}
                   </span>
                 </div>
 
-                <div className="text-center sm:text-start flex-1 min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-widest text-amber-300/65 mb-2">
-                    {ar ? "اسم المراجع الكريم" : "Patient Name"}
-                  </p>
-                  <p className="text-3xl sm:text-5xl font-black text-white leading-tight break-words">
-                    {activeCalled.patient.name}
-                  </p>
-                  {activeCalled.patient.nameAr && activeCalled.patient.nameAr !== activeCalled.patient.name && (
-                    <p className="text-xl sm:text-2xl font-bold text-amber-200/75 mt-2">
+                {/* Harmonic Divider */}
+                <div
+                  className="my-5 h-px w-24"
+                  style={{
+                    background:
+                      "linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.45), transparent)",
+                  }}
+                />
+
+                {/* Patient Name — Balanced Scale Relative to Queue Number & Frame */}
+                <p className="text-xs font-bold tracking-wider uppercase text-amber-200/65 mb-2">
+                  {ar ? "اسم المراجع الكريم" : "Patient Name"}
+                </p>
+                <h2 className="text-2xl sm:text-4xl xl:text-[2.6rem] font-black text-white tracking-tight leading-[1.25] max-w-xl break-words">
+                  {activeCalled.patient.name}
+                </h2>
+                {activeCalled.patient.nameAr &&
+                  activeCalled.patient.nameAr !== activeCalled.patient.name && (
+                    <p className="text-lg sm:text-xl font-bold text-amber-100/75 mt-1.5">
                       {activeCalled.patient.nameAr}
                     </p>
                   )}
-                </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-2xl bg-black/25 border border-white/6 px-5 py-3.5 text-xs sm:text-sm text-amber-100/80">
-                <span className="flex items-center gap-2 font-semibold">
-                  <ArrowUpRight className="h-4 w-4 text-amber-300" />
-                  {ar ? "تفضّل بالدخول الآن إلى غرفة الكشف" : "Please proceed directly to the consultation room"}
+              {/* Aligned Bottom Guidance Strip */}
+              <div
+                className="flex flex-wrap items-center justify-between gap-3 px-6 sm:px-7 py-3.5 text-xs sm:text-sm"
+                style={{
+                  background: "rgba(5, 10, 22, 0.45)",
+                  borderTop: "1px solid rgba(251, 191, 36, 0.14)",
+                }}
+              >
+                <span className="flex items-center gap-2 font-semibold text-amber-200/90">
+                  <ArrowUpRight className="h-4 w-4 text-amber-300 shrink-0" />
+                  {ar
+                    ? "تفضّل بالدخول الآن إلى غرفة الكشف والاستشارة"
+                    : "Please proceed directly to the consultation room"}
                 </span>
                 {nextInLine && (
-                  <span className="text-slate-400">
-                    {ar ? `الدور التالي: #${nextInLine.queueNumber}` : `Up next: #${nextInLine.queueNumber}`}
+                  <span className="font-semibold text-slate-400">
+                    {ar
+                      ? `الدور التالي: #${formatQueueNum(nextInLine.queueNumber)}`
+                      : `Up next: #${formatQueueNum(nextInLine.queueNumber)}`}
                   </span>
                 )}
               </div>
             </div>
           ) : activeWithDoc ? (
-            /* STATE 2: CONSULTATION IN PROGRESS */
+            /* STATE 2: CONSULTATION IN PROGRESS — Balanced Centered Architectural Ticket */
             <div
-              className="flex-1 flex flex-col justify-between rounded-[2rem] p-8 sm:p-10"
+              className="relative flex-1 flex flex-col rounded-3xl overflow-hidden backdrop-blur-xl"
               style={{
-                background: "linear-gradient(145deg, rgba(14,165,233,0.14) 0%, rgba(15,23,42,0.88) 68%)",
-                border: "1px solid rgba(56, 189, 248, 0.28)",
-                boxShadow: "0 20px 70px rgba(2, 132, 199, 0.14)",
+                background:
+                  "linear-gradient(160deg, rgba(14, 165, 233, 0.11) 0%, rgba(11, 20, 40, 0.82) 55%, rgba(8, 15, 32, 0.88) 100%)",
+                border: "1px solid rgba(56, 189, 248, 0.24)",
+                boxShadow: "0 20px 60px rgba(2, 132, 199, 0.12)",
               }}
             >
-              <div className="flex items-center justify-between gap-3">
-                <div className="inline-flex items-center gap-2.5 rounded-full bg-sky-500/15 border border-sky-400/30 px-4 py-2">
+              {/* Subtle Corner Brand Watermark inside Card */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/branding/logo-opt1-cutout.webp"
+                alt=""
+                aria-hidden
+                className="pointer-events-none absolute -bottom-10 -end-10 w-56 h-56 object-contain opacity-[0.05]"
+              />
+
+              {/* Aligned Top Header Strip (h-15) */}
+              <div
+                className="flex h-15 items-center justify-between gap-3 px-6 sm:px-7"
+                style={{ borderBottom: "1px solid rgba(56, 189, 248, 0.14)" }}
+              >
+                <div className="flex items-center gap-2.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-sm font-bold text-sky-200">
-                    {ar ? "جلسة الكشف جارية حالياً داخل غرفة الطبيب" : "Consultation Currently in Progress"}
+                  <span className="text-sm sm:text-base font-extrabold text-sky-100">
+                    {ar ? "جلسة الكشف والاستشارة جارية" : "Consultation in Progress"}
                   </span>
                 </div>
-                <Stethoscope className="h-5 w-5 text-sky-300/70" />
+                <div className="flex items-center gap-2 text-xs font-bold text-sky-300/80">
+                  <Stethoscope className="h-4 w-4 text-sky-400" />
+                  <span className="hidden sm:inline">
+                    {typeLabel(activeWithDoc.type) || (ar ? "داخل غرفة الطبيب" : "With Doctor")}
+                  </span>
+                </div>
               </div>
 
-              <div className="my-8 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-8 sm:gap-10">
+              {/* Center Harmonized Patient Ticket — Proportional Number & Name */}
+              <div className="relative flex-1 flex flex-col items-center justify-center px-6 sm:px-10 py-8 text-center">
                 <div
-                  className="flex flex-col items-center justify-center rounded-[1.8rem] px-10 py-7 min-w-[180px] sm:min-w-[200px]"
+                  className="inline-flex flex-col items-center justify-center rounded-2xl px-8 py-4 min-w-[148px] sm:min-w-[172px]"
                   style={{
-                    background: "linear-gradient(160deg, rgba(56,189,248,0.18), rgba(14,165,233,0.05))",
-                    border: "1px solid rgba(56,189,248,0.32)",
+                    background:
+                      "linear-gradient(160deg, rgba(56, 189, 248, 0.16) 0%, rgba(14, 165, 233, 0.05) 100%)",
+                    border: "1px solid rgba(56, 189, 248, 0.30)",
+                    boxShadow: "0 12px 32px rgba(2, 132, 199, 0.14)",
                   }}
                 >
-                  <span className="text-xs font-bold uppercase tracking-widest text-sky-300/75 mb-1">
-                    {ar ? "الدور الحالي" : "Current No."}
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-sky-300/80 mb-1">
+                    {ar ? "الدور الحالي" : "Current Turn"}
                   </span>
-                  <span className="text-7xl sm:text-[100px] font-black tabular-nums leading-none text-white">
-                    {activeWithDoc.queueNumber}
+                  <span
+                    className="text-5xl sm:text-6xl xl:text-[4.25rem] font-black tabular-nums leading-none text-white"
+                    dir="ltr"
+                  >
+                    #{formatQueueNum(activeWithDoc.queueNumber)}
                   </span>
                 </div>
 
-                <div className="text-center sm:text-start flex-1 min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-widest text-sky-300/65 mb-2">
-                    {ar ? "المراجع داخل الغرفة" : "With Doctor"}
-                  </p>
-                  <p className="text-3xl sm:text-5xl font-black text-white leading-tight break-words">
-                    {activeWithDoc.patient.name}
-                  </p>
-                  {activeWithDoc.patient.nameAr && activeWithDoc.patient.nameAr !== activeWithDoc.patient.name && (
-                    <p className="text-xl sm:text-2xl font-bold text-sky-200/70 mt-2">
+                <div
+                  className="my-5 h-px w-24"
+                  style={{
+                    background:
+                      "linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.40), transparent)",
+                  }}
+                />
+
+                <p className="text-xs font-bold tracking-wider uppercase text-sky-300/65 mb-2">
+                  {ar ? "المراجع داخل غرفة الكشف" : "Currently With Doctor"}
+                </p>
+                <h2 className="text-2xl sm:text-4xl xl:text-[2.6rem] font-black text-white tracking-tight leading-[1.25] max-w-xl break-words">
+                  {activeWithDoc.patient.name}
+                </h2>
+                {activeWithDoc.patient.nameAr &&
+                  activeWithDoc.patient.nameAr !== activeWithDoc.patient.name && (
+                    <p className="text-lg sm:text-xl font-bold text-sky-200/75 mt-1.5">
                       {activeWithDoc.patient.nameAr}
                     </p>
                   )}
-                </div>
               </div>
 
-              {/* Up Next Preview Bar */}
+              {/* Aligned Bottom Up-Next Bar */}
               {nextInLine ? (
                 <div
-                  className="flex items-center justify-between gap-4 rounded-2xl px-5 py-4"
+                  className="flex items-center justify-between gap-4 px-6 sm:px-7 py-3.5"
                   style={{
-                    background: "rgba(245, 158, 11, 0.09)",
-                    border: "1px solid rgba(245, 158, 11, 0.24)",
+                    background: "rgba(245, 158, 11, 0.08)",
+                    borderTop: "1px solid rgba(245, 158, 11, 0.20)",
                   }}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300 font-black text-lg tabular-nums">
-                      {nextInLine.queueNumber}
+                    <span
+                      className="flex h-9 min-w-[2.75rem] px-2.5 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 font-black text-sm tabular-nums"
+                      dir="ltr"
+                    >
+                      #{formatQueueNum(nextInLine.queueNumber)}
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-amber-300/85">
-                        {ar ? "الدور القادم — يُرجى الاستعداد" : "Up Next — Please Be Ready"}
-                      </p>
-                      <p className="text-base font-bold text-white truncate">{nextInLine.patient.name}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                      <span className="text-xs font-bold text-amber-300/90">
+                        {ar ? "الدور القادم:" : "Up Next:"}
+                      </span>
+                      <span className="text-sm sm:text-base font-extrabold text-white truncate">
+                        {nextInLine.patient.name}
+                      </span>
                     </div>
                   </div>
-                  <Sparkles className="h-4 w-4 text-amber-300/70 shrink-0" />
+                  <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200/80 shrink-0">
+                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                    {ar ? "يُرجى الاستعداد" : "Please be ready"}
+                  </span>
                 </div>
               ) : (
-                <div className="rounded-2xl bg-white/[0.03] border border-white/6 px-5 py-3.5 text-xs text-slate-400 text-center">
-                  {ar ? "نتمنى لجميع المراجعين الكرام دوام الصحة والعافية" : "Wishing all our patients good health"}
+                <div
+                  className="px-6 sm:px-7 py-3.5 text-xs text-slate-400 text-center"
+                  style={{
+                    background: "rgba(5, 10, 22, 0.40)",
+                    borderTop: "1px solid rgba(255, 255, 255, 0.06)",
+                  }}
+                >
+                  {ar
+                    ? "نتمنى لجميع المراجعين الكرام دوام الصحة والعافية"
+                    : "Wishing all our patients good health"}
                 </div>
               )}
             </div>
           ) : (
-            /* STATE 3: CLINIC READY / IDLE — Prestigious Clean Light-Tile Logo Showcase */
+            /* STATE 3: CLINIC READY / IDLE — Frameless Living Brand Sculpture */
             <div
-              className="flex-1 flex flex-col items-center justify-center rounded-[2rem] p-10 text-center"
+              className="relative flex-1 flex flex-col rounded-3xl overflow-hidden backdrop-blur-xl"
               style={{
-                background: "linear-gradient(160deg, rgba(15,23,42,0.78) 0%, rgba(8,14,30,0.92) 100%)",
-                border: "1px solid rgba(255, 255, 255, 0.07)",
+                background:
+                  "linear-gradient(160deg, rgba(14, 24, 48, 0.72) 0%, rgba(8, 15, 32, 0.86) 100%)",
+                border: "1px solid rgba(148, 163, 184, 0.12)",
               }}
             >
               <div
-                className="flex h-28 w-28 items-center justify-center rounded-[2rem] p-4 mb-6 shadow-[0_20px_60px_rgba(14,165,233,0.22)]"
-                style={{
-                  background: "linear-gradient(145deg, #f8fbff 0%, #e0f2fe 100%)",
-                }}
+                className="flex h-15 items-center justify-between px-6 sm:px-7"
+                style={{ borderBottom: "1px solid rgba(148, 163, 184, 0.09)" }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/branding/logo-3d-transparent.webp"
-                  alt="Tabibee"
-                  className="h-full w-full object-contain"
-                  draggable={false}
-                />
+                <span className="text-sm font-extrabold text-sky-200/90">
+                  {ar ? "حالة العيادة المباشرة" : "Live Clinic Status"}
+                </span>
+                <span className="text-xs font-semibold text-emerald-300">
+                  {ar ? "جاهزة للاستقبال" : "Ready"}
+                </span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                {ar ? "العيادة جاهزة لاستقبالكم" : "Clinic Ready to Welcome You"}
-              </h2>
-              <p className="mt-2 text-sm sm:text-base text-slate-400 max-w-md leading-relaxed">
-                {ar
-                  ? "سيظهر رقم دوركم واسمكم على هذه الشاشة فور النداء للدخول إلى غرفة الطبيب"
-                  : "Your queue number and name will appear right here as soon as the doctor calls you"}
-              </p>
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                {/* Frameless 3D Brand Sculpture */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/branding/logo-opt1-cutout.webp"
+                  alt="Tabibee"
+                  draggable={false}
+                  className="h-28 w-28 sm:h-32 sm:w-32 object-contain mb-5 emblem-sculpture-float"
+                  style={{
+                    filter: "drop-shadow(0 16px 32px rgba(14, 165, 233, 0.32))",
+                  }}
+                />
 
-              <div className="mt-8 grid grid-cols-2 gap-4 w-full max-w-xs">
-                <div className="rounded-2xl bg-white/[0.03] border border-white/8 px-4 py-3">
-                  <p className="text-2xl font-black text-sky-300 tabular-nums">{roomData.waiting.length}</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{ar ? "في صالة الانتظار" : "Waiting"}</p>
-                </div>
-                <div className="rounded-2xl bg-white/[0.03] border border-white/8 px-4 py-3">
-                  <p className="text-2xl font-black text-teal-300 tabular-nums">{onHold.length}</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{ar ? "في الفحص الخارجي" : "In Tests"}</p>
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                  {ar ? "العيادة جاهزة لاستقبالكم" : "Clinic Ready to Welcome You"}
+                </h2>
+                <p className="mt-2 text-sm sm:text-base text-slate-400 max-w-md leading-relaxed">
+                  {ar
+                    ? "سيظهر رقم دوركم واسمكم على هذه الشاشة فور النداء للدخول إلى غرفة الطبيب"
+                    : "Your queue number and name will appear right here as soon as the doctor calls you"}
+                </p>
+
+                <div className="mt-7 grid grid-cols-2 gap-3.5 w-full max-w-xs">
+                  <div className="rounded-2xl bg-white/[0.03] border border-white/8 px-4 py-3">
+                    <p className="text-2xl font-black text-sky-300 tabular-nums">
+                      {roomData.waiting.length}
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      {ar ? "في صالة الانتظار" : "Waiting"}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-white/[0.03] border border-white/8 px-4 py-3">
+                    <p className="text-2xl font-black text-cyan-300 tabular-nums">
+                      {onHold.length}
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      {ar ? "في الفحص" : "In Tests"}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -481,17 +607,17 @@ export default function WaitingRoomDisplay({
 
         {/* ── SECONDARY STAGE: LIVE WAITING QUEUE & LAB HOLD (5 cols) ── */}
         <aside className="lg:col-span-5 flex flex-col gap-5">
-          {/* Waiting Queue Panel */}
+          {/* Waiting Queue Panel — Exact Matching Header Height (h-15) & Radius */}
           <div
-            className="flex-1 flex flex-col rounded-[2rem] overflow-hidden backdrop-blur-xl"
+            className="flex-1 flex flex-col rounded-3xl overflow-hidden backdrop-blur-xl"
             style={{
-              background: "rgba(11, 18, 36, 0.78)",
-              border: "1px solid rgba(255, 255, 255, 0.08)",
+              background: "rgba(11, 20, 40, 0.78)",
+              border: "1px solid rgba(148, 163, 184, 0.12)",
             }}
           >
             <div
-              className="flex items-center justify-between px-6 py-4"
-              style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}
+              className="flex h-15 items-center justify-between px-6"
+              style={{ borderBottom: "1px solid rgba(148, 163, 184, 0.09)" }}
             >
               <div className="flex items-center gap-2.5">
                 <Clock className="h-4 w-4 text-sky-400" />
@@ -506,7 +632,7 @@ export default function WaitingRoomDisplay({
 
             {roomData.waiting.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center px-6 py-14 text-center">
-                <p className="text-base font-semibold text-slate-500">
+                <p className="text-sm sm:text-base font-semibold text-slate-500">
                   {ar ? "لا يوجد مراجعون في الانتظار حالياً" : "No patients currently waiting"}
                 </p>
               </div>
@@ -518,7 +644,7 @@ export default function WaitingRoomDisplay({
                   return (
                     <div
                       key={apt.id}
-                      className={`flex items-center gap-4 px-6 py-4 transition-colors ${
+                      className={`flex items-center gap-3.5 px-6 py-3.5 transition-colors ${
                         isReturning
                           ? "bg-emerald-500/[0.07]"
                           : isNext
@@ -527,7 +653,8 @@ export default function WaitingRoomDisplay({
                       }`}
                     >
                       <div
-                        className={`flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl text-xl sm:text-2xl font-black tabular-nums ${
+                        dir="ltr"
+                        className={`flex h-11 min-w-[3.25rem] px-2.5 shrink-0 items-center justify-center rounded-xl text-base sm:text-lg font-black tabular-nums ${
                           isReturning
                             ? "bg-emerald-500/20 border border-emerald-400/35 text-emerald-300"
                             : isNext
@@ -535,15 +662,17 @@ export default function WaitingRoomDisplay({
                               : "bg-white/[0.05] border border-white/10 text-slate-300"
                         }`}
                       >
-                        {apt.queueNumber}
+                        #{formatQueueNum(apt.queueNumber)}
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <p className="text-base sm:text-xl font-bold text-white truncate">
+                        <p className="text-base sm:text-lg font-bold text-white truncate">
                           {apt.patient.name}
                         </p>
                         {apt.patient.nameAr && apt.patient.nameAr !== apt.patient.name && (
-                          <p className="text-xs text-slate-400 truncate mt-0.5">{apt.patient.nameAr}</p>
+                          <p className="text-xs text-slate-400 truncate mt-0.5">
+                            {apt.patient.nameAr}
+                          </p>
                         )}
                       </div>
 
@@ -568,18 +697,22 @@ export default function WaitingRoomDisplay({
             <div
               className="rounded-3xl overflow-hidden backdrop-blur-xl"
               style={{
-                background: "rgba(11, 18, 36, 0.72)",
-                border: "1px solid rgba(245, 158, 11, 0.2)",
+                background: "rgba(11, 20, 40, 0.76)",
+                border: "1px solid rgba(245, 158, 11, 0.22)",
               }}
             >
               <div className="flex items-center justify-between px-5 py-3 border-b border-white/[0.06]">
                 <div className="flex items-center gap-2">
                   <FlaskConical className="h-4 w-4 text-amber-400" />
                   <h3 className="text-xs font-bold text-amber-200/90">
-                    {ar ? "في الفحص — دوركم محفوظ عند العودة" : "In Test — Priority Kept Upon Return"}
+                    {ar
+                      ? "في الفحص — دوركم محفوظ عند العودة"
+                      : "In Test — Priority Kept Upon Return"}
                   </h3>
                 </div>
-                <span className="text-xs font-bold text-amber-300 tabular-nums">{onHold.length}</span>
+                <span className="text-xs font-bold text-amber-300 tabular-nums">
+                  {onHold.length}
+                </span>
               </div>
               <div className="flex flex-wrap gap-2 p-4">
                 {onHold.map((apt) => (
@@ -587,8 +720,10 @@ export default function WaitingRoomDisplay({
                     key={apt.id}
                     className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-400/20 px-3 py-1.5"
                   >
-                    <span className="text-sm font-black text-amber-300 tabular-nums">#{apt.queueNumber}</span>
-                    <span className="text-xs font-semibold text-white/85">{apt.patient.name}</span>
+                    <span className="text-xs font-black text-amber-300 tabular-nums" dir="ltr">
+                      #{formatQueueNum(apt.queueNumber)}
+                    </span>
+                    <span className="text-xs font-semibold text-white/90">{apt.patient.name}</span>
                   </div>
                 ))}
               </div>
@@ -597,22 +732,26 @@ export default function WaitingRoomDisplay({
         </aside>
       </main>
 
-      {/* ══════════════════════════════════════════════════
+      {/* ════════════════════════════════════════════════════════════════
           FOOTER STATUS BAR
-      ══════════════════════════════════════════════════ */}
+      ════════════════════════════════════════════════════════════════ */}
       <footer
-        className="relative z-10 flex items-center justify-between gap-4 px-6 sm:px-10 py-3 text-xs text-slate-500"
-        style={{ borderTop: "1px solid rgba(255,255,255,0.05)", background: "rgba(5,9,20,0.8)" }}
+        className="relative z-10 flex items-center justify-between gap-4 px-6 sm:px-10 py-2.5 text-xs text-slate-500 backdrop-blur-xl"
+        style={{
+          borderTop: "1px solid rgba(148, 163, 184, 0.08)",
+          background: "rgba(6, 12, 26, 0.72)",
+        }}
       >
         <div className="flex items-center gap-2">
-          <span
-            className="inline-flex h-5 w-5 items-center justify-center rounded-md p-0.5"
-            style={{ background: "linear-gradient(145deg, #f8fbff, #e0f2fe)" }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/branding/logo-3d-transparent.webp" alt="" className="h-full w-full object-contain" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/branding/logo-opt1-cutout.webp"
+            alt=""
+            className="h-5 w-5 object-contain"
+          />
+          <span className="font-bold text-slate-400">
+            {ar ? "منصة طبيبي الرقمية" : "Tabibee Digital Platform"}
           </span>
-          <span className="font-bold text-slate-400">{ar ? "منصة طبيبي الرقمية" : "Tabibee Digital Platform"}</span>
         </div>
         <span className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-sky-400 animate-pulse" />

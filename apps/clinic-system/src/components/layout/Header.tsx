@@ -27,7 +27,7 @@ export default function Header({ locale, userName, onMenuToggle, role="admin", u
   return (
     <header
       className="sticky top-0 z-10 flex h-13 items-center gap-3 backdrop-blur-xl px-4"
-      style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-root) 90%, transparent)" }}
+      style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-surface) 92%, transparent)" }}
     >
       <button
         className="mobile-only lg:hidden flex h-8 w-8 items-center justify-center rounded-lg bg-app-hover transition-colors"

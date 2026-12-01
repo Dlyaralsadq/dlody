@@ -65,7 +65,7 @@ export default function FilterBar({
   const normalCls       = "border border-white/10 bg-white/5 text-white focus:border-indigo-500/60";
 
   return (
-    <div className="shrink-0 backdrop-blur-md z-10" style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-root) 92%, transparent)" }}>
+    <div className="shrink-0 backdrop-blur-md z-10" style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-surface) 94%, transparent)" }}>
       {/* Hint bar — only shown when no filter selected */}
       {!hasFilter && (
         <div className="flex items-center gap-1.5 px-3 py-1.5"

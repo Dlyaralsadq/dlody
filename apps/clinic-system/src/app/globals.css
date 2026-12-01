@@ -48,16 +48,22 @@ select option {
   color: #f0f4ff !important;
   border-color: rgba(255,255,255,0.1) !important;
 }
+[data-theme="light"] .leaflet-control-zoom a {
+  background: rgba(255,255,255,0.95) !important;
+  color: #0f172a !important;
+  border-color: rgba(2,105,180,0.15) !important;
+  box-shadow: 0 4px 14px rgba(2,84,160,0.10) !important;
+}
 /* District label tooltip */
 .district-tooltip {
-  background: rgba(99,102,241,0.9) !important;
-  border: 1px solid rgba(129,140,248,0.5) !important;
+  background: rgba(2,132,199,0.92) !important;
+  border: 1px solid rgba(56,189,248,0.5) !important;
   border-radius: 8px !important;
   color: #fff !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   padding: 4px 10px !important;
-  box-shadow: 0 2px 12px rgba(99,102,241,0.4) !important;
+  box-shadow: 0 2px 12px rgba(2,132,199,0.35) !important;
 }
 .district-tooltip::before { display: none; }
 
@@ -65,6 +71,10 @@ select option {
   background: rgba(6,9,18,0.7) !important;
   color: rgba(255,255,255,0.2) !important;
   font-size: 9px;
+}
+[data-theme="light"] .leaflet-control-attribution {
+  background: rgba(255,255,255,0.82) !important;
+  color: rgba(15,23,42,0.45) !important;
 }
 
 /* Slide-up animation for doctor panel */
@@ -133,69 +143,88 @@ select option {
   --premium-shadow: 0 1px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04);
 }
 
-/* ── Light theme ───────────────────────────────────────────
+/* ── Light theme — Unified Luminous Pearl-Sky & Porcelain White Flagship System ──
    Toggled via `data-theme="light"` on <html>.
-   Design principle: distinct blue-gray page → white cards float above it.
-   Borders and shadows create hierarchy instead of competing whites. */
+   Matches the Registration & Welcome experience across ALL Doctor, Secretary,
+   Admin, and Patient pages. */
 [data-theme="light"] {
   /* ── Page & surfaces ─────────────────────────────────── */
-  /* Root is noticeably blue-gray so pure-white cards visually float.
-     The blue tint ties the neutral background to the indigo brand. */
-  --bg-root:        #e6eaf5;
-  --bg-surface:     #eef1fa;
+  --bg-root:        #eef5fc;
+  --bg-surface:     #ffffff;
   --bg-card:        #ffffff;
-  --bg-card-raised: #f4f6fd;
-  --bg-input:       rgba(99,102,241,.07);
-  --bg-hover:       rgba(99,102,241,.07);
+  --bg-card-raised: #f4f9ff;
+  --bg-input:       #f5f9ff;
+  --bg-hover:       rgba(2, 132, 199, .065);
 
-  /* ── Borders — blue-tinted so they read as intentional, not gray noise ── */
-  --border:         rgba(30,50,180,.12);
-  --border-hover:   rgba(99,102,241,.4);
-  --border-accent:  rgba(99,102,241,.55);
+  /* ── Borders — intentional royal-sky tint ─────────────── */
+  --border:         rgba(2, 105, 180, .12);
+  --border-hover:   rgba(2, 132, 199, .38);
+  --border-accent:  rgba(2, 132, 199, .58);
 
-  /* ── Typography — max contrast ─────────────────────────── */
+  /* ── Typography — crisp slate ink ─────────────────────── */
   --text-1: #0f172a;
-  --text-2: #3d4f6e;
-  --text-3: #8695b0;
+  --text-2: #334155;
+  --text-3: #64748b;
 
-  /* ── Brand shades — darkened for legibility on white ───── */
-  --indigo:    #4f46e5;
-  --indigo-l:  #4338ca;
-  --cyan:      #0369a1;
-  --emerald:   #047857;
-  --amber:     #b45309;
-  --rose:      #be123c;
+  /* ── Brand shades — Royal Sky-Blue & Turquoise (Logo #1) ─ */
+  --indigo:    #0284c7;
+  --indigo-l:  #0369a1;
+  --violet:    #0ea5e9;
+  --cyan:      #0891b2;
+  --emerald:   #059669;
+  --amber:     #d97706;
+  --rose:      #e11d48;
 
-  /* ── Shadows — deep blue base = richer than neutral gray ── */
-  --shadow-sm:  0 1px 3px rgba(10,20,100,.08);
-  --shadow-md:  0 4px 20px rgba(10,20,100,.10);
-  --shadow-lg:  0 8px 32px rgba(10,20,100,.13);
-  --shadow-card: 0 2px 8px rgba(10,20,100,.09), 0 0 0 1px rgba(30,50,180,.09);
+  /* ── Shadows — airy sapphire-sky elevation ─────────────── */
+  --shadow-sm:   0 1px 3px rgba(2, 84, 160, .06), 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-md:   0 8px 26px rgba(2, 84, 160, .08), 0 2px 6px rgba(15, 23, 42, .04);
+  --shadow-lg:   0 16px 42px rgba(2, 84, 160, .11), 0 4px 12px rgba(15, 23, 42, .05);
+  --shadow-card: 0 6px 22px rgba(2, 84, 160, .065), 0 1px 3px rgba(15, 23, 42, .03), 0 0 0 1px rgba(2, 105, 180, .10);
 
-  /* ── Glass ─────────────────────────────────────────────── */
-  --glass-bg:      rgba(255,255,255,.88);
-  --glass-border:  rgba(30,50,180,.10);
-  --premium-grad:  linear-gradient(145deg, #ffffff 0%, #f0f3fd 100%);
-  --premium-shadow: 0 2px 8px rgba(10,20,100,.09), inset 0 1px 0 rgba(255,255,255,1);
+  /* ── Glass & Premium Cards ─────────────────────────────── */
+  --glass-bg:       rgba(255, 255, 255, .90);
+  --glass-border:   rgba(2, 105, 180, .11);
+  --premium-grad:   linear-gradient(155deg, #ffffff 0%, #f3f9ff 100%);
+  --premium-shadow: 0 6px 22px rgba(2, 84, 160, .065), inset 0 1px 0 rgba(255, 255, 255, 1);
 
   color-scheme: light;
 
   /* ── App-wide colour flip (text-white → dark ink) ──────── */
   --color-white: var(--text-1);
 
-  /* Accent 300/400 → darker for legibility on white */
-  --color-indigo-300:  var(--color-indigo-700);
-  --color-indigo-400:  var(--color-indigo-600);
-  --color-violet-300:  var(--color-violet-700);
-  --color-violet-400:  var(--color-violet-600);
+  /* Harmonize Tailwind indigo/violet utilities into Logo #1 Royal Sky-Cyan across all pages */
+  --color-indigo-50:   #f0f9ff;
+  --color-indigo-100:  #e0f2fe;
+  --color-indigo-200:  #0369a1;
+  --color-indigo-300:  #0369a1;
+  --color-indigo-400:  #0284c7;
+  --color-indigo-500:  #0ea5e9;
+  --color-indigo-600:  #0284c7;
+  --color-indigo-700:  #0369a1;
+
+  --color-violet-50:   #ecfeff;
+  --color-violet-100:  #cffafe;
+  --color-violet-200:  #0e7490;
+  --color-violet-300:  #0369a1;
+  --color-violet-400:  #0284c7;
+  --color-violet-500:  #06b6d4;
+  --color-violet-600:  #0284c7;
+  --color-violet-700:  #0369a1;
+
+  /* Legible semantic shades on luminous white surfaces */
+  --color-rose-200:    var(--color-rose-700);
   --color-rose-300:    var(--color-rose-700);
   --color-rose-400:    var(--color-rose-600);
+  --color-emerald-200: var(--color-emerald-700);
   --color-emerald-300: var(--color-emerald-700);
   --color-emerald-400: var(--color-emerald-700);
+  --color-amber-200:   var(--color-amber-700);
   --color-amber-300:   var(--color-amber-700);
   --color-amber-400:   var(--color-amber-700);
+  --color-cyan-200:    var(--color-cyan-700);
   --color-cyan-300:    var(--color-cyan-700);
   --color-cyan-400:    var(--color-cyan-700);
+  --color-sky-200:     var(--color-sky-700);
   --color-sky-300:     var(--color-sky-700);
   --color-sky-400:     var(--color-sky-700);
   --color-slate-300:   var(--color-slate-600);
@@ -209,23 +238,29 @@ select option {
    Fix: map low-opacity white-overlays to actual card surfaces.         */
 [data-theme="light"] [class~="bg-white\/2"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
 [data-theme="light"] [class~="bg-white\/3"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
-[data-theme="light"] [class~="bg-white\/4"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
+[data-theme="light"] [class~="bg-white\/4"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="bg-white/[0.02]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="bg-white/[0.03]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="bg-white/[.03]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="bg-white/[0.04]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
   background-color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(10,20,100,.08), 0 0 0 1px rgba(30,50,180,.09) !important;
+  box-shadow: var(--shadow-card) !important;
 }
 [data-theme="light"] [class~="bg-white\/5"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
 [data-theme="light"] [class~="bg-white\/6"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
-[data-theme="light"] [class~="bg-white\/7"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
-  background-color: rgba(30,50,180,.04) !important;
+[data-theme="light"] [class~="bg-white\/7"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="bg-white/[0.05]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="bg-white/[0.06]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
+  background-color: #f4f9ff !important;
 }
 [data-theme="light"] [class~="bg-white\/8"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
-  background-color: rgba(30,50,180,.06) !important;
+  background-color: rgba(2, 132, 199, .06) !important;
 }
 [data-theme="light"] [class~="bg-white\/10"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
-  background-color: rgba(30,50,180,.07) !important;
+  background-color: rgba(2, 132, 199, .08) !important;
 }
 [data-theme="light"] [class~="bg-white\/12"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
-  background-color: rgba(30,50,180,.09) !important;
+  background-color: rgba(2, 132, 199, .10) !important;
 }
 
 /* ── border-white/N fix ─────────────────────────────────────
@@ -233,19 +268,24 @@ select option {
    In light mode: rgba(15,23,42,.08)   = barely visible ✗            */
 [data-theme="light"] [class~="border-white\/5"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
 [data-theme="light"] [class~="border-white\/6"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
-[data-theme="light"] [class~="border-white\/8"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
-  border-color: rgba(30,50,180,.13) !important;
+[data-theme="light"] [class~="border-white\/8"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="border-white/[0.05]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="border-white/[0.06]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="border-white/[0.08]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
+  border-color: rgba(2, 105, 180, .12) !important;
 }
 [data-theme="light"] [class~="border-white\/10"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
 [data-theme="light"] [class~="border-white\/12"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
-[data-theme="light"] [class~="border-white\/15"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
-  border-color: rgba(30,50,180,.16) !important;
+[data-theme="light"] [class~="border-white\/15"]:not(.theme-fixed-dark):not(.theme-fixed-dark *),
+[data-theme="light"] [class*="border-white/[0.1"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) {
+  border-color: rgba(2, 105, 180, .16) !important;
 }
 
 /* ── divide-white/N fix ─────────────────────────────────── */
 [data-theme="light"] [class~="divide-white\/5"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) > :not(:last-child),
-[data-theme="light"] [class~="divide-white\/8"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) > :not(:last-child) {
-  border-color: rgba(30,50,180,.10) !important;
+[data-theme="light"] [class~="divide-white\/8"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) > :not(:last-child),
+[data-theme="light"] [class*="divide-white/[0.05]"]:not(.theme-fixed-dark):not(.theme-fixed-dark *) > :not(:last-child) {
+  border-color: rgba(2, 105, 180, .10) !important;
 }
 
 /* White must stay white on colored/gradient surfaces */
@@ -322,20 +362,28 @@ select option {
 [data-theme="light"] .\[color-scheme\:dark\] { color-scheme: light !important; }
 
 /* Light mode scrollbar */
-/* form-input on light */
-[data-theme="light"] .form-input {
-  background: rgba(99,102,241,.07);
-  border-color: rgba(99,102,241,.22);
-  color: var(--text-1);
+/* form-input & hardcoded dark inputs on light */
+[data-theme="light"] .form-input,
+[data-theme="light"] input.bg-\[\#0c1121\]:not(.theme-fixed-dark *),
+[data-theme="light"] select.bg-\[\#0c1121\]:not(.theme-fixed-dark *),
+[data-theme="light"] textarea.bg-\[\#0c1121\]:not(.theme-fixed-dark *) {
+  background: #f5f9ff !important;
+  border-color: rgba(2, 132, 199, .22) !important;
+  color: var(--text-1) !important;
 }
-[data-theme="light"] .form-input:hover:not(:focus) {
-  background: rgba(99,102,241,.11);
-  border-color: rgba(99,102,241,.38);
+[data-theme="light"] .form-input:hover:not(:focus),
+[data-theme="light"] input.bg-\[\#0c1121\]:hover:not(:focus):not(.theme-fixed-dark *),
+[data-theme="light"] select.bg-\[\#0c1121\]:hover:not(:focus):not(.theme-fixed-dark *) {
+  background: #ffffff !important;
+  border-color: rgba(2, 132, 199, .40) !important;
 }
-[data-theme="light"] .form-input:focus {
-  border-color: rgba(99,102,241,.6);
-  background: rgba(99,102,241,.09);
-  box-shadow: 0 0 0 3px rgba(99,102,241,.14);
+[data-theme="light"] .form-input:focus,
+[data-theme="light"] input.bg-\[\#0c1121\]:focus:not(.theme-fixed-dark *),
+[data-theme="light"] select.bg-\[\#0c1121\]:focus:not(.theme-fixed-dark *),
+[data-theme="light"] textarea.bg-\[\#0c1121\]:focus:not(.theme-fixed-dark *) {
+  border-color: #0284c7 !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, .16) !important;
 }
 
 /* select options on light */
@@ -380,13 +428,14 @@ html, body {
 }
 
 [data-theme="light"] .card {
-  background: rgba(99,102,241,.04);
-  border-color: rgba(99,102,241,.18);
-  box-shadow: 0 2px 8px rgba(99,102,241,.1);
+  background: #ffffff;
+  border-color: rgba(2, 105, 180, .12);
+  box-shadow: var(--shadow-card);
 }
 [data-theme="light"] .card:hover {
-  background: rgba(99,102,241,.07);
-  box-shadow: 0 4px 16px rgba(99,102,241,.15), 0 0 0 1px rgba(99,102,241,.2);
+  background: #ffffff;
+  border-color: rgba(2, 132, 199, .30);
+  box-shadow: 0 10px 28px rgba(2, 84, 160, .10), 0 0 0 1px rgba(2, 132, 199, .18);
 }
 
 .card-glass {
@@ -405,6 +454,11 @@ html, body {
   box-shadow: var(--premium-shadow);
 }
 
+/* ── Semantic text utilities ───────────────────────────── */
+.text-app-1 { color: var(--text-1); }
+.text-app-2 { color: var(--text-2); }
+.text-app-3 { color: var(--text-3); }
+
 /* ── Auth pages ────────────────────────────────────────── */
 .auth-page {
   background: var(--bg-root);
@@ -417,8 +471,16 @@ html, body {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 50% at 50% -20%, rgba(99,102,241,.14) 0, transparent 65%),
-    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(139,92,246,.08) 0, transparent 60%);
+    radial-gradient(ellipse 75% 52% at 50% -15%, rgba(14, 165, 233, .16) 0, transparent 66%),
+    radial-gradient(ellipse 55% 42% at 100% 100%, rgba(6, 182, 212, .10) 0, transparent 62%);
+}
+.auth-brand-panel {
+  background: linear-gradient(150deg, #08152c 0%, #060912 100%);
+  border-inline-end: 1px solid var(--border);
+}
+[data-theme="light"] .auth-brand-panel {
+  background: linear-gradient(155deg, #dff1fe 0%, #eff8ff 52%, #ffffff 100%);
+  border-inline-end: 1px solid rgba(2, 105, 180, .12);
 }
 .auth-card {
   background: var(--bg-surface);
@@ -429,7 +491,7 @@ html, body {
 }
 [data-theme="light"] .auth-card {
   background: #ffffff;
-  box-shadow: 0 4px 28px rgba(10,20,100,.12), 0 1px 4px rgba(10,20,100,.08), 0 0 0 1px rgba(30,50,180,.09);
+  box-shadow: 0 14px 38px rgba(2, 84, 160, .10), 0 2px 6px rgba(15, 23, 42, .04), 0 0 0 1px rgba(2, 105, 180, .10);
 }
 
 /* ── Page headers ──────────────────────────────────────── */
@@ -685,20 +747,20 @@ select.form-input option { background: #1a1f45; color: var(--text-1); }
 
 /* ── Light-mode table overrides ── */
 [data-theme="light"] .data-table thead tr {
-  background: linear-gradient(135deg, rgba(99,102,241,.1) 0%, rgba(139,92,246,.07) 100%);
-  border-bottom: 1px solid rgba(99,102,241,.18);
+  background: linear-gradient(135deg, rgba(2, 132, 199, .10) 0%, rgba(6, 182, 212, .07) 100%);
+  border-bottom: 1px solid rgba(2, 132, 199, .18);
 }
 [data-theme="light"] .data-table th {
-  color: #4338ca;
+  color: #0369a1;
 }
 [data-theme="light"] .data-table td {
-  border-bottom-color: rgba(99,102,241,.07);
+  border-bottom-color: rgba(2, 105, 180, .08);
 }
 [data-theme="light"] .data-table tbody tr:nth-child(even) td {
-  background: rgba(99,102,241,.03);
+  background: rgba(2, 132, 199, .025);
 }
 [data-theme="light"] .data-table tbody tr:hover td {
-  background: rgba(99,102,241,.07) !important;
+  background: rgba(2, 132, 199, .07) !important;
 }
 
 /* First column accent border (patient name column) */
@@ -758,26 +820,29 @@ select.form-input option { background: #1a1f45; color: var(--text-1); }
   background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-root) 100%);
   border-inline-end: 1px solid var(--border);
 }
-[data-theme="light"] .sidebar-bg {
-  background: #ffffff;
-  box-shadow: 2px 0 12px rgba(10,20,100,.06);
+[data-theme="light"] .sidebar-bg,
+[data-theme="light"] aside:not(.theme-fixed-dark *) {
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%) !important;
+  box-shadow: 0 4px 24px rgba(2, 84, 160, .05);
 }
-[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(30,50,180,.18); }
-[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,.45); }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(2, 105, 180, .20); }
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(2, 132, 199, .45); }
 [data-theme="light"] .sep {
-  background: linear-gradient(90deg, transparent, rgba(15,23,42,.08) 30%, rgba(15,23,42,.08) 70%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(2, 105, 180, .10) 30%, rgba(2, 105, 180, .10) 70%, transparent);
 }
-/* The ambient page-background glows (`.mesh-bg`, used behind the doctor/
-   secretary/admin dashboards) were tuned for a near-black backdrop, where
-   even a faint 3-12% tint reads as a clear colored glow. Against the much
-   brighter light-mode surface the same low opacities all but disappear,
-   which is a big part of why light mode reads as "just gray/white" instead
-   of on-brand and lively — so boost them noticeably here. */
-[data-theme="light"] .mesh-bg {
+[data-theme="light"] body {
+  background-color: var(--bg-root);
   background-image:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(99,102,241,.16) 0, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(139,92,246,.12) 0, transparent 60%),
-    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(34,211,238,.08) 0, transparent 70%);
+    radial-gradient(ellipse 80% 45% at 50% -12%, rgba(14, 165, 233, .14) 0, transparent 65%),
+    radial-gradient(ellipse 55% 40% at 95% 100%, rgba(6, 182, 212, .08) 0, transparent 60%);
+  background-attachment: fixed;
+}
+[data-theme="light"] .mesh-bg {
+  background-color: transparent;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(14, 165, 233, .14) 0, transparent 62%),
+    radial-gradient(ellipse 60% 42% at 85% 108%, rgba(6, 182, 212, .10) 0, transparent 62%),
+    radial-gradient(ellipse 45% 32% at 50% 45%, rgba(56, 189, 248, .06) 0, transparent 70%);
 }
 
 /* ── Device-mode layout ───────────────────────────────────
@@ -835,6 +900,80 @@ html[data-platform="desktop"] .force-desktop-flex { display: flex !important; }
 @keyframes pulseGentle {
   0%, 100% { opacity: 1; }
   50%  { opacity: .6; }
+}
+
+/* ── Living 3D Brand Emblem Motion Keyframes ──────────── */
+@keyframes emblemSculptureFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.028) rotate(0.7deg);
+  }
+}
+@keyframes emblemFloorShadow {
+  0%, 100% {
+    transform: translateX(-50%) scaleX(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateX(-50%) scaleX(0.78);
+    opacity: 0.45;
+  }
+}
+@keyframes emblemAuraBreathe {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+@keyframes emblemEcgFlow {
+  0% {
+    stroke-dasharray: 95 420;
+    stroke-dashoffset: 515;
+  }
+  100% {
+    stroke-dasharray: 95 420;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes emblemSparkFloat {
+  0%, 100% {
+    transform: translateY(0) scale(0.85);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-9px) scale(1.25);
+    opacity: 0.9;
+  }
+}
+
+.emblem-sculpture-float {
+  animation: emblemSculptureFloat 5.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform;
+}
+.emblem-floor-shadow {
+  animation: emblemFloorShadow 5.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.emblem-aura-breathe {
+  animation: emblemAuraBreathe 5.2s ease-in-out infinite;
+}
+.emblem-ecg-flow {
+  stroke-dasharray: 95 420;
+  animation: emblemEcgFlow 3.4s linear infinite;
+}
+.emblem-spark-1 {
+  animation: emblemSparkFloat 4.1s ease-in-out infinite;
+}
+.emblem-spark-2 {
+  animation: emblemSparkFloat 4.9s ease-in-out 1.2s infinite;
+}
+.emblem-spark-3 {
+  animation: emblemSparkFloat 5.5s ease-in-out 2.1s infinite;
 }
 
 /* ── Status dots ───────────────────────────────────────── */

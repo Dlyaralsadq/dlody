@@ -96,15 +96,20 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
 
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: "1px solid var(--border)" }}>
-          <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md text-base overflow-hidden bg-[#eaf5fe]", showDoctorLogo && roleColor)}>
-            {showDoctorLogo ? (
-              // eslint-disable-next-line @next/next/no-img-element
+          {showDoctorLogo ? (
+            <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md text-base overflow-hidden", roleColor)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={doctorLogoUrl!} alt="" className="h-full w-full object-cover" />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src="/branding/logo-icon.webp" alt="" className="h-full w-full object-cover" />
-            )}
-          </div>
+            </div>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/branding/logo-opt1-cutout.webp"
+              alt=""
+              className="h-9 w-9 shrink-0 object-contain select-none"
+              style={{ filter: "drop-shadow(0 4px 10px rgba(2, 132, 199, 0.24))" }}
+            />
+          )}
           <div>
             <p className="text-sm font-bold tracking-tight" style={{ color: "var(--text-1)" }}>{ar ? "طبيبي" : "Tabibee"}</p>
             <p className="text-xs mt-0.5" style={{ color: "var(--text-3)" }}>

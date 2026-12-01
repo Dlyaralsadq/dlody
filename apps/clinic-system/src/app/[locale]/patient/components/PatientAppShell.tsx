@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Search, MapPin, Bookmark, User, Heart } from "lucide-react";
+import { Home, Search, MapPin, Bookmark, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const HIDE_PATHS = ["/login", "/register", "/book/"];
 
@@ -40,9 +41,9 @@ export default function PatientAppShell() {
           left: "0.75rem",
           right: "0.75rem",
           borderRadius: "1.25rem",
-          border: "1px solid rgba(255,255,255,0.09)",
-          background: "color-mix(in srgb, var(--bg-root) 96%, transparent)",
-          boxShadow: "0 8px 32px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.3)",
+          border: "1px solid var(--border)",
+          background: "color-mix(in srgb, var(--bg-surface) 94%, transparent)",
+          boxShadow: "var(--shadow-lg)",
         }}
       >
         <div className="mx-auto flex max-w-lg items-stretch justify-around px-2 pt-2 pb-3">
@@ -83,10 +84,13 @@ export default function PatientAppShell() {
         }}
       >
         <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: "1px solid var(--border)" }}>
-          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-[#eaf5fe] shadow-md">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/branding/logo-icon.webp" alt="" className="h-full w-full object-cover" />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/branding/logo-opt1-cutout.webp"
+            alt=""
+            className="h-9 w-9 shrink-0 object-contain select-none"
+            style={{ filter: "drop-shadow(0 4px 10px rgba(2, 132, 199, 0.24))" }}
+          />
           <div>
             <p className="text-sm font-bold tracking-tight" style={{ color: "var(--text-1)" }}>{ar ? "طبيبي" : "Tabibee"}</p>
             <p className="text-xs mt-0.5" style={{ color: "var(--text-3)" }}>{ar ? "بوابة المريض" : "Patient Portal"}</p>
@@ -112,6 +116,10 @@ export default function PatientAppShell() {
             );
           })}
         </nav>
+
+        <div className="px-4 py-3.5" style={{ borderTop: "1px solid var(--border)" }}>
+          <ThemeToggle locale={locale} />
+        </div>
       </aside>
     </>
   );

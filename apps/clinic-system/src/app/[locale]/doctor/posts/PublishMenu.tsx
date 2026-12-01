@@ -40,7 +40,7 @@ export default function PublishMenu({
 
       {open && (
         <div className="absolute end-0 z-30 mt-2 w-56 overflow-hidden rounded-2xl shadow-2xl"
-          style={{ background: "#111827", border: "1px solid rgba(255,255,255,0.09)" }}>
+          style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
 
           {/* Post option */}
           <button

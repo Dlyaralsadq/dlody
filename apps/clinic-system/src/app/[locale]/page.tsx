@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession, getAuthenticatedRedirectPath } from "@/lib/auth";
 import Link from "next/link";
+import LivingBrandEmblem from "@/components/ui/LivingBrandEmblem";
 import {
   Stethoscope,
   User,
@@ -354,29 +355,9 @@ export default async function LocaleRootPage({
 
             {/* ── 3D Brand Sculpture Showcase Column (5 cols on Desktop, order-1 on mobile) ── */}
             <div className="lg:col-span-5 relative flex items-center justify-center order-1 lg:order-2 py-2 sm:py-6">
-              {/* Soft Luminous Sky Aura behind the 3D Sculpture (Zero borders, zero circles) */}
-              <div
-                className="pointer-events-none absolute h-72 w-72 sm:h-96 sm:w-96 blur-[75px]"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(2, 132, 199, 0.12) 58%, transparent 78%)",
-                }}
-                aria-hidden
-              />
-
-              <div className="relative flex items-center justify-center w-full max-w-[430px]">
-                {/* THE CHOSEN DESIGN #1 SCULPTURE — Completely Free, Borderless, Circle-Free in Open Space */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/branding/logo-opt1-cutout.webp"
-                  alt={ar ? "شعار طبيبي" : "Tabibee Emblem"}
-                  draggable={false}
-                  className="relative z-10 w-56 h-56 sm:w-80 sm:h-80 lg:w-[360px] lg:h-[360px] object-contain select-none transition-transform duration-500 hover:scale-[1.03]"
-                  style={{
-                    filter:
-                      "drop-shadow(0 28px 44px rgba(3, 105, 161, 0.24)) drop-shadow(0 8px 18px rgba(14, 165, 233, 0.16))",
-                  }}
-                />
+              <div className="relative flex items-center justify-center w-full max-w-[440px]">
+                {/* THE CHOSEN DESIGN #1 LIVING SCULPTURE — Frameless, Blended, Animated */}
+                <LivingBrandEmblem variant="hero" />
 
                 {/* Floating Frosted Glass UI Card 1 — Verified Doctor & Instant Slot (Desktop/Tablet) */}
                 <div
@@ -661,15 +642,10 @@ export default async function LocaleRootPage({
         }}
       >
         <div className="mx-auto max-w-2xl text-center flex flex-col items-center">
-          {/* Borderless 3D Emblem */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/branding/logo-opt1-cutout.webp"
-            alt=""
-            draggable={false}
-            className="h-20 w-20 sm:h-24 sm:w-24 object-contain select-none mb-5"
-            style={{ filter: "drop-shadow(0 14px 26px rgba(2, 132, 199, 0.22))" }}
-          />
+          {/* Frameless Living 3D Emblem */}
+          <div className="mb-3">
+            <LivingBrandEmblem variant="section" />
+          </div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-3">
             {ar ? "طبيبي — الرعاية الصحية أقرب إليك" : "Tabibee — Healthcare Closer to You"}
           </h2>

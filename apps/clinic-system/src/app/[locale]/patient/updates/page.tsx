@@ -28,11 +28,14 @@ export default async function PatientUpdatesPage({
     <div className="min-h-screen w-full max-w-full overflow-x-hidden" style={{ background: "var(--bg-root)" }} dir={ar ? "rtl" : "ltr"}>
       {/* Header */}
       <header className="sticky top-0 z-10 flex items-center gap-2.5 px-4 py-3 backdrop-blur-xl"
-        style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-root) 92%, transparent)" }}>
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eaf5fe] shadow-sm">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/branding/logo-icon.webp" alt="" className="h-full w-full object-cover" />
-        </span>
+        style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-surface) 92%, transparent)" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/branding/logo-opt1-cutout.webp"
+          alt=""
+          className="h-7 w-7 shrink-0 object-contain select-none"
+          style={{ filter: "drop-shadow(0 3px 8px rgba(2, 132, 199, 0.22))" }}
+        />
         <h1 className="text-base font-bold tracking-tight" style={{ color: "var(--text-1)" }}>{ar ? "طبيبي" : "Tabibee"}</h1>
       </header>
 

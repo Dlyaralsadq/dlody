@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSession, getAuthenticatedRedirectPath } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import PatientRegisterForm from "./PatientRegisterForm";
+import AuthShell from "@/components/layout/AuthShell";
 
 export default async function PatientRegisterPage({
   params,
@@ -19,30 +20,27 @@ export default async function PatientRegisterPage({
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "var(--bg-root)" }} dir={ar ? "rtl" : "ltr"}>
-      <div className="relative w-full max-w-[400px]">
-        <div className="text-center mb-8">
-          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-600 to-teal-600 text-3xl shadow-xl">
-            ✨
-          </div>
-          <h1 className="mt-4 text-2xl font-black text-white">
-            {ar ? "حساب مريض جديد" : "Create Patient Account"}
-          </h1>
-          <p className="mt-1 text-sm text-white/40">
-            {ar ? "مجاني — لإدارة مواعيدك بسهولة" : "Free — manage your appointments easily"}
-          </p>
-        </div>
-
-        <div className="card-glass rounded-3xl p-7">
-          <PatientRegisterForm locale={locale} />
-        </div>
-
-        <p className="mt-6 text-center">
-          <Link href={`/${locale}/patient`} className="text-xs text-white/40 hover:text-white/70">
-            {ar ? "← العودة للخريطة" : "← Back to map"}
+    <AuthShell
+      locale={locale}
+      accent="patient"
+      title={ar ? "حساب مريض جديد" : "Create Patient Account"}
+      subtitle={
+        ar
+          ? "سجّل مجاناً لحجز مواعيدك ومتابعة ملفك الطبي بسهولة"
+          : "Free — book appointments and manage your visits effortlessly"
+      }
+      backHref={`/${locale}/patient`}
+      backLabel={ar ? "العودة للخريطة" : "Back to map"}
+      footer={
+        <p className="text-center text-sm text-app-3">
+          {ar ? "لديك حساب مسبقاً؟ " : "Already have an account? "}
+          <Link href={`/${locale}/patient/login`} className="text-cyan-500 hover:underline font-semibold">
+            {ar ? "تسجيل الدخول" : "Sign in"}
           </Link>
         </p>
-      </div>
-    </div>
+      }
+    >
+      <PatientRegisterForm locale={locale} />
+    </AuthShell>
   );
 }
