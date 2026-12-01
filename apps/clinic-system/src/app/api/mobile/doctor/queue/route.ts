@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
           select: { id: true, name: true, nameAr: true, phone: true },
         },
       },
-      orderBy: [{ queueNumber: "asc" }, { date: "asc" }],
+      orderBy: [{ returnedFromTest: "desc" }, { queueNumber: "asc" }, { date: "asc" }],
     });
 
     const dateStr = dateParam ?? now.toISOString().slice(0, 10);

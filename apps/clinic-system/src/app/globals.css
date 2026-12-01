@@ -976,89 +976,88 @@ html[data-platform="desktop"] .force-desktop-flex { display: flex !important; }
   animation: emblemSparkFloat 5.5s ease-in-out 2.1s infinite;
 }
 
-/* ── Welcome Page Unified Logo-Atmosphere Canvas (Light & Dark) ────── */
+/* ── Welcome Page Harmonious Obsidian-Slate & Jewel-Accent System (Light & Dark) ────── */
 .welcome-page-canvas {
-  background-color: #051630;
+  background-color: #070a12;
 }
 [data-theme="light"] .welcome-page-canvas {
-  background-color: #e3f2fe;
+  background-color: #f6f9fd;
 }
 
 .welcome-ambient-backdrop {
   background:
-    radial-gradient(ellipse 72% 58% at 22% 26%, rgba(14, 165, 233, 0.30) 0%, rgba(6, 182, 212, 0.12) 42%, transparent 72%),
-    radial-gradient(ellipse 68% 55% at 82% 72%, rgba(2, 132, 199, 0.24) 0%, rgba(20, 184, 166, 0.08) 45%, transparent 72%),
-    radial-gradient(ellipse 90% 50% at 50% 0%, rgba(56, 189, 248, 0.18) 0%, transparent 65%),
-    linear-gradient(165deg, #04132a 0%, #072247 46%, #051936 100%);
+    radial-gradient(ellipse 46% 42% at 22% 24%, rgba(14, 165, 233, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 44% 40% at 82% 68%, rgba(99, 102, 241, 0.09) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 34% at 50% 96%, rgba(16, 185, 129, 0.06) 0%, transparent 70%),
+    linear-gradient(180deg, #070a12 0%, #0a0f1c 50%, #070a13 100%);
 }
 [data-theme="light"] .welcome-ambient-backdrop {
   background:
-    radial-gradient(ellipse 65% 55% at 50% 32%, rgba(255, 255, 255, 0.92) 0%, rgba(240, 249, 255, 0.55) 45%, transparent 75%),
-    radial-gradient(ellipse 75% 60% at 20% 25%, rgba(125, 211, 252, 0.38) 0%, transparent 68%),
-    radial-gradient(ellipse 75% 60% at 85% 78%, rgba(56, 189, 248, 0.26) 0%, transparent 68%),
-    linear-gradient(165deg, #d8edfe 0%, #eaf6ff 48%, #d6ecfe 100%);
+    radial-gradient(ellipse 52% 44% at 22% 24%, rgba(56, 189, 248, 0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 48% 42% at 82% 68%, rgba(99, 102, 241, 0.07) 0%, transparent 70%),
+    linear-gradient(180deg, #f8fbff 0%, #f2f6fc 52%, #f7faff 100%);
 }
 
 .welcome-header {
-  background: rgba(5, 22, 48, 0.58);
-  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+  background: rgba(9, 13, 24, 0.76);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 [data-theme="light"] .welcome-header {
-  background: rgba(232, 245, 255, 0.68);
-  border-bottom: 1px solid rgba(2, 132, 199, 0.11);
+  background: rgba(255, 255, 255, 0.80);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
 }
 
 .welcome-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.22) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.09) 50%, transparent 100%);
 }
 [data-theme="light"] .welcome-divider {
-  background: linear-gradient(90deg, transparent 0%, rgba(2, 132, 199, 0.16) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.08) 50%, transparent 100%);
 }
 
 .welcome-float-card {
-  background: rgba(7, 28, 58, 0.84);
-  border: 1px solid rgba(56, 189, 248, 0.26);
-  box-shadow: 0 18px 42px rgba(2, 12, 28, 0.42);
+  background: rgba(15, 21, 36, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.50);
 }
 [data-theme="light"] .welcome-float-card {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 18px 40px rgba(2, 105, 180, 0.10);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.09);
 }
 
 .welcome-bento-card {
-  background: rgba(7, 28, 58, 0.52);
-  border: 1px solid rgba(56, 189, 248, 0.16);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(15, 21, 35, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 .welcome-bento-card:hover {
-  background: rgba(10, 36, 72, 0.72);
-  border-color: rgba(56, 189, 248, 0.36);
-  box-shadow: 0 20px 44px rgba(2, 132, 199, 0.20);
+  background: rgba(21, 29, 48, 0.94);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.38);
 }
 [data-theme="light"] .welcome-bento-card {
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow: 0 12px 32px rgba(2, 105, 180, 0.06);
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
 }
 [data-theme="light"] .welcome-bento-card:hover {
-  background: rgba(255, 255, 255, 0.90);
-  border-color: rgba(2, 132, 199, 0.28);
-  box-shadow: 0 20px 44px rgba(2, 132, 199, 0.11);
+  background: #ffffff;
+  border-color: rgba(2, 132, 199, 0.24);
+  box-shadow: 0 20px 42px rgba(15, 23, 42, 0.08);
 }
 
 .welcome-patient-card {
-  background: linear-gradient(145deg, rgba(14, 165, 233, 0.18) 0%, rgba(7, 28, 58, 0.72) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.26);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.09) 0%, rgba(15, 21, 35, 0.88) 55%, rgba(14, 165, 233, 0.07) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 [data-theme="light"] .welcome-patient-card {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(224, 242, 254, 0.82) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 18px 44px rgba(2, 105, 180, 0.08);
+  background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 60%, #f0f9ff 100%);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
 }
 
 /* ── Status dots ───────────────────────────────────────── */

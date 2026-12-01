@@ -371,7 +371,7 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                   <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
                     onClick={() => act(() => callOnHoldPatient(apt.id, doctor.id))} disabled={isPending}>
                     <ArrowRightCircle className="h-3.5 w-3.5" />
-                    {ar ? "استدعاء بعد الفحص" : "Call Back"}
+                    {ar ? "استدعاء بعد الفحص (أولوية بالطابور)" : "Queue Priority After Test"}
                   </Button>
                 </div>
               ))}

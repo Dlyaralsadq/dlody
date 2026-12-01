@@ -34,10 +34,11 @@ export default async function LocaleRootPage({
 
   const ar = locale === "ar";
 
+  // Distinct jewel accent palette — breaks monochrome blue while harmonizing with the brand mark
   const features = [
     {
       icon: MapPin,
-      accent: "#0ea5e9",
+      accent: "#38bdf8", // Sky Cyan
       titleAr: "خريطة الأطباء التفاعلية",
       titleEn: "Interactive Doctors Map",
       descAr:
@@ -47,7 +48,7 @@ export default async function LocaleRootPage({
     },
     {
       icon: CalendarDays,
-      accent: "#06b6d4",
+      accent: "#818cf8", // Soft Indigo-Violet
       titleAr: "حجز فوري ومؤكد للمواعيد",
       titleEn: "Instant Confirmed Booking",
       descAr:
@@ -57,7 +58,7 @@ export default async function LocaleRootPage({
     },
     {
       icon: Bell,
-      accent: "#0284c7",
+      accent: "#f59e0b", // Warm Amber-Gold
       titleAr: "طابور ذكي وتحديثات لحظية",
       titleEn: "Live Smart Queue & Alerts",
       descAr:
@@ -67,7 +68,7 @@ export default async function LocaleRootPage({
     },
     {
       icon: Shield,
-      accent: "#38bdf8",
+      accent: "#10b981", // Emerald Mint
       titleAr: "ملف طبي رقمي لكل طبيب تزوره",
       titleEn: "Per-Doctor Live Medical Files",
       descAr:
@@ -77,7 +78,7 @@ export default async function LocaleRootPage({
     },
     {
       icon: Search,
-      accent: "#14b8a6",
+      accent: "#fb7185", // Warm Coral-Rose
       titleAr: "مجتمع ومحتوى طبي موثوق",
       titleEn: "Verified Medical Community",
       descAr:
@@ -87,7 +88,7 @@ export default async function LocaleRootPage({
     },
     {
       icon: Stethoscope,
-      accent: "#0ea5e9",
+      accent: "#2dd4bf", // Teal-Turquoise
       titleAr: "نظام تشغيل شامل للعيادات",
       titleEn: "Complete Clinic Operating System",
       descAr:
@@ -100,6 +101,8 @@ export default async function LocaleRootPage({
   const steps = [
     {
       num: ar ? "٠١" : "01",
+      gradient: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
+      glow: "rgba(14, 165, 233, 0.26)",
       titleAr: "اختر بوابتك في ثوانٍ",
       titleEn: "Choose Your Portal",
       descAr: "سجّل كمريض للبحث والحجز الفوري، أو كطبيب لتفعيل عيادتك الرقمية المتكاملة.",
@@ -107,6 +110,8 @@ export default async function LocaleRootPage({
     },
     {
       num: ar ? "٠٢" : "02",
+      gradient: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
+      glow: "rgba(99, 102, 241, 0.26)",
       titleAr: "تصفّح الخريطة أو خصّص عيادتك",
       titleEn: "Explore or Configure",
       descAr: "ابحث بالتخصص والمحافظة والمنطقة، أو اضبط مواعيد دوامك وطاقم الاستقبال بمرونة كاملة.",
@@ -114,6 +119,8 @@ export default async function LocaleRootPage({
     },
     {
       num: ar ? "٠٣" : "03",
+      gradient: "linear-gradient(135deg, #059669 0%, #14b8a6 100%)",
+      glow: "rgba(16, 185, 129, 0.26)",
       titleAr: "تجربة رعاية وملف طبي متصل",
       titleEn: "Seamless Connected Care",
       descAr: "من لحظة الحجز والطابور الذكي وحتى إرسال وتحديث ملفك الطبي والوصفات تلقائياً في حسابك.",
@@ -128,16 +135,16 @@ export default async function LocaleRootPage({
       dir={ar ? "rtl" : "ltr"}
     >
       {/* ════════════════════════════════════════════════════════════
-          CONTINUOUS FULL-PAGE LOGO ATMOSPHERE (Zero Seams / Zero Cutoffs)
+          CONTINUOUS OBSIDIAN-VELVET & STUDIO ATMOSPHERE (Zero Cutoffs)
       ════════════════════════════════════════════════════════════ */}
       <div className="welcome-ambient-backdrop pointer-events-none fixed inset-0 z-0" aria-hidden />
 
       {/* ════════════════════════════════════════════════════════════
-          GLOBAL FLAGSHIP HEADER — Seamlessly Blended Glass + Theme Toggle
+          GLOBAL FLAGSHIP HEADER — Crisp Neutral Glass + Theme Toggle
       ════════════════════════════════════════════════════════════ */}
       <header className="welcome-header sticky top-0 z-50 backdrop-blur-2xl">
         <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 py-3">
-          {/* Brand Logo — Floating cleanly with ZERO border or box */}
+          {/* Brand Logo */}
           <Link href={`/${locale}`} className="group flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -145,13 +152,13 @@ export default async function LocaleRootPage({
               alt="Tabibee"
               draggable={false}
               className="h-10 w-10 sm:h-11 sm:w-11 object-contain select-none transition-transform duration-300 group-hover:scale-105"
-              style={{ filter: "drop-shadow(0 6px 14px rgba(2, 132, 199, 0.24))" }}
+              style={{ filter: "drop-shadow(0 6px 14px rgba(14, 165, 233, 0.24))" }}
             />
             <div className="flex flex-col">
               <span className="text-lg sm:text-xl font-black tracking-tight text-app-1 leading-none">
                 {ar ? "طبيبي" : "Tabibee"}
               </span>
-              <span className="text-[10px] font-semibold text-sky-500 mt-0.5 hidden sm:block">
+              <span className="text-[10px] font-semibold text-app-3 mt-0.5 hidden sm:block">
                 {ar ? "المنصة الطبية الرقمية" : "Digital Health Platform"}
               </span>
             </div>
@@ -159,13 +166,13 @@ export default async function LocaleRootPage({
 
           {/* Center Navigation Links (Desktop) */}
           <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-app-2">
-            <a href="#features" className="hover:text-sky-500 transition-colors">
+            <a href="#features" className="hover:text-app-1 transition-colors">
               {ar ? "المميزات" : "Features"}
             </a>
-            <a href="#how-it-works" className="hover:text-sky-500 transition-colors">
+            <a href="#how-it-works" className="hover:text-app-1 transition-colors">
               {ar ? "كيف يعمل" : "How it Works"}
             </a>
-            <a href="#portals" className="hover:text-sky-500 transition-colors">
+            <a href="#portals" className="hover:text-app-1 transition-colors">
               {ar ? "للأطباء والمرضى" : "Portals"}
             </a>
           </nav>
@@ -207,7 +214,7 @@ export default async function LocaleRootPage({
               href={`/${locale}/login`}
               className="welcome-bento-card hidden lg:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-app-1 transition hover:opacity-95"
             >
-              <Stethoscope size={14} className="text-sky-500" />
+              <Stethoscope size={14} className="text-indigo-400" />
               {ar ? "دخول الأطباء" : "Doctor Login"}
             </Link>
 
@@ -215,8 +222,8 @@ export default async function LocaleRootPage({
               href={`/${locale}/patient`}
               className="inline-flex items-center gap-1.5 rounded-xl px-3.5 sm:px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-105"
               style={{
-                background: "linear-gradient(135deg, #0284c7 0%, #0ea5e9 60%, #06b6d4 100%)",
-                boxShadow: "0 6px 18px rgba(2, 132, 199, 0.28)",
+                background: "linear-gradient(135deg, #0284c7 0%, #0ea5e9 60%, #14b8a6 100%)",
+                boxShadow: "0 6px 18px rgba(14, 165, 233, 0.25)",
               }}
             >
               {ar ? "ابدأ الآن" : "Get Started"}
@@ -227,7 +234,7 @@ export default async function LocaleRootPage({
 
       {/* ════════════════════════════════════════════════════════════
           INTERNATIONAL FLAGSHIP HERO SECTION
-          No overflow-hidden clipping — blends seamlessly into the full-page aura
+          High-contrast Slate-Obsidian canvas makes the 3D Emblem pop
       ════════════════════════════════════════════════════════════ */}
       <section className="relative z-10 pt-10 pb-18 sm:pt-14 sm:pb-24 lg:pt-18 lg:pb-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -235,7 +242,7 @@ export default async function LocaleRootPage({
             {/* ── Editorial Copy Column ── */}
             <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-start order-2 lg:order-1">
               <div className="welcome-bento-card inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-app-1 mb-6">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                 {ar
                   ? "المنصة الطبية الرقمية المتكاملة في العراق · ١٨ محافظة"
                   : "Iraq's Connected Digital Healthcare Ecosystem · 18 Governorates"}
@@ -249,7 +256,7 @@ export default async function LocaleRootPage({
                       className="block mt-1.5"
                       style={{
                         background:
-                          "linear-gradient(135deg, #0284c7 0%, #38bdf8 50%, #2dd4bf 100%)",
+                          "linear-gradient(135deg, #38bdf8 0%, #2dd4bf 55%, #818cf8 100%)",
                         WebkitBackgroundClip: "text",
                         WebkitTextFillColor: "transparent",
                         backgroundClip: "text",
@@ -265,7 +272,7 @@ export default async function LocaleRootPage({
                       className="block mt-1.5"
                       style={{
                         background:
-                          "linear-gradient(135deg, #0284c7 0%, #38bdf8 50%, #2dd4bf 100%)",
+                          "linear-gradient(135deg, #38bdf8 0%, #2dd4bf 55%, #818cf8 100%)",
                         WebkitBackgroundClip: "text",
                         WebkitTextFillColor: "transparent",
                         backgroundClip: "text",
@@ -283,15 +290,15 @@ export default async function LocaleRootPage({
                   : "Tabibee connects patients with verified specialists across Iraq through a precision map, instant booking, live smart queue, and automatic per-doctor medical files."}
               </p>
 
-              {/* Dual Primary & Secondary CTAs */}
+              {/* Dual Primary & Secondary CTAs — Distinct Contrast */}
               <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
                 <Link
                   href={`/${locale}/patient`}
                   className="group inline-flex items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-base font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105"
                   style={{
                     background:
-                      "linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #06b6d4 100%)",
-                    boxShadow: "0 14px 34px rgba(2, 132, 199, 0.32)",
+                      "linear-gradient(135deg, #0284c7 0%, #0ea5e9 52%, #10b981 100%)",
+                    boxShadow: "0 14px 34px rgba(14, 165, 233, 0.28)",
                   }}
                 >
                   <User size={19} className="stroke-[2.3]" />
@@ -310,35 +317,39 @@ export default async function LocaleRootPage({
                   href={`/${locale}/login`}
                   className="welcome-bento-card inline-flex items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-base font-bold text-app-1 transition-all duration-200 hover:-translate-y-0.5"
                 >
-                  <Stethoscope size={19} className="text-sky-500" />
+                  <Stethoscope size={19} className="text-indigo-400" />
                   {ar ? "أنا طبيب / موظف عيادة" : "Doctor / Clinic Staff"}
                 </Link>
               </div>
 
-              {/* Trust Metrics Bar */}
+              {/* Trust Metrics Bar with Subtle Semantic Color Accents */}
               <div
                 className="mt-10 pt-8 grid grid-cols-3 gap-6 sm:gap-10 w-full max-w-lg"
-                style={{ borderTop: "1px solid rgba(56, 189, 248, 0.18)" }}
+                style={{ borderTop: "1px solid rgba(148, 163, 184, 0.14)" }}
               >
                 {[
                   {
                     value: ar ? "+٢,٥٠٠" : "2,500+",
                     label: ar ? "طبيب وعيادة" : "Doctors & Clinics",
+                    dot: "#38bdf8",
                   },
                   {
                     value: ar ? "١٨" : "18",
                     label: ar ? "محافظة عراقية" : "Governorates",
+                    dot: "#10b981",
                   },
                   {
                     value: ar ? "٢٤/٧" : "24/7",
                     label: ar ? "حجز وتنبيهات فورية" : "Instant Booking",
+                    dot: "#f59e0b",
                   },
-                ].map(({ value, label }) => (
+                ].map(({ value, label, dot }) => (
                   <div key={label} className="flex flex-col">
                     <span className="text-2xl sm:text-3xl font-black text-app-1 tracking-tight">
                       {value}
                     </span>
-                    <span className="text-xs font-semibold text-app-2 mt-0.5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-app-2 mt-1">
+                      <span className="h-1.5 w-1.5 rounded-full shrink-0" style={{ background: dot }} />
                       {label}
                     </span>
                   </div>
@@ -346,17 +357,16 @@ export default async function LocaleRootPage({
               </div>
             </div>
 
-            {/* ── 3D Brand Sculpture Showcase Column (Generous Breathing Room — Zero Edge Clipping) ── */}
+            {/* ── 3D Brand Sculpture Showcase Column ── */}
             <div className="lg:col-span-5 relative flex items-center justify-center order-1 lg:order-2 py-8 sm:py-12">
               <div className="relative flex items-center justify-center w-full max-w-[460px] py-6 sm:py-8">
-                {/* THE CHOSEN DESIGN #1 LIVING SCULPTURE — Frameless, Blended, Animated */}
                 <LivingBrandEmblem variant="hero" />
 
-                {/* Floating Frosted Glass UI Card 1 — Positioned cleanly inside safe bounds */}
+                {/* Floating Glass Card 1 — Warm Gold Rating + Violet Pulse */}
                 <div className="welcome-float-card hidden sm:flex items-center gap-3 rounded-2xl backdrop-blur-xl px-4 py-3 absolute top-0 start-0 sm:-start-2 z-20">
                   <div
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-                    style={{ background: "linear-gradient(135deg, #0284c7, #06b6d4)" }}
+                    style={{ background: "linear-gradient(135deg, #4f46e5, #0ea5e9)" }}
                   >
                     <Activity size={18} />
                   </div>
@@ -365,7 +375,7 @@ export default async function LocaleRootPage({
                       <span className="text-xs font-extrabold text-app-1">
                         {ar ? "حجز مؤكد فوري" : "Instant Confirmed Slot"}
                       </span>
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-500">
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-400">
                         <Star size={10} className="fill-amber-400 text-amber-400" /> 4.9
                       </span>
                     </div>
@@ -375,16 +385,16 @@ export default async function LocaleRootPage({
                   </div>
                 </div>
 
-                {/* Floating Frosted Glass UI Card 2 — Positioned cleanly inside safe bounds */}
+                {/* Floating Glass Card 2 — Crisp Emerald Live File Indicator */}
                 <div className="welcome-float-card hidden sm:flex items-center gap-3 rounded-2xl backdrop-blur-xl px-4 py-3 absolute bottom-0 end-0 sm:-end-2 z-20">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500 font-black text-sm border border-emerald-500/25">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 font-black text-sm border border-emerald-500/30">
                     #04
                   </div>
                   <div className="text-start">
                     <p className="text-xs font-extrabold text-app-1">
                       {ar ? "ملف طبي وطابور حيّ" : "Live File & Queue"}
                     </p>
-                    <p className="text-[11px] font-medium text-emerald-500 flex items-center gap-1">
+                    <p className="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
                       <Clock size={11} />
                       {ar ? "تحديث فوري من الطبيب" : "Synced automatically"}
                     </p>
@@ -399,12 +409,12 @@ export default async function LocaleRootPage({
       <div className="relative z-10 mx-auto max-w-5xl welcome-divider" />
 
       {/* ════════════════════════════════════════════════════════════
-          BENTO FEATURES GRID — Floating Glass Over Unified Logo Canvas
+          BENTO FEATURES GRID — Neutral Graphite Cards + Multi-Jewel Icons
       ════════════════════════════════════════════════════════════ */}
       <section id="features" className="relative z-10 py-20 sm:py-24 px-5 sm:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-sky-500 bg-sky-500/12 px-3.5 py-1 rounded-full border border-sky-500/25 mb-3">
+            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-emerald-400 bg-emerald-500/10 px-3.5 py-1 rounded-full border border-emerald-500/25 mb-3">
               {ar ? "لماذا طبيبي؟" : "Why Tabibee?"}
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-app-1 tracking-tight">
@@ -428,7 +438,7 @@ export default async function LocaleRootPage({
                 <div
                   className="flex h-13 w-13 items-center justify-center rounded-2xl mb-5 transition-transform duration-300 group-hover:scale-105"
                   style={{
-                    background: `color-mix(in srgb, ${accent} 16%, transparent)`,
+                    background: `color-mix(in srgb, ${accent} 14%, transparent)`,
                     border: `1px solid color-mix(in srgb, ${accent} 28%, transparent)`,
                   }}
                 >
@@ -449,12 +459,12 @@ export default async function LocaleRootPage({
       <div className="relative z-10 mx-auto max-w-5xl welcome-divider" />
 
       {/* ════════════════════════════════════════════════════════════
-          HOW IT WORKS — 3 Seamless Steps
+          HOW IT WORKS — 3 Distinct Jewel-Accented Steps
       ════════════════════════════════════════════════════════════ */}
       <section id="how-it-works" className="relative z-10 py-20 sm:py-24 px-5 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <div className="text-center max-w-xl mx-auto mb-16">
-            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-sky-500 bg-sky-500/12 px-3.5 py-1 rounded-full border border-sky-500/25 mb-3">
+            <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-amber-400 bg-amber-500/10 px-3.5 py-1 rounded-full border border-amber-500/25 mb-3">
               {ar ? "كيف يعمل؟" : "How It Works"}
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-app-1 tracking-tight">
@@ -463,13 +473,13 @@ export default async function LocaleRootPage({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-            {steps.map(({ num, titleAr, titleEn, descAr, descEn }) => (
+            {steps.map(({ num, gradient, glow, titleAr, titleEn, descAr, descEn }) => (
               <div key={num} className="welcome-bento-card relative rounded-3xl p-7">
                 <span
                   className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-base font-black text-white mb-5"
                   style={{
-                    background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
-                    boxShadow: "0 8px 20px rgba(2, 132, 199, 0.24)",
+                    background: gradient,
+                    boxShadow: `0 8px 22px ${glow}`,
                   }}
                 >
                   {num}
@@ -489,14 +499,14 @@ export default async function LocaleRootPage({
       <div className="relative z-10 mx-auto max-w-5xl welcome-divider" />
 
       {/* ════════════════════════════════════════════════════════════
-          FOR PATIENTS & FOR DOCTORS — Flagship Dual Portals
+          FOR PATIENTS (Emerald-Cyan) & FOR DOCTORS (Executive Indigo-Gold)
       ════════════════════════════════════════════════════════════ */}
       <section id="portals" className="relative z-10 py-20 sm:py-24 px-5 sm:px-8">
         <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* For Patients */}
+          {/* For Patients — Emerald & Sky Harmony */}
           <div className="welcome-patient-card rounded-[2rem] p-8 sm:p-10 relative overflow-hidden flex flex-col justify-between">
             <div>
-              <div className="welcome-bento-card inline-flex h-14 w-14 items-center justify-center rounded-2xl text-sky-500 mb-6">
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 mb-6">
                 <User size={26} />
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-app-1 mb-2.5">
@@ -523,7 +533,7 @@ export default async function LocaleRootPage({
                     : "View & download prescriptions, lab scans, and PDF reports",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3 text-sm font-medium text-app-1">
-                    <CheckCircle2 size={18} className="text-sky-500 shrink-0 mt-0.5" />
+                    <CheckCircle2 size={18} className="text-emerald-400 shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -535,8 +545,8 @@ export default async function LocaleRootPage({
                 href={`/${locale}/patient`}
                 className="inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-sm font-bold text-white transition hover:brightness-105"
                 style={{
-                  background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
-                  boxShadow: "0 10px 24px rgba(2, 132, 199, 0.25)",
+                  background: "linear-gradient(135deg, #059669 0%, #0ea5e9 100%)",
+                  boxShadow: "0 10px 24px rgba(16, 185, 129, 0.24)",
                 }}
               >
                 {ar ? "دخول بوابة المرضى" : "Explore Patient Portal"}
@@ -545,28 +555,33 @@ export default async function LocaleRootPage({
             </div>
           </div>
 
-          {/* For Doctors & Clinics — Executive Royal Sapphire Card */}
+          {/* For Doctors & Clinics — Executive Royal Indigo & Warm Amber-Champagne Card */}
           <div
-            className="theme-fixed-dark rounded-[2rem] p-8 sm:p-10 relative overflow-hidden text-white flex flex-col justify-between border border-sky-400/20"
+            className="theme-fixed-dark rounded-[2rem] p-8 sm:p-10 relative overflow-hidden text-white flex flex-col justify-between border border-indigo-400/25"
             style={{
               background:
-                "linear-gradient(145deg, rgba(6, 25, 54, 0.92) 0%, rgba(11, 41, 84, 0.90) 55%, rgba(12, 59, 110, 0.90) 100%)",
-              boxShadow: "0 24px 60px rgba(4, 18, 40, 0.28)",
+                "linear-gradient(145deg, #11152c 0%, #171d3c 55%, #121a33 100%)",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.36)",
             }}
           >
             <div
               className="pointer-events-none absolute -top-20 -end-20 h-64 w-64 rounded-full blur-3xl"
-              style={{ background: "rgba(56, 189, 248, 0.20)" }}
+              style={{ background: "rgba(129, 140, 248, 0.20)" }}
+              aria-hidden
+            />
+            <div
+              className="pointer-events-none absolute -bottom-24 -start-16 h-56 w-56 rounded-full blur-3xl"
+              style={{ background: "rgba(245, 158, 11, 0.12)" }}
               aria-hidden
             />
             <div className="relative">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-cyan-300 border border-white/15 mb-6">
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 mb-6">
                 <Stethoscope size={26} />
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-white mb-2.5">
                 {ar ? "للأطباء والعيادات" : "For Doctors & Clinics"}
               </h3>
-              <p className="text-sm sm:text-base text-sky-100/80 mb-7">
+              <p className="text-sm sm:text-base text-slate-300 mb-7">
                 {ar
                   ? "نظام متكامل لإدارة عيادتك باحترافية وتوسيع حضورك الرقمي أمام المرضى."
                   : "An executive operating system to run your clinic smoothly and grow your practice."}
@@ -586,8 +601,8 @@ export default async function LocaleRootPage({
                     ? "أرشيف كامل للزيارات وتقارير مالية وإحصائيات دقيقة"
                     : "Complete visit archive, financial reports, and performance insights",
                 ].map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-sm font-medium text-sky-50/90">
-                    <CheckCircle2 size={18} className="text-cyan-300 shrink-0 mt-0.5" />
+                  <li key={item} className="flex items-start gap-3 text-sm font-medium text-slate-100">
+                    <CheckCircle2 size={18} className="text-amber-400 shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -599,7 +614,8 @@ export default async function LocaleRootPage({
                 href={`/${locale}/register`}
                 className="inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-sm font-bold text-slate-950 transition hover:brightness-105"
                 style={{
-                  background: "linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%)",
+                  background: "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)",
+                  boxShadow: "0 10px 24px rgba(245, 158, 11, 0.25)",
                 }}
               >
                 {ar ? "سجّل عيادتك الآن" : "Register Your Clinic"}
@@ -607,7 +623,7 @@ export default async function LocaleRootPage({
               </Link>
               <Link
                 href={`/${locale}/login`}
-                className="inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white bg-white/10 hover:bg-white/15 border border-white/15 transition"
+                className="inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold text-white bg-white/8 hover:bg-white/14 border border-white/14 transition"
               >
                 {ar ? "تسجيل الدخول" : "Staff Sign In"}
               </Link>
@@ -639,8 +655,8 @@ export default async function LocaleRootPage({
               href={`/${locale}/patient`}
               className="inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-3.5 text-sm font-bold text-white transition hover:brightness-105"
               style={{
-                background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
-                boxShadow: "0 10px 26px rgba(2, 132, 199, 0.26)",
+                background: "linear-gradient(135deg, #0284c7 0%, #10b981 100%)",
+                boxShadow: "0 10px 26px rgba(14, 165, 233, 0.24)",
               }}
             >
               <User size={17} />
@@ -650,7 +666,7 @@ export default async function LocaleRootPage({
               href={`/${locale}/login`}
               className="welcome-bento-card inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-3.5 text-sm font-bold text-app-1 transition"
             >
-              <Stethoscope size={17} className="text-sky-500" />
+              <Stethoscope size={17} className="text-indigo-400" />
               {ar ? "دخول الطاقم الطبي" : "Medical Staff Login"}
             </Link>
           </div>
@@ -669,22 +685,22 @@ export default async function LocaleRootPage({
             <span className="text-sm font-black text-app-1">
               {ar ? "طبيبي" : "Tabibee"}
             </span>
-            <span className="text-xs text-app-2">
+            <span className="text-xs text-app-3">
               &copy; 2026 · {ar ? "جميع الحقوق محفوظة" : "All rights reserved"}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-app-2">
-            <Link href="/ar" className="hover:text-sky-500 transition">
+            <Link href="/ar" className="hover:text-app-1 transition">
               العربية
             </Link>
-            <Link href="/en" className="hover:text-sky-500 transition">
+            <Link href="/en" className="hover:text-app-1 transition">
               English
             </Link>
-            <Link href={`/${locale}/patient`} className="hover:text-sky-500 transition">
+            <Link href={`/${locale}/patient`} className="hover:text-app-1 transition">
               {ar ? "بوابة المريض" : "Patient Portal"}
             </Link>
-            <Link href={`/${locale}/login`} className="hover:text-sky-500 transition">
+            <Link href={`/${locale}/login`} className="hover:text-app-1 transition">
               {ar ? "دخول الأطباء" : "Doctor Login"}
             </Link>
           </div>

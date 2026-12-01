@@ -12,6 +12,7 @@ import {
   FlaskConical,
   Users,
   Sparkles,
+  BellRing,
 } from "lucide-react";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import LivingBrandEmblem from "@/components/ui/LivingBrandEmblem";
@@ -182,6 +183,7 @@ export default function WaitingRoomDisplay({
 
   const activeCalled = roomData.called;
   const activeWithDoc = roomData.withDoctor;
+  const isCalling = Boolean(activeCalled);
   const currentActive = activeCalled ?? activeWithDoc ?? null;
   const onHold = roomData.onHold ?? [];
   const nextInLine = roomData.waiting[0] ?? null;
@@ -230,50 +232,105 @@ export default function WaitingRoomDisplay({
 
   const isLight = screenTheme === "light";
 
-  // Seamless logo-atmosphere color palette (matches Welcome Page in both Light & Dark)
-  const canvasStyle = isLight
-    ? {
-        background:
-          "radial-gradient(ellipse 68% 58% at 50% 38%, rgba(255, 255, 255, 0.94) 0%, rgba(235, 248, 255, 0.65) 48%, transparent 76%), radial-gradient(ellipse 80% 60% at 18% 22%, rgba(125, 211, 252, 0.42) 0%, transparent 68%), radial-gradient(ellipse 80% 60% at 85% 80%, rgba(56, 189, 248, 0.30) 0%, transparent 68%), linear-gradient(165deg, #d7edfe 0%, #eaf6ff 48%, #d5ecfe 100%)",
-      }
-    : {
-        background:
-          "radial-gradient(ellipse 72% 58% at 50% 42%, rgba(14, 165, 233, 0.26) 0%, rgba(6, 182, 212, 0.10) 45%, transparent 74%), radial-gradient(ellipse 70% 55% at 15% 20%, rgba(2, 132, 199, 0.22) 0%, transparent 68%), radial-gradient(ellipse 70% 55% at 85% 82%, rgba(20, 184, 166, 0.14) 0%, transparent 68%), linear-gradient(165deg, #04132a 0%, #072247 48%, #051834 100%)",
-      };
+  /**
+   * FULL-SCREEN COLOR TRANSFORMATION:
+   * - When `isCalling` is TRUE (patient is being called to enter), the entire screen shifts
+   *   into a vivid Emerald-Jade Call Alert atmosphere.
+   * - As soon as the patient enters the doctor's room (`isCalling` becomes FALSE), the screen
+   *   smoothly returns to its calm natural Obsidian-Midnight (Dark) or Pearl-Sky (Light) palette.
+   */
+  const canvasStyle = isCalling
+    ? isLight
+      ? {
+          background:
+            "radial-gradient(ellipse 72% 60% at 50% 42%, rgba(16, 185, 129, 0.30) 0%, rgba(209, 250, 229, 0.85) 52%, transparent 82%), linear-gradient(165deg, #c2f5df 0%, #e1fcef 48%, #bbf0d9 100%)",
+        }
+      : {
+          background:
+            "radial-gradient(ellipse 74% 62% at 50% 42%, rgba(16, 185, 129, 0.36) 0%, rgba(20, 184, 166, 0.16) 48%, transparent 78%), linear-gradient(165deg, #03221a 0%, #063b2d 48%, #04281f 100%)",
+        }
+    : isLight
+      ? {
+          background:
+            "radial-gradient(ellipse 56% 48% at 50% 38%, rgba(56, 189, 248, 0.15) 0%, transparent 72%), linear-gradient(180deg, #f8fbff 0%, #eef5fc 52%, #f5f9ff 100%)",
+        }
+      : {
+          background:
+            "radial-gradient(ellipse 54% 46% at 50% 40%, rgba(14, 165, 233, 0.15) 0%, transparent 70%), linear-gradient(180deg, #070a12 0%, #0b1120 52%, #070a14 100%)",
+        };
 
-  const glassSurface = isLight
-    ? "rgba(255, 255, 255, 0.72)"
-    : "rgba(7, 26, 54, 0.62)";
-  const glassElevated = isLight
-    ? "rgba(255, 255, 255, 0.86)"
-    : "rgba(8, 30, 62, 0.76)";
-  const glassSubtle = isLight
-    ? "rgba(255, 255, 255, 0.56)"
-    : "rgba(255, 255, 255, 0.05)";
-  const borderCol = isLight
-    ? "rgba(2, 132, 199, 0.15)"
-    : "rgba(56, 189, 248, 0.20)";
-  const textPrimary = isLight ? "#0c1e35" : "#f8fafc";
-  const textSecondary = isLight ? "#3b5875" : "#bae6fd";
-  const textMuted = isLight ? "#64829e" : "#7dd3fc";
+  const glassSurface = isCalling
+    ? isLight
+      ? "rgba(255, 255, 255, 0.80)"
+      : "rgba(5, 42, 33, 0.72)"
+    : isLight
+      ? "rgba(255, 255, 255, 0.84)"
+      : "rgba(14, 20, 35, 0.76)";
+
+  const glassElevated = isCalling
+    ? isLight
+      ? "rgba(255, 255, 255, 0.94)"
+      : "rgba(6, 52, 40, 0.86)"
+    : isLight
+      ? "rgba(255, 255, 255, 0.92)"
+      : "rgba(16, 23, 40, 0.86)";
+
+  const glassSubtle = isCalling
+    ? isLight
+      ? "rgba(16, 185, 129, 0.09)"
+      : "rgba(16, 185, 129, 0.12)"
+    : isLight
+      ? "rgba(15, 23, 42, 0.035)"
+      : "rgba(255, 255, 255, 0.05)";
+
+  const borderCol = isCalling
+    ? isLight
+      ? "rgba(5, 150, 105, 0.30)"
+      : "rgba(52, 211, 153, 0.35)"
+    : isLight
+      ? "rgba(15, 23, 42, 0.08)"
+      : "rgba(255, 255, 255, 0.09)";
+
+  const textPrimary = isLight ? "#0f172a" : "#f8fafc";
+  const textSecondary = isCalling
+    ? isLight
+      ? "#065f46"
+      : "#a7f3d0"
+    : isLight
+      ? "#475569"
+      : "#94a3b8";
 
   return (
     <div
-      className={`relative min-h-screen flex flex-col justify-between overflow-hidden select-none transition-colors duration-500 ${
+      className={`relative min-h-screen flex flex-col justify-between overflow-hidden select-none transition-all duration-700 ${
         isLight ? "" : "theme-fixed-dark"
       }`}
       style={{ ...canvasStyle, color: textPrimary }}
       dir={ar ? "rtl" : "ltr"}
     >
+      {/* Pulsing Full-Perimeter Glow Ring During Active Call */}
+      {isCalling && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 z-0 animate-pulse"
+          style={{
+            boxShadow: isLight
+              ? "inset 0 0 90px rgba(16, 185, 129, 0.28)"
+              : "inset 0 0 110px rgba(16, 185, 129, 0.34)",
+          }}
+        />
+      )}
+
       {/* ════════════════════════════════════════════════════════════
-          ANIMATED LIVING 3D LOGO IN THE BACKGROUND (Just like Welcome Page!)
+          ANIMATED LIVING 3D LOGO IN THE BACKGROUND
           Levitating 3D heart/infinity + live travelling ECG wave + breathing aura
       ════════════════════════════════════════════════════════════ */}
       <div
-        className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden transition-opacity duration-700"
+        className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden transition-all duration-700"
         style={{
-          opacity: currentActive ? (isLight ? 0.26 : 0.30) : 0.96,
+          opacity: currentActive ? (isLight ? 0.22 : 0.28) : 0.96,
           transform: currentActive ? "translateY(-4%)" : "translateY(-6%)",
+          filter: isCalling ? "hue-rotate(-28deg) saturate(1.15)" : "none",
         }}
         aria-hidden
       >
@@ -285,13 +342,13 @@ export default function WaitingRoomDisplay({
       ════════════════════════════════════════════════════════════ */}
       <header className="relative z-10 px-4 sm:px-8 pt-4 sm:pt-5">
         <div
-          className="mx-auto max-w-[1680px] flex items-center justify-between gap-4 px-5 sm:px-7 h-18 sm:h-20 rounded-2xl backdrop-blur-2xl"
+          className="mx-auto max-w-[1680px] flex items-center justify-between gap-4 px-5 sm:px-7 h-18 sm:h-20 rounded-2xl backdrop-blur-2xl transition-all duration-700"
           style={{
             background: glassSurface,
             border: `1px solid ${borderCol}`,
             boxShadow: isLight
-              ? "0 10px 30px rgba(2, 105, 180, 0.06)"
-              : "0 12px 34px rgba(2, 10, 24, 0.35)",
+              ? "0 10px 30px rgba(15, 23, 42, 0.05)"
+              : "0 12px 34px rgba(0, 0, 0, 0.35)",
           }}
         >
           {/* Doctor Identity */}
@@ -309,29 +366,44 @@ export default function WaitingRoomDisplay({
               >
                 {ar ? doctor.nameAr : doctor.name}
               </h1>
-              <p className="text-xs sm:text-sm font-bold text-sky-500 truncate">
+              <p
+                className={`text-xs sm:text-sm font-bold truncate ${
+                  isCalling ? "text-emerald-500" : "text-sky-500"
+                }`}
+              >
                 {ar ? doctor.specialty?.nameAr : doctor.specialty?.name}
               </p>
             </div>
           </div>
 
-          {/* Center Brand Signature */}
+          {/* Center Brand Signature / Live Call Pill */}
           <div className="hidden lg:flex items-center gap-2.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/branding/logo-opt1-cutout.webp"
-              alt="Tabibee"
-              draggable={false}
-              className="h-9 w-9 object-contain"
-            />
-            <div className="flex flex-col">
-              <span className="text-sm font-black tracking-tight leading-none" style={{ color: textPrimary }}>
-                {ar ? "طبيبي" : "Tabibee"}
-              </span>
-              <span className="text-[10px] font-semibold text-sky-500 mt-0.5">
-                {ar ? "شاشة الانتظار الذكية" : "Smart Waiting Display"}
-              </span>
-            </div>
+            {isCalling ? (
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-1.5 text-white shadow-lg shadow-emerald-500/30 animate-pulse">
+                <BellRing className="h-4 w-4" />
+                <span className="text-xs font-black tracking-wide">
+                  {ar ? "جاري نداء المراجع الآن" : "Calling Patient Now"}
+                </span>
+              </div>
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/branding/logo-opt1-cutout.webp"
+                  alt="Tabibee"
+                  draggable={false}
+                  className="h-9 w-9 object-contain"
+                />
+                <div className="flex flex-col">
+                  <span className="text-sm font-black tracking-tight leading-none" style={{ color: textPrimary }}>
+                    {ar ? "طبيبي" : "Tabibee"}
+                  </span>
+                  <span className="text-[10px] font-semibold text-sky-500 mt-0.5">
+                    {ar ? "شاشة الانتظار الذكية" : "Smart Waiting Display"}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Live Clock & Display Controls */}
@@ -363,9 +435,9 @@ export default function WaitingRoomDisplay({
                 title={ar ? "صوت التنبيه" : "Alert Chime"}
                 className="flex h-9 w-9 items-center justify-center rounded-xl transition hover:scale-105"
                 style={{
-                  background: soundEnabled ? "rgba(14, 165, 233, 0.18)" : glassSubtle,
-                  color: soundEnabled ? "#0ea5e9" : textSecondary,
-                  border: `1px solid ${soundEnabled ? "rgba(14, 165, 233, 0.35)" : borderCol}`,
+                  background: soundEnabled ? "rgba(16, 185, 129, 0.16)" : glassSubtle,
+                  color: soundEnabled ? "#10b981" : textSecondary,
+                  border: `1px solid ${soundEnabled ? "rgba(16, 185, 129, 0.35)" : borderCol}`,
                 }}
               >
                 {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
@@ -409,17 +481,17 @@ export default function WaitingRoomDisplay({
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 py-5">
         {currentActive ? (
           <div
-            className="w-full max-w-5xl rounded-[2.25rem] backdrop-blur-xl px-6 py-7 sm:px-10 sm:py-9 transition-all duration-500"
+            className="w-full max-w-5xl rounded-[2.25rem] backdrop-blur-xl px-6 py-7 sm:px-10 sm:py-9 transition-all duration-700"
             style={{
               background: glassElevated,
-              border: activeCalled
-                ? "2px solid #0ea5e9"
+              border: isCalling
+                ? "2px solid #10b981"
                 : `1px solid ${borderCol}`,
-              boxShadow: activeCalled
-                ? "0 24px 64px rgba(14, 165, 233, 0.24)"
+              boxShadow: isCalling
+                ? "0 28px 72px rgba(16, 185, 129, 0.30)"
                 : isLight
-                  ? "0 20px 50px rgba(2, 105, 180, 0.09)"
-                  : "0 24px 60px rgba(2, 10, 24, 0.45)",
+                  ? "0 20px 50px rgba(15, 23, 42, 0.08)"
+                  : "0 24px 60px rgba(0, 0, 0, 0.45)",
             }}
           >
             <div className="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-10">
@@ -427,26 +499,26 @@ export default function WaitingRoomDisplay({
               <div className="flex flex-col items-center justify-center shrink-0">
                 <span
                   className="text-[11px] font-extrabold uppercase tracking-wider mb-2"
-                  style={{ color: activeCalled ? "#0ea5e9" : textMuted }}
+                  style={{ color: isCalling ? "#10b981" : textSecondary }}
                 >
-                  {activeCalled
+                  {isCalling
                     ? ar ? "رقم النداء" : "Calling Ticket"
                     : ar ? "الدور الحالي" : "Current Ticket"}
                 </span>
                 <div
                   dir="ltr"
-                  className={`flex h-28 min-w-[7.5rem] sm:h-34 sm:min-w-[9rem] px-5 items-center justify-center rounded-3xl text-5xl sm:text-7xl font-black tabular-nums leading-none ${
-                    activeCalled ? "animate-pulse" : ""
+                  className={`flex h-28 min-w-[7.5rem] sm:h-34 sm:min-w-[9rem] px-5 items-center justify-center rounded-3xl text-5xl sm:text-7xl font-black tabular-nums leading-none transition-all duration-700 ${
+                    isCalling ? "animate-pulse" : ""
                   }`}
                   style={{
-                    background: activeCalled
-                      ? "linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #06b6d4 100%)"
+                    background: isCalling
+                      ? "linear-gradient(135deg, #059669 0%, #10b981 55%, #14b8a6 100%)"
                       : isLight
-                        ? "rgba(16, 185, 129, 0.12)"
-                        : "rgba(16, 185, 129, 0.18)",
-                    color: activeCalled ? "#ffffff" : "#10b981",
-                    boxShadow: activeCalled
-                      ? "0 16px 36px rgba(14, 165, 233, 0.34)"
+                        ? "rgba(2, 132, 199, 0.10)"
+                        : "rgba(14, 165, 233, 0.16)",
+                    color: isCalling ? "#ffffff" : "#0ea5e9",
+                    boxShadow: isCalling
+                      ? "0 18px 40px rgba(16, 185, 129, 0.40)"
                       : "none",
                   }}
                 >
@@ -462,29 +534,30 @@ export default function WaitingRoomDisplay({
 
               {/* Patient Name & Status */}
               <div className="flex-1 min-w-0 text-center md:text-start">
-                <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 mb-3"
+                <div
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-3 transition-colors duration-700"
                   style={{
-                    background: activeCalled
-                      ? "rgba(14, 165, 233, 0.14)"
-                      : "rgba(16, 185, 129, 0.14)",
+                    background: isCalling
+                      ? "rgba(16, 185, 129, 0.18)"
+                      : "rgba(14, 165, 233, 0.14)",
                   }}
                 >
                   <span className="relative flex h-2.5 w-2.5">
-                    {activeCalled && (
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
+                    {isCalling && (
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
                     )}
                     <span
                       className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
-                        activeCalled ? "bg-sky-500" : "bg-emerald-500"
+                        isCalling ? "bg-emerald-500" : "bg-sky-500"
                       }`}
                     />
                   </span>
                   <span
                     className={`text-xs sm:text-sm font-extrabold ${
-                      activeCalled ? "text-sky-500" : "text-emerald-500"
+                      isCalling ? "text-emerald-500" : "text-sky-500"
                     }`}
                   >
-                    {activeCalled
+                    {isCalling
                       ? ar
                         ? "نداء الآن — تفضّل بالدخول إلى حجرة الطبيب"
                         : "Now Calling — Please Enter Doctor's Room"
@@ -524,7 +597,12 @@ export default function WaitingRoomDisplay({
                   <p className="text-[11px] font-bold mb-1" style={{ color: textSecondary }}>
                     {ar ? "المستعد التالي" : "Up Next"}
                   </p>
-                  <p className="text-lg font-black text-sky-500 tabular-nums" dir="ltr">
+                  <p
+                    className={`text-lg font-black tabular-nums ${
+                      isCalling ? "text-emerald-500" : "text-sky-500"
+                    }`}
+                    dir="ltr"
+                  >
                     #{padQueue(nextInLine.queueNumber)}
                   </p>
                   <p
@@ -553,8 +631,8 @@ export default function WaitingRoomDisplay({
               </p>
               <p className="text-sm sm:text-base font-semibold" style={{ color: textPrimary }}>
                 {ar
-                  ? "سيظهر رقم الدور واسم المراجع هنا مع تنبيه صوتي فور النداء"
-                  : "Your ticket number and name will appear here with a chime when called"}
+                  ? "سيظهر رقم الدور واسم المراجع هنا مع تنبيه صوتي وتغيّر لون الشاشة فور النداء"
+                  : "Ticket number and name will appear here with a chime and visual alert when called"}
               </p>
             </div>
           </div>
@@ -563,31 +641,32 @@ export default function WaitingRoomDisplay({
 
       {/* ════════════════════════════════════════════════════════════
           TIER 3 — BOTTOM HORIZONTAL QUEUE RIBBON / DOCK
-          Clean widescreen strip instead of a side column
       ════════════════════════════════════════════════════════════ */}
       <section className="relative z-10 px-4 sm:px-8 pb-4 sm:pb-6">
         <div
-          className="mx-auto max-w-[1680px] rounded-3xl backdrop-blur-2xl px-5 sm:px-7 py-4 sm:py-5"
+          className="mx-auto max-w-[1680px] rounded-3xl backdrop-blur-2xl px-5 sm:px-7 py-4 sm:py-5 transition-all duration-700"
           style={{
             background: glassSurface,
             border: `1px solid ${borderCol}`,
             boxShadow: isLight
-              ? "0 12px 32px rgba(2, 105, 180, 0.06)"
-              : "0 16px 40px rgba(2, 10, 24, 0.38)",
+              ? "0 12px 32px rgba(15, 23, 42, 0.05)"
+              : "0 16px 40px rgba(0, 0, 0, 0.38)",
           }}
         >
           {/* Dock Header + On-Hold External Test Strip */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
             <div className="flex items-center gap-2.5">
-              <Users className="h-4 w-4 text-sky-500" />
+              <Users className={`h-4 w-4 ${isCalling ? "text-emerald-500" : "text-sky-500"}`} />
               <h3 className="text-sm sm:text-base font-black" style={{ color: textPrimary }}>
                 {ar ? "طابور الانتظار القادم" : "Upcoming Waiting Queue"}
               </h3>
               <span
                 className="rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums"
                 style={{
-                  background: "rgba(14, 165, 233, 0.15)",
-                  color: "#0ea5e9",
+                  background: isCalling
+                    ? "rgba(16, 185, 129, 0.16)"
+                    : "rgba(14, 165, 233, 0.15)",
+                  color: isCalling ? "#10b981" : "#0ea5e9",
                 }}
               >
                 {roomData.waiting.length}
@@ -599,7 +678,7 @@ export default function WaitingRoomDisplay({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-500">
                   <FlaskConical className="h-3.5 w-3.5" />
-                  {ar ? "في الفحص (الأولوية محفوظة):" : "In Test (Priority Kept):"}
+                  {ar ? "في الفحص الخارجي:" : "In External Test:"}
                 </span>
                 {onHold.map((apt) => (
                   <span
@@ -641,14 +720,18 @@ export default function WaitingRoomDisplay({
                     key={apt.id}
                     className="flex items-center gap-3 rounded-2xl px-3.5 py-3 transition"
                     style={{
-                      background: isNext
-                        ? isLight
-                          ? "rgba(2, 132, 199, 0.10)"
-                          : "rgba(14, 165, 233, 0.16)"
-                        : glassSubtle,
-                      border: isNext
-                        ? "1px solid rgba(14, 165, 233, 0.38)"
-                        : `1px solid ${borderCol}`,
+                      background: isReturning
+                        ? "rgba(16, 185, 129, 0.13)"
+                        : isNext
+                          ? isLight
+                            ? "rgba(2, 132, 199, 0.08)"
+                            : "rgba(14, 165, 233, 0.14)"
+                          : glassSubtle,
+                      border: isReturning
+                        ? "1px solid rgba(16, 185, 129, 0.36)"
+                        : isNext
+                          ? "1px solid rgba(14, 165, 233, 0.36)"
+                          : `1px solid ${borderCol}`,
                     }}
                   >
                     <span
@@ -656,17 +739,13 @@ export default function WaitingRoomDisplay({
                       className="flex h-10 min-w-[2.6rem] px-2 shrink-0 items-center justify-center rounded-xl text-sm font-black tabular-nums"
                       style={{
                         background: isReturning
-                          ? "rgba(16, 185, 129, 0.18)"
+                          ? "linear-gradient(135deg, #059669, #10b981)"
                           : isNext
                             ? "linear-gradient(135deg, #0284c7, #06b6d4)"
                             : isLight
-                              ? "rgba(2, 132, 199, 0.08)"
+                              ? "rgba(15, 23, 42, 0.06)"
                               : "rgba(255, 255, 255, 0.07)",
-                        color: isReturning
-                          ? "#10b981"
-                          : isNext
-                            ? "#ffffff"
-                            : textPrimary,
+                        color: isReturning || isNext ? "#ffffff" : textPrimary,
                       }}
                     >
                       {padQueue(apt.queueNumber)}
@@ -691,8 +770,8 @@ export default function WaitingRoomDisplay({
                       >
                         {isReturning
                           ? ar
-                            ? "عاد من الفحص"
-                            : "Returned"
+                            ? "أولوية بعد الفحص"
+                            : "Priority After Test"
                           : isNext
                             ? ar
                               ? "الدور التالي"

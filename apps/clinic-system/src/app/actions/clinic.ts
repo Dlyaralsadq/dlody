@@ -347,7 +347,7 @@ export async function getWaitingRoomData(doctorId: string) {
   const appointments = await prisma.appointment.findMany({
     where: { doctorId, status: { not: "completed" } },
     include: { patient: true },
-    orderBy: [{ queueNumber: "asc" }, { date: "asc" }],
+    orderBy: [{ returnedFromTest: "desc" }, { queueNumber: "asc" }, { date: "asc" }],
   });
 
   const waiting    = appointments.filter(a => a.arrivalStatus === "arrived");
@@ -430,7 +430,7 @@ export async function getTodaySyncedQueue(doctorId: string) {
   return prisma.appointment.findMany({
     where: { doctorId, status: { notIn: ["completed", "deleted"] } },
     include: { patient: true },
-    orderBy: [{ queueNumber: "asc" }, { date: "asc" }],
+    orderBy: [{ returnedFromTest: "desc" }, { queueNumber: "asc" }, { date: "asc" }],
   });
 }
 
@@ -474,40 +474,34 @@ export async function holdPatientForTest(appointmentId: string, doctorId: string
 }
 
 export async function patientReturnedFromTest(appointmentId: string, doctorId: string) {
-  const apt = await prisma.appointment.findFirst({ where: { id: appointmentId, doctorId, arrivalStatus: "on_hold" } });
+  const apt = await prisma.appointment.findFirst({
+    where: { id: appointmentId, doctorId, arrivalStatus: "on_hold" },
+  });
   if (!apt) return { success: false };
 
-  // Find minimum queue number of current waiting patients to place before them
-  const start = new Date(); start.setHours(0, 0, 0, 0);
-  const end = new Date(); end.setHours(23, 59, 59, 999);
-
-  const firstWaiting = await prisma.appointment.findFirst({
-    where: { doctorId, date: { gte: start, lte: end }, arrivalStatus: "arrived" },
-    orderBy: { queueNumber: "asc" },
-  });
-
-  // Priority: place before the first waiting patient (use a lower queue number)
-  // If nobody waiting, get next number after current max
-  let priorityQueue: number;
-  if (firstWaiting?.queueNumber && firstWaiting.queueNumber > 1) {
-    // Shift all current waiting patients up by 1, then take the first waiting slot
-    await prisma.appointment.updateMany({
-      where: { doctorId, date: { gte: start, lte: end }, arrivalStatus: "arrived" },
-      data: { queueNumber: { increment: 1 } },
-    });
-    priorityQueue = firstWaiting.queueNumber; // now the slot is free
-  } else {
-    // No one waiting or queue is at 1; find next available number
+  let queueNum = apt.queueNumber;
+  if (queueNum == null) {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
     const maxQueue = await prisma.appointment.aggregate({
       where: { doctorId, date: { gte: start, lte: end }, queueNumber: { not: null } },
       _max: { queueNumber: true },
     });
-    priorityQueue = (maxQueue._max.queueNumber ?? 0) + 1;
+    queueNum = (maxQueue._max.queueNumber ?? 0) + 1;
   }
 
+  // Place patient back into waiting queue with top priority (returnedFromTest: true)
+  // without interrupting any active consultation or triggering an immediate call.
   await prisma.appointment.update({
     where: { id: appointmentId },
-    data: { arrivalStatus: "arrived", holdReason: null, queueNumber: priorityQueue, returnedFromTest: true },
+    data: {
+      arrivalStatus: "arrived",
+      holdReason: null,
+      queueNumber: queueNum,
+      returnedFromTest: true,
+    },
   });
 
   revalidatePath("/[locale]/doctor", "page");
@@ -517,29 +511,9 @@ export async function patientReturnedFromTest(appointmentId: string, doctorId: s
 }
 
 export async function callOnHoldPatient(appointmentId: string, doctorId: string) {
-  const finishing = await prisma.appointment.findMany({
-    where: { doctorId, arrivalStatus: { in: ["with_doctor", "called"] } },
-    select: { patientId: true },
-  });
-  // Mark current with_doctor or called as done first
-  await prisma.appointment.updateMany({
-    where: { doctorId, arrivalStatus: { in: ["with_doctor", "called"] } },
-    data: { arrivalStatus: "done", status: "completed", completedAt: new Date() },
-  });
-  for (const f of finishing) {
-    await syncPatientChartToPatientAccount(f.patientId);
-  }
-
-  // Set on_hold patient to called directly
-  await prisma.appointment.update({
-    where: { id: appointmentId },
-    data: { arrivalStatus: "called", holdReason: null, returnedFromTest: true },
-  });
-
-  revalidatePath("/[locale]/doctor", "page");
-  revalidatePath("/[locale]/secretary", "page");
-  revalidatePath("/[locale]/waiting", "page");
-  return { success: true };
+  // Doctor requested priority in queue after external test — place at the top of
+  // the waiting queue (do NOT immediately call or end the current patient's session).
+  return patientReturnedFromTest(appointmentId, doctorId);
 }
 
 // ── Secretary: Delete/Edit appointments with audit ──────────────
