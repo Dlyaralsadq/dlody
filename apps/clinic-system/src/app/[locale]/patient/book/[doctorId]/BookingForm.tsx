@@ -278,9 +278,20 @@ export default function BookingForm({
         <div className="rounded-xl border border-white/8 p-4 space-y-1 text-xs" style={{ background: "var(--bg-surface)" }}>
           <p className="font-semibold mb-2" style={{ color: "var(--text-2)" }}>{ar ? "بياناتك" : "Your info"}</p>
           <p style={{ color: "var(--text-2)" }}><User size={12} className="inline me-1" />{profile.name}</p>
-          <p dir="ltr" style={{ color: "var(--text-2)" }}><Phone size={12} className="inline me-1" />{profile.phone}</p>
+          {profile.phone && (
+            <p dir="ltr" style={{ color: "var(--text-2)" }}><Phone size={12} className="inline me-1" />{profile.phone}</p>
+          )}
           {profile.age  != null && <p style={{ color: "var(--text-3)" }}>{ar ? "العمر:" : "Age:"} {profile.age}</p>}
-          {profile.gender     && <p style={{ color: "var(--text-3)" }}>{ar ? "الجنس:" : "Gender:"} {profile.gender}</p>}
+          {profile.gender && (
+            <p style={{ color: "var(--text-3)" }}>
+              {ar ? "الجنس:" : "Gender:"}{" "}
+              {profile.gender === "male"
+                ? ar ? "ذكر" : "Male"
+                : profile.gender === "female"
+                  ? ar ? "أنثى" : "Female"
+                  : profile.gender}
+            </p>
+          )}
           {profile.bloodType  && <p style={{ color: "var(--text-3)" }}><Droplets size={12} className="inline me-1" />{profile.bloodType}</p>}
         </div>
       ) : (

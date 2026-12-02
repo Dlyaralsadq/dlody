@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Mail, Phone, MessageSquare, CheckCircle2 } from "lucide-react";
+import { Mail, Phone, MessageSquare, CheckCircle2, AtSign, Lock } from "lucide-react";
 import {
   requestContactVerification,
   confirmContactVerification,
   type ContactVerifyPurpose,
 } from "@/app/actions/contactVerification";
+import { updateAccountUsername } from "@/app/actions/register";
 
 type Step = "idle" | "code" | "done";
 
@@ -15,6 +16,7 @@ export default function ContactVerifyPanel({
   locale,
   initialEmail,
   initialPhone,
+  initialUsername,
   emailVerified,
   phoneVerified,
   emailCodeSent = false,
@@ -24,6 +26,7 @@ export default function ContactVerifyPanel({
   locale: string;
   initialEmail?: string | null;
   initialPhone?: string | null;
+  initialUsername?: string | null;
   emailVerified: boolean;
   phoneVerified: boolean;
   emailCodeSent?: boolean;
@@ -38,6 +41,41 @@ export default function ContactVerifyPanel({
   const [phone, setPhone] = useState(initialPhone ?? "");
   const [emailDone, setEmailDone] = useState(emailVerified);
   const [phoneDone, setPhoneDone] = useState(phoneVerified);
+  const [username, setUsername] = useState(initialUsername ?? "");
+  const [savedUsername, setSavedUsername] = useState(initialUsername ?? "");
+  const [savingUser, setSavingUser] = useState(false);
+  const [userError, setUserError] = useState("");
+  const [userSavedMsg, setUserSavedMsg] = useState(false);
+
+  async function saveUsername() {
+    setUserError("");
+    setUserSavedMsg(false);
+    setSavingUser(true);
+    try {
+      const r = await updateAccountUsername(username, locale);
+      if (!r.success) {
+        const errMap: Record<string, string> = {
+          invalid_username: ar
+            ? "استخدم 3 إلى 24 حرفاً/رقماً (يبدأ بحرف إنجليزي)"
+            : "Use 3–24 letters/digits starting with an English letter",
+          username_taken: ar
+            ? "اسم المستخدم محجوز مسبقاً — اختر اسماً آخر"
+            : "Username is already taken",
+          email_unverified: ar
+            ? "يجب تأكيد بريدك الإلكتروني أولاً"
+            : "Confirm your email first",
+        };
+        setUserError(errMap[r.error ?? ""] ?? (ar ? "تعذر حفظ اسم المستخدم" : "Could not save username"));
+        return;
+      }
+      setSavedUsername(r.username ?? username.trim().replace(/^@/, ""));
+      setUsername(r.username ?? username.trim().replace(/^@/, ""));
+      setUserSavedMsg(true);
+      router.refresh();
+    } finally {
+      setSavingUser(false);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -83,6 +121,78 @@ export default function ContactVerifyPanel({
         Icon={Mail}
         channelIcon={Mail}
       />
+
+      {/* Username Login Block — Unlocks automatically once email is verified */}
+      {!emailOnly && (
+        <div className="rounded-2xl border border-white/8 bg-white/3 p-4 space-y-3">
+          <div className="flex items-start gap-2.5">
+            {emailDone ? (
+              <AtSign className="h-4 w-4 text-sky-400 shrink-0 mt-0.5" />
+            ) : (
+              <Lock className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+            )}
+            <div className="flex-1">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-sm font-semibold text-white">
+                  {ar ? "اسم المستخدم لتسجيل الدخول" : "Sign-In Username"}
+                </p>
+                {emailDone && savedUsername && (
+                  <span className="rounded-full bg-emerald-500/12 border border-emerald-500/25 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400" dir="ltr">
+                    @{savedUsername}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-white/45 mt-0.5">
+                {emailDone
+                  ? ar
+                    ? "بريدك الإلكتروني مؤكد — يمكنك الآن تسجيل الدخول إما باسم المستخدم هذا أو ببريدك الإلكتروني."
+                    : "Your email is verified — you can sign in using either this username or your email."
+                  : ar
+                    ? "أكّد بريدك الإلكتروني أعلاه أولاً لتفعيل تسجيل الدخول عن طريق اسم المستخدم."
+                    : "Confirm your email above first to unlock sign-in by username."}
+              </p>
+            </div>
+          </div>
+
+          {emailDone && (
+            <>
+              {userError && (
+                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
+                  {userError}
+                </div>
+              )}
+              {userSavedMsg && (
+                <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-400">
+                  {ar
+                    ? `تم حفظ اسم المستخدم (@${savedUsername}) — يمكنك تسجيل الدخول به الآن`
+                    : `Saved (@${savedUsername}) — you can sign in with it anytime`}
+                </div>
+              )}
+              <div className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1">
+                  <AtSign className="absolute inset-y-0 start-3.5 my-auto h-4 w-4 text-white/25" />
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="form-input ps-10 pe-4"
+                    placeholder="dr.ahmed"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={savingUser || username.trim().replace(/^@/, "").length < 3 || username.trim().replace(/^@/, "") === savedUsername}
+                  onClick={saveUsername}
+                  className="rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-5 py-2.5 disabled:opacity-45 transition-colors shrink-0"
+                >
+                  {savingUser ? "…" : ar ? "حفظ اسم المستخدم" : "Save Username"}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

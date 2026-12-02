@@ -24,6 +24,7 @@ import StoryViewer from "../../components/StoryViewer";
 import type { FeedPost } from "@/app/actions/patientSocial";
 import type { DoctorRatingStats } from "@/app/actions/doctorRatings";
 import { recordDoctorPageView } from "@/lib/visits";
+import { formatTime12h } from "@/lib/timeFormat";
 
 type DoctorInfo = {
   id: string;
@@ -83,7 +84,7 @@ export default function DoctorProfileClient({
 
   const hours =
     doctor.workingHoursStart && doctor.workingHoursEnd
-      ? `${doctor.workingHoursStart} – ${doctor.workingHoursEnd}`
+      ? `${formatTime12h(doctor.workingHoursStart, ar)} – ${formatTime12h(doctor.workingHoursEnd, ar)}`
       : null;
 
   return (
@@ -169,12 +170,21 @@ export default function DoctorProfileClient({
             </div>
           ) : (
             <>
-              <FollowButton
-                doctorId={doctor.id}
-                locale={locale}
-                initialFollowing={following}
-                followerCount={followerCount}
-              />
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  href={`/${locale}/patient/book/${doctor.id}`}
+                  className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 to-teal-600 py-2.5 text-xs font-bold text-white shadow-lg shadow-sky-950/30 transition hover:opacity-95"
+                >
+                  <Calendar size={14} />
+                  {ar ? "حجز موعد أونلاين" : "Book appointment"}
+                </Link>
+                <FollowButton
+                  doctorId={doctor.id}
+                  locale={locale}
+                  initialFollowing={following}
+                  followerCount={followerCount}
+                />
+              </div>
               <DoctorRatingForm
                 doctorId={doctor.id}
                 locale={locale}

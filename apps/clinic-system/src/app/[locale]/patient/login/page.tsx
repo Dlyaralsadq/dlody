@@ -30,17 +30,12 @@ export default async function PatientLoginPage({
       backHref={`/${locale}`}
       backLabel={ar ? "العودة للرئيسية" : "Back to home"}
       footer={
-        <div className="flex flex-col items-center gap-3 text-sm">
-          <Link href={`/${locale}/forgot-password`} className="text-cyan-400 hover:underline font-medium">
-            {ar ? "نسيت كلمة المرور؟" : "Forgot password?"}
+        <p className="text-center text-sm text-app-3">
+          {ar ? "ليس لديك حساب؟ " : "Don't have an account? "}
+          <Link href={`/${locale}/patient/register`} className="text-cyan-400 hover:underline font-semibold">
+            {ar ? "إنشاء حساب" : "Create account"}
           </Link>
-          <p className="text-app-3">
-            {ar ? "ليس لديك حساب؟ " : "Don't have an account? "}
-            <Link href={`/${locale}/patient/register`} className="text-cyan-400 hover:underline font-semibold">
-              {ar ? "إنشاء حساب" : "Create account"}
-            </Link>
-          </p>
-        </div>
+        </p>
       }
     >
       <PatientLoginForm locale={locale} />

@@ -299,6 +299,19 @@ export async function getPatientDoctorMedicalFiles(userId: string): Promise<Doct
       status: d.status,
       createdAt: d.createdAt.toISOString(),
     }));
+    const seenDx = new Set(mappedDiagnoses.map((d) => d.title.trim().toLowerCase()));
+    for (const a of p.appointments) {
+      const dx = a.diagnosis?.trim();
+      if (dx && !seenDx.has(dx.toLowerCase())) {
+        seenDx.add(dx.toLowerCase());
+        mappedDiagnoses.push({
+          id: `visit-dx-${a.id}`,
+          title: dx,
+          status: "active",
+          createdAt: (a.completedAt ?? a.date).toISOString(),
+        });
+      }
+    }
 
     const mappedNotes = p.clinicalNotes.map((n) => ({
       id: n.id,

@@ -33,7 +33,7 @@ export default async function DoctorPostsPage({
   ]);
 
   return (
-    <DashboardLayout locale={locale} role="doctor" doctorSpecialty={doctor.specialty.name} doctorLogoUrl={doctor.logoUrl} recurringPatientsEnabled={doctor.recurringPatientsEnabled ?? true} clinicEnabled={plan === "full"}>
+    <DashboardLayout locale={locale} userName={session.name} role="doctor" doctorSpecialty={doctor.specialty.name} doctorLogoUrl={doctor.logoUrl} recurringPatientsEnabled={doctor.recurringPatientsEnabled ?? true} clinicEnabled={plan === "full"}>
       <div className="p-4 lg:p-6 max-w-2xl space-y-5">
         <DoctorPublishHub
           locale={locale}

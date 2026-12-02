@@ -104,6 +104,7 @@ export async function deliverEmailCode(
 export async function getContactVerificationStatus(userId?: string): Promise<{
   email: string | null;
   phone: string | null;
+  username: string | null;
   emailVerified: boolean;
   phoneVerified: boolean;
 } | null> {
@@ -126,10 +127,15 @@ export async function getContactVerificationStatus(userId?: string): Promise<{
 
   const email = user.email ?? user.doctor?.email ?? null;
   const phone = user.phone ?? user.doctor?.phone ?? (user.username.match(/^\d{7,}$/) ? user.username : null);
+  const cleanUsername =
+    user.username && !user.username.startsWith("pending_") && !/^\d{7,}$/.test(user.username)
+      ? user.username
+      : null;
 
   return {
     email,
     phone,
+    username: cleanUsername,
     emailVerified: user.emailVerified,
     phoneVerified: user.phoneVerified,
   };

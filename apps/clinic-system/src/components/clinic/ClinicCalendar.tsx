@@ -26,7 +26,10 @@ export default function ClinicCalendar({
   items: Item[];
 }) {
   const ar = locale === "ar";
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(() => {
+    const now = new Date();
+    return now.getFullYear() === year && now.getMonth() + 1 === month ? now.getDate() : 1;
+  });
   const weekdays = ar
     ? ["سبت", "أحد", "إثن", "ثلا", "أرب", "خمي", "جمع"]
     : ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];

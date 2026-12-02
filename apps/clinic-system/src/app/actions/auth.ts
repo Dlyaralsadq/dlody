@@ -49,7 +49,7 @@ export async function loginAction(formData: FormData) {
   }
 
   await setSessionCookie(result.session);
-  redirect(dest);
+  return { success: true as const, redirectTo: dest };
 }
 
 export async function logoutAction() {

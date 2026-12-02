@@ -7,7 +7,7 @@ function isEmailLike(s: string) {
   return s.includes("@");
 }
 
-/** Mobile-specific resolver: allows email OR username for any role */
+/** Mobile-specific resolver: allows email OR (email-verified) username for any role */
 async function findUserForMobile(identifier: string) {
   const id = identifier.trim();
   if (!id) return null;
@@ -15,17 +15,20 @@ async function findUserForMobile(identifier: string) {
   if (isEmailLike(id)) {
     const email = id.toLowerCase();
     const byEmail = await prisma.user.findUnique({ where: { email } });
-    if (byEmail) return byEmail;
-    // Also check doctor email
+    if (byEmail) return { user: byEmail, usingEmail: true };
     const doctor = await prisma.doctor.findFirst({
       where: { email },
       select: { user: true },
     });
-    return doctor?.user ?? null;
+    return doctor?.user ? { user: doctor.user, usingEmail: true } : null;
   }
 
-  // Username — allow any role (doctor, admin, secretary, patient)
-  return prisma.user.findUnique({ where: { username: id } });
+  const cleaned = id.replace(/^@/, "");
+  if (!cleaned || /^\d{7,}$/.test(cleaned) || cleaned.startsWith("pending_")) return null;
+  const user = await prisma.user.findFirst({
+    where: { username: { equals: cleaned, mode: "insensitive" } },
+  });
+  return user ? { user, usingEmail: false } : null;
 }
 
 export async function POST(req: NextRequest) {
@@ -33,8 +36,13 @@ export async function POST(req: NextRequest) {
     const { identifier, password } = await req.json();
     if (!identifier || !password) return badRequest("identifier and password required");
 
-    const user = await findUserForMobile(identifier);
-    if (!user) return unauthorized("invalid_credentials");
+    const found = await findUserForMobile(identifier);
+    if (!found) return unauthorized("invalid_credentials");
+    const { user, usingEmail } = found;
+
+    if (!usingEmail && user.role !== "admin" && !user.emailVerified) {
+      return unauthorized("email_unverified_for_username");
+    }
 
     const valid = await verifyPassword(password, user.password);
     if (!valid) return unauthorized("invalid_credentials");

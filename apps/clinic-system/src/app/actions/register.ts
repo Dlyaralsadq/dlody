@@ -101,7 +101,7 @@ export async function registerDoctor(data: {
   return { success: false, error: "register_failed" };
 }
 
-/** Chosen after the inbox confirms the code. Login itself stays on the email. */
+/** Chosen after the inbox confirms the code. Enables sign-in by username OR email. */
 export async function claimUsername(
   usernameRaw: string,
   locale: string = "ar"
@@ -112,9 +112,10 @@ export async function claimUsername(
   const user = await prisma.user.findUnique({ where: { id: session.userId } });
   if (!user) return { success: false, error: "unauthorized" };
   if (user.role === "admin") return { success: false, error: "unauthorized" };
+  if (!user.emailVerified) return { success: false, error: "email_unverified" };
   if (!needsChosenUsername(user.username)) return { success: false, error: "username_set" };
 
-  const username = usernameRaw.trim();
+  const username = usernameRaw.trim().replace(/^@/, "");
   if (!isValidChosenUsername(username)) return { success: false, error: "invalid_username" };
 
   const taken = await prisma.user.findFirst({
@@ -130,4 +131,31 @@ export async function claimUsername(
     locale
   );
   return { success: true, redirectTo: redirectTo ?? `/${locale}` };
+}
+
+/** Allows any email-verified doctor, patient, or secretary to set or update their login username. */
+export async function updateAccountUsername(
+  usernameRaw: string,
+  locale: string = "ar"
+): Promise<{ success: boolean; username?: string; error?: string }> {
+  const session = await getSession();
+  if (!session) return { success: false, error: "unauthorized" };
+
+  const user = await prisma.user.findUnique({ where: { id: session.userId } });
+  if (!user || user.role === "admin") return { success: false, error: "unauthorized" };
+  if (!user.emailVerified) return { success: false, error: "email_unverified" };
+
+  const username = usernameRaw.trim().replace(/^@/, "");
+  if (!isValidChosenUsername(username)) return { success: false, error: "invalid_username" };
+
+  const taken = await prisma.user.findFirst({
+    where: { username: { equals: username, mode: "insensitive" }, NOT: { id: user.id } },
+  });
+  if (taken) return { success: false, error: "username_taken" };
+
+  await prisma.user.update({ where: { id: user.id }, data: { username } });
+  const maxAge = user.role === "patient" ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 7;
+  const token = await createSession(user.id, username, user.name, user.role, user.isActive, maxAge);
+  await setSessionCookie(token, maxAge);
+  return { success: true, username };
 }

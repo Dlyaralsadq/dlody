@@ -61,7 +61,12 @@ function formatDayHeader(dateStr: string, locale: string): { label: string; isTo
   const isToday = dDay.getTime() === today.getTime();
   const isTomorrow = dDay.getTime() === tomorrow.getTime();
 
-  const label = d.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const label = d.toLocaleDateString(locale === "ar" ? "ar-IQ" : "en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
   return { label, isToday, isTomorrow };
 }
@@ -130,7 +135,12 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
   const ar = locale === "ar";
 
   const today = new Date();
-  const todayStr = today.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const todayStr = today.toLocaleDateString(ar ? "ar-IQ" : "en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
   // Stats for today only
   const todayApts = appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString());

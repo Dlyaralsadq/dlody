@@ -172,9 +172,19 @@ export async function patientLoginAction(formData: FormData) {
   if (!result.success || result.role !== "patient" || !result.session) {
     await allowRateLimit(keys.ipKey, 20, LOGIN_WINDOW_MS, true);
     await allowRateLimit(keys.accountKey, 8, LOGIN_WINDOW_MS, true);
+    const errCode =
+      result.success && result.role !== "patient"
+        ? "staff_account"
+        : result.error === "email_unverified_for_username"
+          ? "email_unverified_for_username"
+          : result.error === "email_or_username_only"
+            ? "email_or_username_only"
+            : result.error === "rate_limited"
+              ? "rate_limited"
+              : "invalid_credentials";
     return {
       success: false as const,
-      error: result.error === "email_only" ? "email_only" : result.error === "rate_limited" ? "rate_limited" : "invalid_credentials",
+      error: errCode,
     };
   }
 
@@ -186,8 +196,11 @@ export async function patientLoginAction(formData: FormData) {
   await setSessionCookie(result.session, 60 * 60 * 24 * 30);
   revalidatePath(`/${locale}/patient`);
   const dest = await getAuthenticatedRedirectPath(session, locale);
-  if (dest?.includes("/verify-contact") || dest?.includes("/choose-username")) redirect(dest);
-  redirect(`/${locale}/patient/updates`);
+  const redirectTo =
+    dest?.includes("/verify-contact") || dest?.includes("/choose-username")
+      ? dest
+      : `/${locale}/patient/updates`;
+  return { success: true as const, redirectTo };
 }
 
 export async function getPatientAppointments(phone: string, userId?: string) {

@@ -59,9 +59,9 @@ export default function PatientAppShell() {
                 <Icon
                   size={22}
                   strokeWidth={active ? 2.5 : 1.8}
-                  className={active ? "text-indigo-400" : undefined}
+                  className={active ? "text-sky-400" : undefined}
                 />
-                <span className={cn("text-[10px] font-medium", active && "text-indigo-300")}>
+                <span className={cn("text-[10px] font-medium", active && "text-sky-300")}>
                   {label}
                 </span>
               </Link>
@@ -106,11 +106,11 @@ export default function PatientAppShell() {
                 href={href}
                 className={cn(
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 group bg-app-hover",
-                  active && "bg-indigo-600/20 text-indigo-300 border border-indigo-500/25"
+                  active && "bg-sky-500/14 text-sky-300 border border-sky-400/25"
                 )}
                 style={active ? undefined : { color: "var(--text-2)" }}
               >
-                <Icon className={cn("h-4 w-4 shrink-0 transition-colors", active && "text-indigo-400")} style={active ? undefined : { color: "var(--text-3)" }} />
+                <Icon className={cn("h-4 w-4 shrink-0 transition-colors", active && "text-sky-400")} style={active ? undefined : { color: "var(--text-3)" }} />
                 <span>{label}</span>
               </Link>
             );

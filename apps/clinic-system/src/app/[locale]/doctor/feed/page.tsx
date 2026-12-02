@@ -47,7 +47,7 @@ export default async function DoctorPlatformFeedPage({
   const Back = ar ? ArrowRight : ArrowLeft;
 
   return (
-    <DashboardLayout locale={locale} role="doctor" doctorSpecialty={doctor.specialty.name} doctorLogoUrl={doctor.logoUrl} recurringPatientsEnabled={doctor.recurringPatientsEnabled ?? true} clinicEnabled={plan === "full"}>
+    <DashboardLayout locale={locale} userName={session.name} role="doctor" doctorSpecialty={doctor.specialty.name} doctorLogoUrl={doctor.logoUrl} recurringPatientsEnabled={doctor.recurringPatientsEnabled ?? true} clinicEnabled={plan === "full"}>
       <div className="-m-5 min-h-full overflow-x-hidden" style={{ background: "var(--bg-root)" }} dir={ar ? "rtl" : "ltr"}>
         <header className="sticky top-0 z-10 flex items-center gap-2 px-4 py-3 backdrop-blur-xl"
           style={{ borderBottom: "1px solid var(--border)", background: "color-mix(in srgb, var(--bg-root) 92%, transparent)" }}>

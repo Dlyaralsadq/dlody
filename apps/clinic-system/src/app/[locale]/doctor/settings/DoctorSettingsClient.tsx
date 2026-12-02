@@ -123,7 +123,7 @@ export default function DoctorSettingsClient({
   initialTab?: "profile" | "subscription";
   returnRef?: string | null;
   secretaries?: Array<{ id: string; username: string; name: string; email?: string | null; isActive: boolean }>;
-  contactStatus?: { email: string | null; phone: string | null; emailVerified: boolean; phoneVerified: boolean } | null;
+  contactStatus?: { email: string | null; phone: string | null; username?: string | null; emailVerified: boolean; phoneVerified: boolean } | null;
 }) {
   const ar = locale === "ar";
   const router = useRouter();
@@ -542,6 +542,7 @@ export default function DoctorSettingsClient({
               locale={locale}
               initialEmail={contactStatus?.email ?? email}
               initialPhone={contactStatus?.phone ?? phone}
+              initialUsername={contactStatus?.username ?? null}
               emailVerified={contactStatus?.emailVerified ?? false}
               phoneVerified={contactStatus?.phoneVerified ?? false}
             />

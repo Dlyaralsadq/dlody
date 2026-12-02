@@ -137,12 +137,12 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
                     className={cn(
                       "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 group bg-app-hover",
                       active
-                        ? "bg-indigo-600/20 text-indigo-300 border border-indigo-500/25"
+                        ? "bg-sky-500/14 text-sky-300 border border-sky-400/25 shadow-xs"
                         : undefined
                     )}
                     style={active ? undefined : { color: "var(--text-2)" }}
                   >
-                    <Icon className={cn("h-4 w-4 shrink-0 transition-colors", active && "text-indigo-400")} style={active ? undefined : { color: "var(--text-3)" }} />
+                    <Icon className={cn("h-4 w-4 shrink-0 transition-colors", active && "text-sky-400")} style={active ? undefined : { color: "var(--text-3)" }} />
                     <span className="flex-1 text-sm">{label}</span>
                     {badge && badge > 0 ? (
                       <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 text-white text-xs font-bold px-1">

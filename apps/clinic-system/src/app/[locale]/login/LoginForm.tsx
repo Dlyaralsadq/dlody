@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import Link from "next/link";
 
@@ -15,6 +16,7 @@ import Button from "@/components/ui/Button";
 
 
 export default function LoginForm({ locale }: { locale: string }) {
+  const router = useRouter();
 
   const [error, setError] = useState("");
 
@@ -44,7 +46,11 @@ export default function LoginForm({ locale }: { locale: string }) {
 
       const result = await loginAction(formData);
 
-
+      if (result && result.success && "redirectTo" in result && result.redirectTo) {
+        router.push(result.redirectTo);
+        router.refresh();
+        return;
+      }
 
       if (result && !result.success) {
 
@@ -52,15 +58,21 @@ export default function LoginForm({ locale }: { locale: string }) {
 
           invalid_credentials: ar
 
-            ? "البريد أو كلمة المرور غير صحيحة"
+            ? "البريد الإلكتروني / اسم المستخدم أو كلمة المرور غير صحيحة"
 
-            : "Invalid email or password",
+            : "Invalid email/username or password",
 
-          email_only: ar
+          email_or_username_only: ar
 
-            ? "تسجيل الدخول بالبريد الإلكتروني فقط"
+            ? "سجّل الدخول بالبريد الإلكتروني أو باسم المستخدم (بعد تأكيد البريد)"
 
-            : "Sign in with your email address",
+            : "Sign in with your email or username (once email is verified)",
+
+          email_unverified_for_username: ar
+
+            ? "يجب تأكيد بريدك الإلكتروني أولاً لتسجيل الدخول باسم المستخدم — سجّل الدخول ببريدك الإلكتروني لتأكيده"
+
+            : "Confirm your email first to sign in by username — sign in with your email address",
 
           suspended: ar ? "الحساب موقوف — تواصل مع الإدارة" : "Account suspended — contact admin",
 
@@ -99,7 +111,7 @@ export default function LoginForm({ locale }: { locale: string }) {
 
       <div className="space-y-1">
 
-        <label className="form-label">{ar ? "البريد الإلكتروني" : "Email"}</label>
+        <label className="form-label">{ar ? "البريد الإلكتروني أو اسم المستخدم" : "Email or Username"}</label>
 
         <div className="relative">
 
@@ -119,7 +131,7 @@ export default function LoginForm({ locale }: { locale: string }) {
 
             className="form-input form-input-with-icon"
 
-            placeholder="name@gmail.com"
+            placeholder="name@gmail.com / dr.ahmed"
 
           />
 

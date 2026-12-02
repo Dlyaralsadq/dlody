@@ -156,8 +156,10 @@ function isEmailLike(v: string): boolean {
 }
 
 /**
- * Sign-in is the confirmed email. The platform admin may still use the
- * username, because that account has no separate inbox gate.
+ * Sign-in accepts either:
+ * 1. Email address (case-insensitive), or
+ * 2. Chosen username (case-insensitive, optional leading @) — allowed for admin
+ *    and for any user (doctor, patient, secretary) who has confirmed their email.
  */
 export async function findUserByLoginIdentifier(identifierRaw: string) {
   const identifier = identifierRaw.trim();
@@ -175,12 +177,19 @@ export async function findUserByLoginIdentifier(identifierRaw: string) {
     return null;
   }
 
-  const byUsername = await prisma.user.findUnique({ where: { username: identifier } });
-  if (byUsername?.role === "admin") return byUsername;
-  return null;
+  const cleanedUsername = identifier.replace(/^@/, "");
+  if (!cleanedUsername || needsChosenUsername(cleanedUsername)) return null;
+
+  const byUsername = await prisma.user.findFirst({
+    where: { username: { equals: cleanedUsername, mode: "insensitive" } },
+  });
+  return byUsername ?? null;
 }
 
-/** Login with a confirmed email and password. Phone numbers are rejected. */
+/**
+ * Login with email OR (after email confirmation) chosen username + password.
+ * Raw phone numbers are rejected.
+ */
 export async function login(
   identifier: string,
   password: string,
@@ -190,13 +199,23 @@ export async function login(
 }> {
   const raw = identifier.trim();
   if (!raw) return { success: false, error: "invalid_credentials" };
-  if (!isEmailLike(raw)) {
-    const admin = await prisma.user.findUnique({ where: { username: raw } });
-    if (admin?.role !== "admin") return { success: false, error: "email_only" };
+
+  const usingEmail = isEmailLike(raw);
+  if (!usingEmail) {
+    const cleaned = raw.replace(/^@/, "");
+    if (/^\d{7,}$/.test(cleaned) || cleaned.startsWith("pending_")) {
+      return { success: false, error: "email_or_username_only" };
+    }
   }
 
   const user = await findUserByLoginIdentifier(raw);
   if (!user) return { success: false, error: "invalid_credentials" };
+
+  // Non-admin users may sign in with their username ONLY after confirming their email
+  if (!usingEmail && user.role !== "admin" && !user.emailVerified) {
+    return { success: false, error: "email_unverified_for_username" };
+  }
+
   const valid = await verifyPassword(password, user.password);
   if (!valid) return { success: false, error: "invalid_credentials" };
 

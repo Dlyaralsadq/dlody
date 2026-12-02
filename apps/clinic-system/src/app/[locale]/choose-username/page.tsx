@@ -33,8 +33,8 @@ export default async function ChooseUsernamePage({
           </h1>
           <p className="text-sm text-white/40">
             {ar
-              ? "البريد مؤكد. اختر اسم المستخدم لفتح الحساب. الدخول بعد ذلك يبقى بالبريد."
-              : "Your email is confirmed. Choose a username to open the account. Sign-in stays on email."}
+              ? "تم تأكيد بريدك الإلكتروني بنجاح. اختر اسم المستخدم الخاص بك — يمكنك تسجيل الدخول به أو ببريدك الإلكتروني في أي وقت."
+              : "Your email is confirmed. Choose your username — you can sign in using either this username or your email."}
           </p>
         </div>
         <div className="card-glass rounded-3xl p-6">

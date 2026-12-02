@@ -65,7 +65,7 @@ export default function PatientAccountClient({
   profile: Profile;
   appointments: Apt[];
   medicalFiles?: DoctorMedicalFileDTO[];
-  contactStatus: { email?: string | null; phone?: string | null; emailVerified: boolean; phoneVerified: boolean } | null;
+  contactStatus: { email?: string | null; phone?: string | null; username?: string | null; emailVerified: boolean; phoneVerified: boolean } | null;
   emailVerified: boolean;
 }) {
   const ar = locale === "ar";
@@ -332,6 +332,12 @@ export default function PatientAccountClient({
                   locale={locale}
                   initialEmail={contactStatus?.email}
                   initialPhone={contactStatus?.phone}
+                  initialUsername={
+                    contactStatus?.username ??
+                    (profile.username && !profile.username.startsWith("pending_") && !/^\d{7,}$/.test(profile.username)
+                      ? profile.username
+                      : null)
+                  }
                   emailVerified={contactStatus?.emailVerified ?? false}
                   phoneVerified={contactStatus?.phoneVerified ?? false}
                 />

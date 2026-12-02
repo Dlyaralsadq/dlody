@@ -91,32 +91,33 @@ select option {
    ════════════════════════════════════════════════════════ */
 
 :root {
-  /* Backgrounds */
-  --bg-root:        #060912;
-  --bg-surface:     #0c1121;
-  --bg-card:        transparent;     /* sections blend with page — use border only */
-  --bg-card-raised: rgba(255,255,255,.03); /* subtle elevation when truly needed */
-  --bg-input:       rgba(99,102,241,.09);  /* indigo-tinted input fields */
-  --bg-hover:       rgba(99,102,241,.06);
+  /* ── Global Harmonious Obsidian-Slate & Graphite Glass Dark System ── */
+  --bg-root:        #070a12;
+  --bg-surface:     #0e1424;
+  --bg-card:        rgba(15, 21, 35, 0.78);
+  --bg-card-raised: #141d31;
+  --bg-input:       rgba(12, 18, 32, 0.88);
+  --bg-hover:       rgba(255, 255, 255, .045);
 
-  /* Borders */
-  --border:         rgba(255,255,255,.07);
-  --border-hover:   rgba(99,102,241,.35);
-  --border-accent:  rgba(99,102,241,.5);
+  /* Crisp neutral pearl-white hairlines — high contrast without color soup */
+  --border:         rgba(255, 255, 255, .08);
+  --border-subtle:  rgba(255, 255, 255, .08);
+  --border-hover:   rgba(56, 189, 248, .36);
+  --border-accent:  rgba(14, 165, 233, .55);
 
-  /* Text */
-  --text-1: #f0f4ff;
-  --text-2: #8892b0;
-  --text-3: #4a5578;
+  /* Balanced, high-legibility typography */
+  --text-1: #f8fafc;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
 
-  /* Brand */
-  --indigo:    #6366f1;
-  --indigo-l:  #818cf8;
-  --violet:    #8b5cf6;
-  --cyan:      #22d3ee;
+  /* Multi-Jewel Brand & Semantic Accents */
+  --indigo:    #0ea5e9;
+  --indigo-l:  #38bdf8;
+  --violet:    #818cf8;
+  --cyan:      #2dd4bf;
   --emerald:   #10b981;
   --amber:     #f59e0b;
-  --rose:      #f43f5e;
+  --rose:      #fb7185;
 
   /* Layout & radius */
   --radius-sm:  8px;
@@ -125,22 +126,22 @@ select option {
   --radius-xl:  20px;
 
   /* Shadows */
-  --shadow-sm:  0 1px 2px rgba(0,0,0,.25);
-  --shadow-md:  0 4px 16px rgba(0,0,0,.3);
-  --shadow-lg:  0 8px 32px rgba(0,0,0,.4);
-  --shadow-card: 0 1px 3px rgba(0,0,0,.2), 0 0 0 1px var(--border);
+  --shadow-sm:   0 1px 2px rgba(0, 0, 0, .32);
+  --shadow-md:   0 8px 24px rgba(0, 0, 0, .38);
+  --shadow-lg:   0 18px 44px rgba(0, 0, 0, .48);
+  --shadow-card: 0 6px 22px rgba(0, 0, 0, .28), 0 0 0 1px var(--border);
 
   /* Glows */
-  --glow-indigo: 0 0 40px rgba(99,102,241,.18);
-  --glow-cyan:   0 0 30px rgba(34,211,238,.15);
-  --glow-green:  0 0 30px rgba(16,185,129,.15);
-  --glow-amber:  0 0 30px rgba(245,158,11,.2);
+  --glow-indigo: 0 0 38px rgba(14, 165, 233, .16);
+  --glow-cyan:   0 0 30px rgba(45, 212, 191, .15);
+  --glow-green:  0 0 30px rgba(16, 185, 129, .16);
+  --glow-amber:  0 0 30px rgba(245, 158, 11, .18);
 
   /* Glass / premium card surfaces */
-  --glass-bg:      rgba(12,17,33,.75);
-  --glass-border:  rgba(255,255,255,.09);
-  --premium-grad:  linear-gradient(145deg, #131d35 0%, #0c1121 100%);
-  --premium-shadow: 0 1px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04);
+  --glass-bg:       rgba(14, 20, 35, .82);
+  --glass-border:   rgba(255, 255, 255, .09);
+  --premium-grad:   linear-gradient(145deg, #131b2e 0%, #0c1220 100%);
+  --premium-shadow: 0 8px 26px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .05);
 }
 
 /* ── Light theme — Unified Luminous Pearl-Sky & Porcelain White Flagship System ──
@@ -317,11 +318,11 @@ select option {
 
 /* Story viewer, media editor — always dark regardless of theme */
 .theme-fixed-dark {
-  --bg-root: #060912; --bg-surface: #0c1121; --bg-card: #0f1629; --bg-card-raised: #131d35; --bg-input: rgba(99,102,241,.1);
-  --bg-hover: rgba(99,102,241,.06);
-  --border: rgba(255,255,255,.07); --border-hover: rgba(99,102,241,.35); --border-accent: rgba(99,102,241,.5);
-  --text-1: #f0f4ff; --text-2: #8892b0; --text-3: #4a5578;
-  --indigo-l: #818cf8; --cyan: #22d3ee; --emerald: #10b981; --amber: #f59e0b;
+  --bg-root: #070a12; --bg-surface: #0e1424; --bg-card: rgba(15, 21, 35, 0.82); --bg-card-raised: #141d31; --bg-input: rgba(12, 18, 32, 0.88);
+  --bg-hover: rgba(255, 255, 255, .045);
+  --border: rgba(255, 255, 255, .08); --border-hover: rgba(56, 189, 248, .36); --border-accent: rgba(14, 165, 233, .55);
+  --text-1: #f8fafc; --text-2: #94a3b8; --text-3: #64748b;
+  --indigo-l: #38bdf8; --cyan: #2dd4bf; --emerald: #10b981; --amber: #f59e0b;
   --color-white: #fff;
   color-scheme: dark;
 }
@@ -417,14 +418,17 @@ html, body {
 
 /* ── Cards ─────────────────────────────────────────────── */
 .card {
-  background: rgba(99,102,241,.055);
-  border: 1px solid rgba(99,102,241,.18);
+  background: rgba(15, 21, 35, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   transition: border-color .2s, background .2s, box-shadow .2s;
 }
 .card:hover {
-  border-color: rgba(99,102,241,.32);
-  background: rgba(99,102,241,.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(20, 28, 46, 0.92);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
 }
 
 [data-theme="light"] .card {
@@ -471,11 +475,11 @@ html, body {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 75% 52% at 50% -15%, rgba(14, 165, 233, .16) 0, transparent 66%),
-    radial-gradient(ellipse 55% 42% at 100% 100%, rgba(6, 182, 212, .10) 0, transparent 62%);
+    radial-gradient(ellipse 52% 44% at 22% 18%, rgba(14, 165, 233, .13) 0, transparent 68%),
+    radial-gradient(ellipse 48% 40% at 85% 88%, rgba(99, 102, 241, .09) 0, transparent 66%);
 }
 .auth-brand-panel {
-  background: linear-gradient(150deg, #08152c 0%, #060912 100%);
+  background: linear-gradient(155deg, #0b1122 0%, #070a12 100%);
   border-inline-end: 1px solid var(--border);
 }
 [data-theme="light"] .auth-brand-panel {
@@ -550,13 +554,13 @@ html, body {
 }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn-primary {
-  background: var(--indigo);
+  background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
   color: #fff;
-  box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 0 0 1px rgba(99,102,241,.4);
+  box-shadow: 0 2px 10px rgba(14, 165, 233, .22), 0 0 0 1px rgba(56, 189, 248, .28);
 }
 .btn-primary:hover:not(:disabled) {
-  background: #5558e8;
-  box-shadow: 0 2px 8px rgba(99,102,241,.35), 0 0 0 1px rgba(99,102,241,.5);
+  background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+  box-shadow: 0 4px 16px rgba(14, 165, 233, .32), 0 0 0 1px rgba(56, 189, 248, .42);
 }
 .btn-primary-patient {
   background: #0891b2;
@@ -595,9 +599,8 @@ html, body {
 .btn-full { width: 100%; }
 
 /* ── Section cards (settings/account) ──────────────────── */
-/* Same philosophy as .card: transparent on dark, white on light */
 .section-card {
-  background: transparent;
+  background: rgba(15, 21, 35, 0.78);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 1.25rem;
@@ -629,17 +632,17 @@ html, body {
   color: #fff;
   border: 2px solid var(--border);
   overflow: hidden;
-  background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
 }
 .profile-avatar-patient {
-  background: linear-gradient(135deg, #0891b2 0%, var(--indigo) 100%);
+  background: linear-gradient(135deg, #059669 0%, #0ea5e9 100%);
 }
 
 /* ── Forms ─────────────────────────────────────────────── */
 .form-input {
   width: 100%;
   background: var(--bg-input);
-  border: 1px solid rgba(99,102,241,.22);
+  border: 1px solid rgba(255, 255, 255, .10);
   border-radius: var(--radius-sm);
   padding: .625rem .875rem;
   font-size: .875rem;
@@ -649,13 +652,13 @@ html, body {
   line-height: 1.4;
 }
 .form-input:hover:not(:focus) {
-  border-color: rgba(99,102,241,.4);
-  background: rgba(99,102,241,.12);
+  border-color: rgba(255, 255, 255, .20);
+  background: rgba(18, 25, 43, .92);
 }
 .form-input:focus {
-  border-color: rgba(99,102,241,.7);
-  background: rgba(99,102,241,.13);
-  box-shadow: 0 0 0 3px rgba(99,102,241,.18), 0 1px 4px rgba(0,0,0,.15);
+  border-color: rgba(56, 189, 248, .65);
+  background: rgba(16, 23, 40, .96);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, .16), 0 1px 4px rgba(0, 0, 0, .20);
 }
 .form-input::placeholder { color: var(--text-3); }
 .form-input-with-icon { padding-inline-start: 2.5rem; }
@@ -670,7 +673,7 @@ html, body {
   pointer-events: none;
 }
 select.form-input { appearance: none; cursor: pointer; }
-select.form-input option { background: #1a1f45; color: var(--text-1); }
+select.form-input option { background: #0e1424; color: var(--text-1); }
 [data-theme="light"] select.form-input option { background: #eff1fc; color: var(--text-1); }
 
 .form-label {
@@ -708,10 +711,10 @@ select.form-input option { background: #1a1f45; color: var(--text-1); }
   font-size: .875rem;
 }
 
-/* Header — indigo gradient strip */
+/* Header — balanced obsidian-jewel strip */
 .data-table thead tr {
-  background: linear-gradient(135deg, rgba(99,102,241,.22) 0%, rgba(139,92,246,.14) 100%);
-  border-bottom: 1px solid rgba(99,102,241,.28);
+  background: linear-gradient(135deg, rgba(14, 165, 233, .10) 0%, rgba(99, 102, 241, .08) 55%, rgba(16, 185, 129, .06) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, .09);
 }
 .data-table th {
   padding: 12px 16px;
@@ -720,26 +723,26 @@ select.form-input option { background: #1a1f45; color: var(--text-1); }
   font-weight: 700;
   letter-spacing: .07em;
   text-transform: uppercase;
-  color: rgba(196,181,253,.9);   /* light-purple for dark mode */
+  color: #cbd5e1;
   white-space: nowrap;
 }
 
 /* Body rows */
 .data-table td {
   padding: 13px 16px;
-  border-bottom: 1px solid rgba(99,102,241,.07);
+  border-bottom: 1px solid rgba(255, 255, 255, .055);
   color: var(--text-1);
   vertical-align: middle;
 }
 
 /* Alternating rows — very subtle tint */
 .data-table tbody tr:nth-child(even) td {
-  background: rgba(99,102,241,.03);
+  background: rgba(255, 255, 255, .018);
 }
 
-/* Hover — indigo glow */
+/* Hover — crisp slate lift */
 .data-table tbody tr:hover td {
-  background: rgba(99,102,241,.1) !important;
+  background: rgba(56, 189, 248, .06) !important;
   transition: background .15s ease;
 }
 
@@ -768,7 +771,7 @@ select.form-input option { background: #1a1f45; color: var(--text-1); }
   border-inline-start: 3px solid transparent;
 }
 .data-table tbody tr:hover td:first-child {
-  border-inline-start-color: rgba(99,102,241,.7);
+  border-inline-start-color: #38bdf8;
 }
 
 /* ── Patient avatar — unified gradient across all tables & cards ── */
@@ -780,8 +783,8 @@ select.form-input option { background: #1a1f45; color: var(--text-1); }
   border-radius: .75rem;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-  box-shadow: 0 2px 8px rgba(99,102,241,.35);
+  background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
+  box-shadow: 0 2px 8px rgba(14, 165, 233, .28);
 }
 .patient-avatar-sm  { width: 2rem;  height: 2rem;  font-size: .75rem; border-radius: .6rem; }
 .patient-avatar-md  { width: 2.25rem; height: 2.25rem; font-size: .8rem; }
@@ -807,9 +810,9 @@ select.form-input option { background: #1a1f45; color: var(--text-1); }
 .mesh-bg {
   background-color: var(--bg-root);
   background-image:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(99,102,241,.12) 0, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(139,92,246,.08) 0, transparent 60%),
-    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(34,211,238,.03) 0, transparent 70%);
+    radial-gradient(ellipse 52% 44% at 18% 0%, rgba(14, 165, 233, .10) 0, transparent 66%),
+    radial-gradient(ellipse 48% 40% at 84% 96%, rgba(99, 102, 241, .08) 0, transparent 66%),
+    radial-gradient(ellipse 42% 34% at 50% 50%, rgba(16, 185, 129, .04) 0, transparent 70%);
 }
 
 /* Kept var-based (not a hardcoded per-theme override) — Sidebar.tsx now

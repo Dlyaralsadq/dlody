@@ -26,7 +26,7 @@ export default async function BookingPage({
   ]);
   const profile = {
     name: user?.name ?? session.name,
-    phone: user?.username ?? session.username,
+    phone: user?.phone ?? "",
     gender: user?.gender ?? null,
     dateOfBirth: user?.dateOfBirth ? user.dateOfBirth.toISOString().slice(0, 10) : null,
     bloodType: user?.bloodType ?? null,
