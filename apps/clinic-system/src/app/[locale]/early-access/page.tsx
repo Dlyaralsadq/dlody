@@ -39,11 +39,11 @@ export default async function EarlyAccessPage({
               : "Identity review did not pass. The clinic stays closed.")
             : approved
               ? (ar
-                ? `د. ${doctor.nameAr}، هويتك مقبولة. العيادة لا تزال مغلقة. سنرسل إلى ${doctor.email ?? "بريدك"} فور الإطلاق، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
-                : `Dr. ${doctor.nameAr}, your identity is accepted. The clinic stays closed until launch. We will email ${doctor.email ?? "you"} then, with 90 free days on the basic plan and a map listing.`)
+                ? `د. ${doctor.nameAr}، هويتك مقبولة. المنصة ستُطلق قريباً، وسنرسل إلى ${doctor.email ?? "بريدك"} عند الإطلاق، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
+                : `Dr. ${doctor.nameAr}, your identity is accepted. The platform launches soon. We will email ${doctor.email ?? "you"} then, with 90 free days on the basic plan and a map listing.`)
               : (ar
-                ? `د. ${doctor.nameAr}، استلمنا الطلب. لا يُفتح شيء الآن. سنرسل إلى ${doctor.email ?? "بريدك"} فور الإطلاق، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
-                : `Dr. ${doctor.nameAr}, we have the application. Nothing is open yet. At launch we email ${doctor.email ?? "you"} with 90 free days on the basic plan and a map listing.`)}
+                ? `د. ${doctor.nameAr}، استلمنا الطلب. المنصة ستُطلق قريباً، وسنرسل إلى ${doctor.email ?? "بريدك"} عند الإطلاق، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
+                : `Dr. ${doctor.nameAr}, we have the application. The platform launches soon. We will email ${doctor.email ?? "you"} then, with 90 free days on the basic plan and a map listing.`)}
         </p>
         <div className="mt-8 flex items-center justify-center gap-3">
           <Link href={`/${locale}`} className="rounded-xl px-4 py-2 text-sm font-semibold" style={{ color: "var(--text-2)" }}>

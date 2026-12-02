@@ -16,7 +16,7 @@ export default function IdentityForm({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ email: string; launched: boolean } | null>(null);
+  const [done, setDone] = useState<{ email: string } | null>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     const form = e.currentTarget;
@@ -25,7 +25,7 @@ export default function IdentityForm({
     setError("");
     const result = await submitDoctorIdentity(new FormData(form));
     if (result.success) {
-      setDone({ email: result.email ?? "", launched: !!result.launched });
+      setDone({ email: result.email ?? "" });
       setLoading(false);
       return;
     }
@@ -49,13 +49,9 @@ export default function IdentityForm({
         </div>
         <h2 className="mb-2 text-xl font-black text-white">{ar ? "تم استلام طلبك" : "Application received"}</h2>
         <p className="mb-6 max-w-sm text-sm leading-7 text-white/70">
-          {done.launched
-            ? (ar
-              ? `لا يُفتح شيء الآن. بعد مراجعة الهوية نرسل إلى ${done.email} تفعيل 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
-              : `Nothing is open yet. After review we email ${done.email} to start 90 free days on the basic plan and the map.`)
-            : (ar
-              ? `لا يُفتح شيء الآن. سنعلمك فور الإطلاق على ${done.email}، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
-              : `Nothing is open yet. We will email ${done.email} at launch, with 90 free days on the basic plan and a place on the map.`)}
+          {ar
+            ? `المنصة ستُطلق قريباً. بعد مراجعة الهوية نرسل إلى ${done.email}، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
+            : `The platform launches soon. After review we email ${done.email}, with 90 free days on the basic plan and a place on the map.`}
         </p>
         <button type="button" onClick={() => router.push(`/${locale}`)} className="rounded-2xl bg-sky-500 px-6 py-3 text-sm font-bold text-white">
           {ar ? "العودة إلى طبيبي" : "Back to Tabibee"}

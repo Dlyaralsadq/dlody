@@ -236,16 +236,14 @@ export default async function LocaleRootPage({
           INTERNATIONAL FLAGSHIP HERO SECTION
           High-contrast Slate-Obsidian canvas makes the 3D Emblem pop
       ════════════════════════════════════════════════════════════ */}
-      <section className="relative z-10 pt-10 pb-18 sm:pt-14 sm:pb-24 lg:pt-18 lg:pb-28">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-12 lg:gap-8">
+      <section className="welcome-hero relative z-10">
+        <div className="mx-auto max-w-7xl">
+          <div className="welcome-hero-grid items-center">
             {/* ── Editorial Copy Column ── */}
-            <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-start order-2 lg:order-1">
-              <div className="welcome-bento-card inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold text-app-1 mb-6">
+            <div className="welcome-stack welcome-copy">
+              <div className="welcome-bento-card welcome-pill inline-flex items-center gap-2.5 rounded-full text-xs font-bold text-app-1">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                {ar
-                  ? "المنصة الطبية الرقمية المتكاملة في العراق · ١٨ محافظة"
-                  : "Iraq's Connected Digital Healthcare Ecosystem · 18 Governorates"}
+                {ar ? "الإطلاق قريباً" : "Launching soon"}
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[3.85rem] font-black tracking-tight text-app-1 leading-[1.12]">
@@ -284,14 +282,14 @@ export default async function LocaleRootPage({
                 )}
               </h1>
 
-              <p className="mt-5 text-base sm:text-lg text-app-2 max-w-xl leading-relaxed font-medium">
+              <p className="text-base sm:text-lg text-app-2 max-w-2xl leading-8 font-medium">
                 {ar
-                  ? "تجمع منصة طبيبي المرضى بأمهر الأطباء والعيادات المعتمدة في جميع محافظات العراق عبر خريطة تفاعلية دقيقة، حجز فوري، طابور انتظار ذكي، وملف طبي رقمي يصل إليك تلقائياً من كل طبيب تزوره."
-                  : "Tabibee connects patients with verified specialists across Iraq through a precision map, instant booking, live smart queue, and automatic per-doctor medical files."}
+                  ? "كل الخدمات ستتوفر مع الإطلاق: خريطة الأطباء، الحجز الفوري، الطابور الذكي، والملف الطبي الرقمي. المنصة ستُطلق قريباً، كاملة من اليوم الأول."
+                  : "Every service will be ready at launch: the doctor map, instant booking, the live queue, and the digital medical file. The platform launches soon, complete from day one."}
               </p>
 
               {/* Dual Primary & Secondary CTAs — Distinct Contrast */}
-              <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
                 <Link
                   href={`/${locale}/patient`}
                   className="group inline-flex items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-base font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105"
@@ -324,13 +322,13 @@ export default async function LocaleRootPage({
 
               {/* Trust Metrics Bar with Subtle Semantic Color Accents */}
               <div
-                className="mt-10 pt-8 grid grid-cols-3 gap-6 sm:gap-10 w-full max-w-lg"
+                className="grid grid-cols-3 gap-8 sm:gap-12 w-full max-w-xl pt-2"
                 style={{ borderTop: "1px solid rgba(148, 163, 184, 0.14)" }}
               >
                 {[
                   {
-                    value: ar ? "+٢,٥٠٠" : "2,500+",
-                    label: ar ? "طبيب وعيادة" : "Doctors & Clinics",
+                    value: ar ? "قريباً" : "Soon",
+                    label: ar ? "موعد الإطلاق" : "Launch",
                     dot: "#38bdf8",
                   },
                   {
@@ -339,8 +337,8 @@ export default async function LocaleRootPage({
                     dot: "#10b981",
                   },
                   {
-                    value: ar ? "٢٤/٧" : "24/7",
-                    label: ar ? "حجز وتنبيهات فورية" : "Instant Booking",
+                    value: ar ? "الكل" : "All",
+                    label: ar ? "الخدمات ستتوفر" : "Services included",
                     dot: "#f59e0b",
                   },
                 ].map(({ value, label, dot }) => (
@@ -358,8 +356,8 @@ export default async function LocaleRootPage({
             </div>
 
             {/* ── 3D Brand Sculpture Showcase Column ── */}
-            <div className="lg:col-span-5 relative flex items-center justify-center order-1 lg:order-2 py-8 sm:py-12">
-              <div className="relative flex items-center justify-center w-full max-w-[460px] py-6 sm:py-8">
+            <div className="welcome-mark relative flex items-center justify-center py-8">
+              <div className="relative flex items-center justify-center w-full max-w-[460px] py-10 sm:py-12">
                 <LivingBrandEmblem variant="hero" />
 
                 {/* Floating Glass Card 1 — Warm Gold Rating + Violet Pulse */}
@@ -411,9 +409,9 @@ export default async function LocaleRootPage({
       {/* ════════════════════════════════════════════════════════════
           BENTO FEATURES GRID — Neutral Graphite Cards + Multi-Jewel Icons
       ════════════════════════════════════════════════════════════ */}
-      <section id="features" className="relative z-10 py-20 sm:py-24 px-5 sm:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="text-center max-w-2xl mx-auto mb-14">
+      <section id="features" className="welcome-section relative z-10">
+        <div className="mx-auto max-w-7xl welcome-stack" style={{ gap: "4.5rem" }}>
+          <div className="welcome-stack text-center max-w-2xl mx-auto" style={{ gap: "1rem" }}>
             <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-emerald-400 bg-emerald-500/10 px-3.5 py-1 rounded-full border border-emerald-500/25 mb-3">
               {ar ? "لماذا طبيبي؟" : "Why Tabibee?"}
             </span>
@@ -422,21 +420,22 @@ export default async function LocaleRootPage({
                 ? "منظومة صحية متكاملة بمعايير عالمية"
                 : "A Complete Healthcare Ecosystem"}
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-app-2 leading-relaxed">
+            <p className="mt-4 text-sm sm:text-base text-app-2 leading-8">
               {ar
-                ? "صُممت كل أداة في طبيبي لتمنح المريض تجربة حجز ورعاية سلسة، وتمنح الطبيب إدارة عيادة ذكية وعالية الكفاءة."
-                : "Every detail is engineered to give patients effortless access to care and empower doctors with smart clinic tools."}
+                ? "كل هذه الأدوات ستتوفر مع الإطلاق القريب: للمريض تجربة حجز واضحة، وللطبيب إدارة عيادة كاملة."
+                : "All of these tools will be available at the upcoming launch, for patients and for the clinic."}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="welcome-grid cols-3">
             {features.map(({ icon: Icon, accent, titleAr, titleEn, descAr, descEn }) => (
               <div
                 key={titleEn}
-                className="welcome-bento-card group rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1"
+                className="welcome-bento-card welcome-tile welcome-stack group rounded-3xl transition-all duration-300 hover:-translate-y-1"
+                style={{ gap: "1.15rem" }}
               >
                 <div
-                  className="flex h-13 w-13 items-center justify-center rounded-2xl mb-5 transition-transform duration-300 group-hover:scale-105"
+                  className="flex h-13 w-13 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105"
                   style={{
                     background: `color-mix(in srgb, ${accent} 14%, transparent)`,
                     border: `1px solid color-mix(in srgb, ${accent} 28%, transparent)`,
@@ -461,20 +460,23 @@ export default async function LocaleRootPage({
       {/* ════════════════════════════════════════════════════════════
           HOW IT WORKS — 3 Distinct Jewel-Accented Steps
       ════════════════════════════════════════════════════════════ */}
-      <section id="how-it-works" className="relative z-10 py-20 sm:py-24 px-5 sm:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="text-center max-w-xl mx-auto mb-16">
+      <section id="how-it-works" className="welcome-section relative z-10">
+        <div className="mx-auto max-w-6xl welcome-stack" style={{ gap: "4.5rem" }}>
+          <div className="welcome-stack text-center max-w-xl mx-auto" style={{ gap: "1rem" }}>
             <span className="inline-block text-xs font-extrabold tracking-wider uppercase text-amber-400 bg-amber-500/10 px-3.5 py-1 rounded-full border border-amber-500/25 mb-3">
               {ar ? "كيف يعمل؟" : "How It Works"}
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-app-1 tracking-tight">
               {ar ? "ثلاث خطوات بسيطة وواضحة" : "Three Simple Steps"}
             </h2>
+            <p className="mt-4 text-sm sm:text-base text-app-2 leading-8">
+              {ar ? "هكذا تعمل المنصة كاملة بعد الإطلاق القريب." : "This is the full experience once the platform launches."}
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+          <div className="welcome-grid cols-3">
             {steps.map(({ num, gradient, glow, titleAr, titleEn, descAr, descEn }) => (
-              <div key={num} className="welcome-bento-card relative rounded-3xl p-7">
+              <div key={num} className="welcome-bento-card welcome-tile welcome-stack relative rounded-3xl" style={{ gap: "1.15rem" }}>
                 <span
                   className="inline-flex h-12 w-12 items-center justify-center rounded-2xl text-base font-black text-white mb-5"
                   style={{
@@ -501,23 +503,23 @@ export default async function LocaleRootPage({
       {/* ════════════════════════════════════════════════════════════
           FOR PATIENTS (Emerald-Cyan) & FOR DOCTORS (Executive Indigo-Gold)
       ════════════════════════════════════════════════════════════ */}
-      <section id="portals" className="relative z-10 py-20 sm:py-24 px-5 sm:px-8">
-        <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <section id="portals" className="welcome-section relative z-10">
+        <div className="mx-auto max-w-7xl welcome-grid cols-2">
           {/* For Patients — Emerald & Sky Harmony */}
-          <div className="welcome-patient-card rounded-[2rem] p-8 sm:p-10 relative overflow-hidden flex flex-col justify-between">
-            <div>
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 mb-6">
+          <div className="welcome-patient-card welcome-frame welcome-stack rounded-[2rem] relative overflow-hidden justify-between" style={{ gap: "2.5rem" }}>
+            <div className="welcome-stack" style={{ gap: "1.35rem" }}>
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
                 <User size={26} />
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-app-1 mb-2.5">
                 {ar ? "بوابة المرضى" : "For Patients"}
               </h3>
-              <p className="text-sm sm:text-base text-app-2 mb-7">
+              <p className="text-sm sm:text-base text-app-2 leading-8">
                 {ar
-                  ? "اعثر على الطبيب الأنسب في محافظتك واحتفظ بملف طبي مستقل من كل طبيب تزوره."
-                  : "Find the right specialist and maintain a live medical file for every doctor you visit."}
+                  ? "مع الإطلاق ستجد الطبيب الأنسب في محافظتك، وتحجز، وتحتفظ بملف طبي مستقل من كل طبيب تزوره."
+                  : "At launch you will find the right specialist, book a visit, and keep a medical file from every doctor you see."}
               </p>
-              <ul className="space-y-3.5 mb-9">
+              <ul className="welcome-stack" style={{ gap: "1.15rem" }}>
                 {[
                   ar
                     ? "بحث ذكي بالاسم أو التخصص الدقيق أو المحافظة"
@@ -557,8 +559,9 @@ export default async function LocaleRootPage({
 
           {/* For Doctors & Clinics — Executive Royal Indigo & Warm Amber-Champagne Card */}
           <div
-            className="theme-fixed-dark rounded-[2rem] p-8 sm:p-10 relative overflow-hidden text-white flex flex-col justify-between border border-indigo-400/25"
+            className="theme-fixed-dark welcome-frame welcome-stack rounded-[2rem] relative overflow-hidden text-white justify-between border border-indigo-400/25"
             style={{
+              gap: "2.5rem",
               background:
                 "linear-gradient(145deg, #11152c 0%, #171d3c 55%, #121a33 100%)",
               boxShadow: "0 24px 60px rgba(0, 0, 0, 0.36)",
@@ -574,19 +577,19 @@ export default async function LocaleRootPage({
               style={{ background: "rgba(245, 158, 11, 0.12)" }}
               aria-hidden
             />
-            <div className="relative">
-              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 mb-6">
+            <div className="welcome-stack relative" style={{ gap: "1.35rem" }}>
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">
                 <Stethoscope size={26} />
               </div>
               <h3 className="text-2xl sm:text-3xl font-black text-white mb-2.5">
                 {ar ? "للأطباء والعيادات" : "For Doctors & Clinics"}
               </h3>
-              <p className="text-sm sm:text-base text-slate-300 mb-7">
+              <p className="text-sm sm:text-base text-slate-300 leading-8">
                 {ar
-                  ? "قدّم موقع العيادة قبل الإطلاق. بعد المراجعة نرسل إلى بريدك، ولك 90 يوماً مجاناً على الخريطة. الهوية والترخيص يراهما مدير النظام فقط."
-                  : "Submit your clinic before launch. After review we email you, with 90 free days on the map. Only the system admin sees your ID and license."}
+                  ? "احجز مكان عيادتك الآن. المنصة ستُطلق قريباً، وبعد المراجعة نرسل إلى بريدك ولك 90 يوماً مجاناً على الخريطة. الهوية والترخيص يراهما مدير النظام فقط."
+                  : "Reserve your clinic now. The platform launches soon. After review we email you, with 90 free days on the map. Only the system admin sees your ID and license."}
               </p>
-              <ul className="space-y-3.5 mb-9">
+              <ul className="welcome-stack" style={{ gap: "1.15rem" }}>
                 {[
                   ar
                     ? "إدارة الطابور المباشر، الاستقبال، وشاشة عرض بانورامية ذكية"
@@ -637,18 +640,23 @@ export default async function LocaleRootPage({
       {/* ════════════════════════════════════════════════════════════
           CLOSING BRAND STATEMENT & SEAMLESS FOOTER
       ════════════════════════════════════════════════════════════ */}
-      <section className="relative z-10 py-18 sm:py-22 px-5 sm:px-8">
-        <div className="mx-auto max-w-2xl text-center flex flex-col items-center">
-          <div className="mb-3">
+      <section className="welcome-section relative z-10">
+        <div className="welcome-stack mx-auto max-w-3xl items-center text-center" style={{ gap: "1.35rem" }}>
+          <div>
             <LivingBrandEmblem variant="section" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-app-1 mb-3">
-            {ar ? "طبيبي — الرعاية الصحية أقرب إليك" : "Tabibee — Healthcare Closer to You"}
-          </h2>
-          <p className="text-sm sm:text-base text-app-2 leading-relaxed mb-8">
+          <p className="text-sm sm:text-base font-bold tracking-wide text-sky-400">
             {ar
-              ? "منصة طبية رقمية عراقية تربط المرضى بالأطباء والعيادات في جميع المحافظات بأعلى معايير الموثوقية والسهولة والأمان."
-              : "An Iraqi digital health platform connecting patients with verified doctors and clinics across every governorate."}
+              ? "المنصة الطبية الرقمية المتكاملة في العراق · ١٨ محافظة"
+              : "Iraq's connected digital health platform · 18 governorates"}
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-black text-app-1 mb-4">
+            {ar ? "كل شيء سيتوفر، والإطلاق قريب" : "Everything will be ready. The launch is soon."}
+          </h2>
+          <p className="text-sm sm:text-base text-app-2 leading-8 mb-10">
+            {ar
+              ? "الخريطة والحجز والطابور والملف الطبي وإدارة العيادة. كلها جاهزة لتُفتح معاً عند الإطلاق."
+              : "The map, booking, queue, medical file, and clinic tools open together at launch."}
           </p>
           <div className="flex flex-col sm:flex-row gap-3.5 justify-center w-full sm:w-auto">
             <Link

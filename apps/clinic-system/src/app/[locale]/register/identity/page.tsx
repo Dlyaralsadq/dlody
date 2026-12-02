@@ -27,8 +27,8 @@ export default async function IdentityPage({
       title={ar ? "التحقق من الهوية" : "Identity verification"}
       subtitle={
         ar
-          ? "صفحة مستقلة. الوثائق لا يراها إلا مدير النظام، والحساب يبقى مغلقاً حتى الإطلاق."
-          : "A separate page. Only the system admin sees the documents, and the account stays closed until launch."
+          ? "ارفع الهوية والترخيص. لا يراهما إلا مدير النظام. المنصة ستُطلق قريباً."
+          : "Upload your ID and license. Only the system admin can see them. The platform launches soon."
       }
       backHref={`/${locale}/register`}
       backLabel={ar ? "العودة للتسجيل" : "Back to registration"}

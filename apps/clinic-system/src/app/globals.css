@@ -1022,6 +1022,7 @@ html[data-platform="desktop"] .force-desktop-flex { display: flex !important; }
   background: rgba(15, 21, 36, 0.90);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.50);
+  padding: 0.85rem 1rem;
 }
 [data-theme="light"] .welcome-float-card {
   background: rgba(255, 255, 255, 0.94);
@@ -1056,6 +1057,73 @@ html[data-platform="desktop"] .force-desktop-flex { display: flex !important; }
   border: 1px solid rgba(52, 211, 153, 0.22);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+}
+
+/* Spacing lives here because the global margin/padding reset beats layered utilities. */
+.welcome-header > div {
+  padding-inline: 1.5rem;
+}
+.welcome-hero {
+  padding: 4.5rem 1.75rem 6rem;
+}
+.welcome-section {
+  padding: 6.5rem 1.75rem;
+}
+.welcome-tile {
+  padding: 2.15rem;
+}
+.welcome-frame {
+  padding: 2.75rem;
+}
+.welcome-hero-grid,
+.welcome-grid {
+  display: grid;
+  gap: 3.25rem;
+}
+.welcome-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.welcome-pill { padding: 0.5rem 1.15rem; }
+.welcome-stack.welcome-copy,
+.welcome-stack.items-center { align-items: center; text-align: center; }
+.welcome-stack.welcome-copy { order: 2; gap: 2.25rem; }
+.welcome-mark { order: 1; }
+@media (min-width: 640px) {
+  .welcome-header > div { padding-inline: 2.5rem; }
+  .welcome-hero { padding: 5.5rem 2.75rem 7rem; }
+  .welcome-section { padding: 8rem 2.75rem; }
+  .welcome-tile { padding: 2.65rem; }
+  .welcome-frame { padding: 3.35rem; }
+  .welcome-grid { gap: 2.5rem; }
+  .welcome-stack { gap: 2rem; }
+}
+@media (min-width: 1024px) {
+  .welcome-hero { padding-inline: 3.5rem; }
+  .welcome-section { padding-inline: 3.5rem; }
+  .welcome-hero-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 5.5rem;
+  }
+  .welcome-stack.welcome-copy {
+    order: 1;
+    grid-column: span 7;
+    align-items: flex-start;
+    text-align: start;
+  }
+  .welcome-mark { order: 2; grid-column: span 5; }
+  .welcome-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.75rem;
+  }
+  .welcome-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.5rem;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .welcome-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 [data-theme="light"] .welcome-patient-card {
   background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 60%, #f0f9ff 100%);

@@ -170,7 +170,7 @@ export default function DoctorRegisterForm({
           />
           <User size={13} className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-white/25" />
         </div>
-        <p className="mt-1 text-[11px] text-white/30">{ar ? "نرسل إليه رسالة الإطلاق. لا يُفتح الحساب قبل ذلك" : "The launch email goes here. The account stays closed until then"}</p>
+        <p className="mt-1 text-[11px] text-white/30">{ar ? "نرسل إليه رسالة عندما تُطلق المنصة قريباً." : "We email this address when the platform launches."}</p>
       </div>
 
       {/* Location */}
