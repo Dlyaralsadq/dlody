@@ -3,14 +3,29 @@ import { prisma } from "@/lib/prisma";
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 const MAX_BYTES = 8 * 1024 * 1024;
 
-export type CredentialKind = "national-id" | "license";
+export type CredentialKind =
+  | "national-id-front"
+  | "national-id-back"
+  | "license-front"
+  | "license-back"
+  | "national-id"
+  | "license";
+
+const KINDS = new Set<CredentialKind>([
+  "national-id-front",
+  "national-id-back",
+  "license-front",
+  "license-back",
+  "national-id",
+  "license",
+]);
 
 export function credentialKey(doctorId: string, kind: CredentialKind): string {
   return `credentials/${doctorId}/${kind}`;
 }
 
 export function isCredentialKind(value: string): value is CredentialKind {
-  return value === "national-id" || value === "license";
+  return KINDS.has(value as CredentialKind);
 }
 
 /** Stored in the database under a key the public media route cannot address. */
@@ -39,6 +54,17 @@ export async function readDoctorCredential(
 
 export async function deleteDoctorCredentials(doctorId: string): Promise<void> {
   await prisma.storedObject.deleteMany({
-    where: { key: { in: [credentialKey(doctorId, "national-id"), credentialKey(doctorId, "license")] } },
+    where: {
+      key: {
+        in: [
+          credentialKey(doctorId, "national-id-front"),
+          credentialKey(doctorId, "national-id-back"),
+          credentialKey(doctorId, "license-front"),
+          credentialKey(doctorId, "license-back"),
+          credentialKey(doctorId, "national-id"),
+          credentialKey(doctorId, "license"),
+        ],
+      },
+    },
   });
 }

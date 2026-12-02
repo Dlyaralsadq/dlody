@@ -157,10 +157,14 @@ export async function submitDoctorIdentity(formData: FormData): Promise<{
   const doctorId = await readIntakeDoctorId();
   if (!doctorId) return { success: false, error: "missing_application" };
 
-  const nationalId = formData.get("nationalId");
-  const license = formData.get("license");
-  if (!(nationalId instanceof File) || nationalId.size <= 0) return { success: false, error: "national_id_required" };
-  if (!(license instanceof File) || license.size <= 0) return { success: false, error: "license_required" };
+  const nationalIdFront = formData.get("nationalIdFront");
+  const nationalIdBack = formData.get("nationalIdBack");
+  const licenseFront = formData.get("licenseFront");
+  const licenseBack = formData.get("licenseBack");
+  if (!(nationalIdFront instanceof File) || nationalIdFront.size <= 0) return { success: false, error: "national_id_front_required" };
+  if (!(nationalIdBack instanceof File) || nationalIdBack.size <= 0) return { success: false, error: "national_id_back_required" };
+  if (!(licenseFront instanceof File) || licenseFront.size <= 0) return { success: false, error: "license_front_required" };
+  if (!(licenseBack instanceof File) || licenseBack.size <= 0) return { success: false, error: "license_back_required" };
 
   const doctor = await prisma.doctor.findUnique({
     where: { id: doctorId },
@@ -169,8 +173,10 @@ export async function submitDoctorIdentity(formData: FormData): Promise<{
   if (!doctor || doctor.intakeStatus !== "awaiting_identity") return { success: false, error: "missing_application" };
 
   try {
-    await saveDoctorCredential(doctorId, "national-id", nationalId);
-    await saveDoctorCredential(doctorId, "license", license);
+    await saveDoctorCredential(doctorId, "national-id-front", nationalIdFront);
+    await saveDoctorCredential(doctorId, "national-id-back", nationalIdBack);
+    await saveDoctorCredential(doctorId, "license-front", licenseFront);
+    await saveDoctorCredential(doctorId, "license-back", licenseBack);
   } catch (err) {
     await deleteDoctorCredentials(doctorId);
     const code = err instanceof Error && (err.message === "file_type" || err.message === "file_size") ? err.message : "file_failed";

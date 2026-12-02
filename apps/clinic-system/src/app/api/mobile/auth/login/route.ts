@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { verifyPassword } from "@/lib/auth";
+import { platformHasLaunched } from "@/lib/doctorLaunch";
 import { createMobileToken, ok, unauthorized, badRequest } from "@/lib/mobileAuth";
 import { prisma } from "@/lib/prisma";
 
@@ -49,6 +50,10 @@ export async function POST(req: NextRequest) {
 
     if (!user.isActive && user.role !== "admin") {
       return unauthorized("suspended");
+    }
+
+    if (user.role === "patient" && !(await platformHasLaunched())) {
+      return unauthorized("launch_pending");
     }
 
     // For doctors, also fetch the linked doctor id

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import PatientLayoutContent from "./components/PatientLayoutContent";
 import { getSession } from "@/lib/auth";
+import { platformHasLaunched } from "@/lib/doctorLaunch";
 import { recordPlatformVisit } from "@/lib/visits";
 export async function generateMetadata({
   params,
@@ -17,8 +19,18 @@ export async function generateMetadata({
   };
 }
 
-export default async function PatientLayout({ children }: { children: React.ReactNode }) {
+export default async function PatientLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
   const session = await getSession();
+  if (session?.role === "patient" && !(await platformHasLaunched())) {
+    redirect(`/${locale}/launch-wait`);
+  }
   if (session?.role === "patient") {
     await recordPlatformVisit(session.userId);
   }

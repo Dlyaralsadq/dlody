@@ -122,11 +122,18 @@ export default function ApplicationsClient({
                     {openId === row.id ? "إخفاء" : "عرض الهوية والترخيص"}
                   </button>
                   {openId === row.id && (
-                    <div className="mt-3 grid gap-3">
-                      <a className="text-xs text-white/50 underline" href={`/api/admin/credentials/${row.id}/national-id`} target="_blank" rel="noreferrer">الهوية في تبويب مستقل</a>
-                      <a className="text-xs text-white/50 underline" href={`/api/admin/credentials/${row.id}/license`} target="_blank" rel="noreferrer">الترخيص في تبويب مستقل</a>
-                      <img alt="" className="max-h-64 rounded-xl border border-white/10 object-contain" src={`/api/admin/credentials/${row.id}/national-id`} />
-                      <img alt="" className="max-h-64 rounded-xl border border-white/10 object-contain" src={`/api/admin/credentials/${row.id}/license`} />
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      {[
+                        ["national-id-front", "وجه الهوية"],
+                        ["national-id-back", "ظهر الهوية"],
+                        ["license-front", "وجه الترخيص"],
+                        ["license-back", "ظهر الترخيص"],
+                      ].map(([kind, label]) => (
+                        <a key={kind} className="block text-xs text-white/70" href={`/api/admin/credentials/${row.id}/${kind}`} target="_blank" rel="noreferrer">
+                          <span className="mb-1 block underline">{label}</span>
+                          <img alt={label} className="max-h-48 w-full rounded-xl border border-white/10 object-contain" src={`/api/admin/credentials/${row.id}/${kind}`} />
+                        </a>
+                      ))}
                     </div>
                   )}
                 </td>

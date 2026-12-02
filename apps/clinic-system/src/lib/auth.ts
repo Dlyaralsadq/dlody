@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
 import { needsChosenUsername } from "./usernamePolicy";
-import { doctorIntakeForUser, intakeBlocksAccess } from "./doctorLaunch";
+import { doctorIntakeForUser, intakeBlocksAccess, platformHasLaunched } from "./doctorLaunch";
 
 export interface Session {
   userId: string;
@@ -113,6 +113,9 @@ export async function getAppSession(): Promise<Session | null> {
 
 /** Returns redirect path for a valid session, or null if cookie is stale/invalid. */
 export async function getAuthenticatedRedirectPath(session: Session, locale: string): Promise<string | null> {
+  if (session.role === "patient" && !(await platformHasLaunched())) {
+    return `/${locale}/launch-wait`;
+  }
   if (session.role === "doctor") {
     const intake = await doctorIntakeForUser(session.userId);
     if (intakeBlocksAccess(intake)) return `/${locale}/early-access`;

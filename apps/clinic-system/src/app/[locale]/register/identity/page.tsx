@@ -27,20 +27,21 @@ export default async function IdentityPage({
       title={ar ? "التحقق من الهوية" : "Identity verification"}
       subtitle={
         ar
-          ? "ارفع الهوية والترخيص. لا يراهما إلا مدير النظام. المنصة ستُطلق قريباً."
-          : "Upload your ID and license. Only the system admin can see them. The platform launches soon."
+          ? "للتحقق من الهوية يجب رفع الترخيص والهوية الموحدة."
+          : "Identity verification requires the license and the unified ID."
       }
       backHref={`/${locale}/register`}
       backLabel={ar ? "العودة للتسجيل" : "Back to registration"}
     >
       {ready && doctor ? (
-        <IdentityForm locale={locale} doctorName={doctor.nameAr} />
+        <IdentityForm locale={locale} />
       ) : (
         <div className="space-y-4 text-center">
-          <p className="text-sm leading-7 text-white/70">
-            {ar
-              ? "هذه الصفحة تأتي بعد حفظ بيانات العيادة. ابدأ التسجيل أولاً."
-              : "This page comes after the clinic details are saved. Start registration first."}
+          <p className="text-sm leading-7 text-white/75">
+            {ar ? "يجب الانتظار إلى أن يتم التحقق من الهوية." : "Please wait until the identity check is finished."}
+          </p>
+          <p className="text-sm leading-7 text-white/75">
+            {ar ? "يجب الانتظار حتى إطلاق المنصة." : "Please wait for the platform launch."}
           </p>
           <Link href={`/${locale}/register`} className="inline-flex rounded-2xl bg-sky-500 px-5 py-3 text-sm font-bold text-white">
             {ar ? "تسجيل العيادة" : "Register the clinic"}

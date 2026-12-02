@@ -10,6 +10,7 @@ import { saveAvatarFile } from "@/lib/postMediaUpload";
 import { normalizeAccountEmail } from "@/lib/realEmail";
 import { deliverEmailCode } from "@/app/actions/contactVerification";
 import { allowRateLimit, clearRateLimit, clientIp, loginKeys } from "@/lib/loginGuard";
+import { platformHasLaunched } from "@/lib/doctorLaunch";
 
 function normalizePhone(phone: string): string {
   return phone.replace(/\D/g, "");
@@ -148,7 +149,8 @@ export async function registerPatientAction(formData: FormData) {
   if (result.success && result.session) {
     await setSessionCookie(result.session, 60 * 60 * 24 * 30);
     revalidatePath(`/${locale}/patient`);
-    return { success: true, redirectTo: `/${locale}/patient/updates` };
+    const launched = await platformHasLaunched();
+    return { success: true, redirectTo: launched ? `/${locale}/patient/updates` : `/${locale}/launch-wait` };
   }
 
   return { success: false, error: "register_failed" };
@@ -196,8 +198,9 @@ export async function patientLoginAction(formData: FormData) {
   await setSessionCookie(result.session, 60 * 60 * 24 * 30);
   revalidatePath(`/${locale}/patient`);
   const dest = await getAuthenticatedRedirectPath(session, locale);
-  const redirectTo =
-    dest?.includes("/verify-contact") || dest?.includes("/choose-username")
+  const redirectTo = dest?.includes("/launch-wait")
+    ? dest
+    : dest?.includes("/verify-contact") || dest?.includes("/choose-username")
       ? dest
       : `/${locale}/patient/updates`;
   return { success: true as const, redirectTo };

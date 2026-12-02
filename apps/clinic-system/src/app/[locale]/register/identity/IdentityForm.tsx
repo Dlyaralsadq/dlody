@@ -5,18 +5,53 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { submitDoctorIdentity } from "@/app/actions/doctorLaunch";
 
+const ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
+
+function UploadButton({
+  name,
+  label,
+  ar,
+}: {
+  name: string;
+  label: string;
+  ar: boolean;
+}) {
+  const [fileName, setFileName] = useState("");
+  return (
+    <label className="flex cursor-pointer flex-col gap-1 rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm text-white hover:border-sky-400/40">
+      <span className="font-bold">{label}</span>
+      <span className="text-xs text-white/45">{fileName || (ar ? "اختر صورة" : "Choose an image")}</span>
+      <input
+        name={name}
+        type="file"
+        required
+        accept={ACCEPT}
+        className="sr-only"
+        onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+      />
+    </label>
+  );
+}
+
+function WaitNotes({ ar }: { ar: boolean }) {
+  return (
+    <div className="space-y-2 text-sm leading-7 text-white/75">
+      <p>{ar ? "يجب الانتظار إلى أن يتم التحقق من الهوية." : "Please wait until the identity check is finished."}</p>
+      <p>{ar ? "يجب الانتظار حتى إطلاق المنصة." : "Please wait for the platform launch."}</p>
+    </div>
+  );
+}
+
 export default function IdentityForm({
   locale,
-  doctorName,
 }: {
   locale: string;
-  doctorName: string;
 }) {
   const ar = locale === "ar";
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState<{ email: string } | null>(null);
+  const [done, setDone] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     const form = e.currentTarget;
@@ -25,14 +60,16 @@ export default function IdentityForm({
     setError("");
     const result = await submitDoctorIdentity(new FormData(form));
     if (result.success) {
-      setDone({ email: result.email ?? "" });
+      setDone(true);
       setLoading(false);
       return;
     }
     const msgs: Record<string, string> = {
       missing_application: ar ? "ابدأ التسجيل من جديد. انتهت صلاحية هذه الصفحة." : "Start registration again. This page expired.",
-      national_id_required: ar ? "أرفق صورة الهوية الشخصية" : "Attach the national ID",
-      license_required: ar ? "أرفق صورة الترخيص أو هوية النقابة" : "Attach the medical license",
+      national_id_front_required: ar ? "ارفع وجه الهوية الموحدة" : "Upload the front of the ID",
+      national_id_back_required: ar ? "ارفع ظهر الهوية الموحدة" : "Upload the back of the ID",
+      license_front_required: ar ? "ارفع وجه الترخيص" : "Upload the front of the license",
+      license_back_required: ar ? "ارفع ظهر الترخيص" : "Upload the back of the license",
       file_type: ar ? "الملف يجب أن يكون صورة أو PDF" : "Use an image or PDF",
       file_size: ar ? "حجم الملف أكبر من 8 ميغابايت" : "File is larger than 8 MB",
       file_failed: ar ? "تعذر حفظ الوثائق. حاول مرة أخرى" : "Could not store the documents. Try again",
@@ -47,13 +84,9 @@ export default function IdentityForm({
         <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/15">
           <CheckCircle2 size={40} className="text-emerald-400" />
         </div>
-        <h2 className="mb-2 text-xl font-black text-white">{ar ? "تم استلام طلبك" : "Application received"}</h2>
-        <p className="mb-6 max-w-sm text-sm leading-7 text-white/70">
-          {ar
-            ? `المنصة ستُطلق قريباً. بعد مراجعة الهوية نرسل إلى ${done.email}، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
-            : `The platform launches soon. After review we email ${done.email}, with 90 free days on the basic plan and a place on the map.`}
-        </p>
-        <button type="button" onClick={() => router.push(`/${locale}`)} className="rounded-2xl bg-sky-500 px-6 py-3 text-sm font-bold text-white">
+        <h2 className="mb-4 text-xl font-black text-white">{ar ? "تم استلام الوثائق" : "Documents received"}</h2>
+        <WaitNotes ar={ar} />
+        <button type="button" onClick={() => router.push(`/${locale}`)} className="mt-6 rounded-2xl bg-sky-500 px-6 py-3 text-sm font-bold text-white">
           {ar ? "العودة إلى طبيبي" : "Back to Tabibee"}
         </button>
       </div>
@@ -61,26 +94,24 @@ export default function IdentityForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm leading-7 text-white/70">
-        {ar
-          ? `د. ${doctorName}، ارفع الهوية الشخصية وهوية النقابة أو إجازة المزاولة. يراهما مدير النظام فقط، ولا يظهران للمرضى.`
-          : `Dr. ${doctorName}, upload your national ID and medical license. Only the system admin can see them.`}
-      </p>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <WaitNotes ar={ar} />
       {error && (
         <div className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
           <AlertCircle size={15} className="shrink-0" />
           {error}
         </div>
       )}
-      <div>
-        <label className="form-label">{ar ? "الهوية الشخصية *" : "National ID *"}</label>
-        <input name="nationalId" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" className="block w-full text-xs text-white/70 file:me-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-white" />
-      </div>
-      <div>
-        <label className="form-label">{ar ? "هوية النقابة أو إجازة المزاولة *" : "Medical license *"}</label>
-        <input name="license" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf" className="block w-full text-xs text-white/70 file:me-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-white" />
-      </div>
+      <fieldset className="space-y-3">
+        <legend className="mb-2 text-sm font-bold text-white">{ar ? "الهوية الموحدة" : "Unified ID"}</legend>
+        <UploadButton name="nationalIdFront" label={ar ? "رفع وجه الهوية" : "Upload the front of the ID"} ar={ar} />
+        <UploadButton name="nationalIdBack" label={ar ? "رفع ظهر الهوية" : "Upload the back of the ID"} ar={ar} />
+      </fieldset>
+      <fieldset className="space-y-3">
+        <legend className="mb-2 text-sm font-bold text-white">{ar ? "الترخيص" : "License"}</legend>
+        <UploadButton name="licenseFront" label={ar ? "رفع وجه الترخيص" : "Upload the front of the license"} ar={ar} />
+        <UploadButton name="licenseBack" label={ar ? "رفع ظهر الترخيص" : "Upload the back of the license"} ar={ar} />
+      </fieldset>
       <button type="submit" disabled={loading} className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-sky-500 py-3.5 text-sm font-bold text-white disabled:opacity-50">
         {loading
           ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />{ar ? "جارٍ الإرسال..." : "Sending..."}</>

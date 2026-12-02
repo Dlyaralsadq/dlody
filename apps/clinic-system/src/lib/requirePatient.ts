@@ -1,10 +1,14 @@
 import { accountIsOpen, getAuthenticatedRedirectPath, getSession } from "@/lib/auth";
+import { platformHasLaunched } from "@/lib/doctorLaunch";
 import { redirect } from "next/navigation";
 
 export async function requirePatient(locale: string) {
   const session = await getSession();
   if (!session || session.role !== "patient") {
     redirect(`/${locale}/patient/login`);
+  }
+  if (!(await platformHasLaunched())) {
+    redirect(`/${locale}/launch-wait`);
   }
   if (!(await accountIsOpen(session))) {
     redirect((await getAuthenticatedRedirectPath(session, locale)) ?? `/${locale}/verify-contact`);
