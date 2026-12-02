@@ -3,6 +3,14 @@ import { redirect } from "next/navigation";
 import { getPatientAppointments, getPatientProfile } from "@/app/actions/patientAuth";
 import { getContactVerificationStatus } from "@/app/actions/contactVerification";
 import { getPatientDoctorMedicalFiles } from "@/lib/patientMedicalFiles";
+import {
+  getFamilyMembers,
+  getOrCreateEmergencyProfile,
+  getPatientLabReadings,
+  getPatientLiveQueueRadar,
+  getPatientReferrals,
+  getPatientWaitlistEntries,
+} from "@/app/actions/smartPatientSuite";
 import PatientAccountClient from "./PatientAccountClient";
 
 export default async function PatientAccountPage({
@@ -17,10 +25,26 @@ export default async function PatientAccountPage({
     redirect(`/${locale}/patient/login`);
   }
 
-  const [profile, contactStatus, medicalFiles] = await Promise.all([
+  const [
+    profile,
+    contactStatus,
+    medicalFiles,
+    liveRadar,
+    familyMembers,
+    labReadings,
+    emergencyProfile,
+    waitlistEntries,
+    referrals,
+  ] = await Promise.all([
     getPatientProfile(session.userId),
     getContactVerificationStatus(session.userId),
     getPatientDoctorMedicalFiles(session.userId),
+    getPatientLiveQueueRadar(session.userId),
+    getFamilyMembers(session.userId),
+    getPatientLabReadings(session.userId),
+    getOrCreateEmergencyProfile(session.userId),
+    getPatientWaitlistEntries(session.userId),
+    getPatientReferrals(session.userId),
   ]);
 
   const appointments = await getPatientAppointments(profile?.phone ?? "", session.userId);
@@ -45,6 +69,12 @@ export default async function PatientAccountPage({
       }}
       appointments={appointments as any}
       medicalFiles={medicalFiles}
+      liveRadar={liveRadar}
+      familyMembers={familyMembers as any}
+      labReadings={labReadings as any}
+      emergencyProfile={emergencyProfile}
+      waitlistEntries={waitlistEntries as any}
+      referrals={referrals as any}
       contactStatus={
         contactStatus
           ? {

@@ -7,6 +7,7 @@ import {
   Calendar, Clock, MapPin, Phone, XCircle,
   Stethoscope, User, ShieldCheck, Palette, LogOut,
   CheckCircle2, ChevronRight, Search, FolderHeart,
+  FlaskConical, Users, ShieldAlert,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ar as arLocale } from "date-fns/locale";
@@ -15,9 +16,15 @@ import { cancelPatientAppointment } from "@/app/actions/patientAuth";
 import { logoutAction } from "@/app/actions/auth";
 import PatientProfileForm from "./PatientProfileForm";
 import PatientMedicalFilesPanel from "./PatientMedicalFilesPanel";
+import LiveQueueRadarBanner from "@/components/patient/LiveQueueRadarBanner";
+import PatientMedicationsSchedule from "@/components/patient/PatientMedicationsSchedule";
+import PatientFamilyCarePanel from "@/components/patient/PatientFamilyCarePanel";
+import PatientLabTrendsPanel from "@/components/patient/PatientLabTrendsPanel";
+import PatientEmergencyCardPanel from "@/components/patient/PatientEmergencyCardPanel";
 import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import type { DoctorMedicalFileDTO } from "@/lib/patientMedicalFiles";
+import type { LiveQueueRadarItem } from "@/app/actions/smartPatientSuite";
 
 /* ─── types ─── */
 interface Apt {
@@ -57,6 +64,12 @@ export default function PatientAccountClient({
   profile,
   appointments: initial,
   medicalFiles = [],
+  liveRadar = [],
+  familyMembers = [],
+  labReadings = [],
+  emergencyProfile = null,
+  waitlistEntries = [],
+  referrals = [],
   contactStatus,
   emailVerified,
 }: {
@@ -65,12 +78,18 @@ export default function PatientAccountClient({
   profile: Profile;
   appointments: Apt[];
   medicalFiles?: DoctorMedicalFileDTO[];
+  liveRadar?: LiveQueueRadarItem[];
+  familyMembers?: any[];
+  labReadings?: any[];
+  emergencyProfile?: any;
+  waitlistEntries?: any[];
+  referrals?: any[];
   contactStatus: { email?: string | null; phone?: string | null; username?: string | null; emailVerified: boolean; phoneVerified: boolean } | null;
   emailVerified: boolean;
 }) {
   const ar = locale === "ar";
   const router = useRouter();
-  const [tab, setTab] = useState<"records" | "appts" | "info" | "settings">(
+  const [tab, setTab] = useState<"records" | "appts" | "labs" | "family" | "emergency" | "info" | "settings">(
     medicalFiles.length > 0 ? "records" : "appts"
   );
   const [appointments, setAppointments] = useState(initial);
@@ -123,6 +142,24 @@ export default function PatientAccountClient({
       icon: Calendar,
       label: ar ? "مواعيدي" : "Appointments",
       badge: upcoming.length || undefined,
+    },
+    {
+      id: "labs" as const,
+      icon: FlaskConical,
+      label: ar ? "تحاليلي" : "Labs",
+      badge: labReadings.length || undefined,
+    },
+    {
+      id: "family" as const,
+      icon: Users,
+      label: ar ? "عائلتي" : "Family",
+      badge: familyMembers.length || undefined,
+    },
+    {
+      id: "emergency" as const,
+      icon: ShieldAlert,
+      label: ar ? "طوارئ QR" : "Med-ID",
+      badge: undefined,
     },
     { id: "info" as const, icon: User, label: ar ? "بياناتي" : "My info" },
     { id: "settings" as const, icon: ShieldCheck, label: ar ? "الإعدادات" : "Settings" },
@@ -189,9 +226,35 @@ export default function PatientAccountClient({
         {/* ── Main content ── */}
         <main className="flex-1 min-w-0 px-4 py-5 space-y-4" dir={ar ? "rtl" : "ltr"}>
 
-          {/* TAB: ملفي الطبي */}
+          {/* Live Remote Queue Radar + Waitlist Drop-In Alerts + Incoming Doctor Referrals */}
+          <LiveQueueRadarBanner
+            locale={locale}
+            initialRadar={liveRadar}
+            waitlistEntries={waitlistEntries}
+            referrals={referrals}
+          />
+
+          {/* TAB: ملفي الطبي + جدول الأدوية اليومي */}
           {tab === "records" && (
-            <PatientMedicalFilesPanel initialFiles={medicalFiles} locale={locale} />
+            <>
+              <PatientMedicationsSchedule medicalFiles={medicalFiles} locale={locale} />
+              <PatientMedicalFilesPanel initialFiles={medicalFiles} locale={locale} />
+            </>
+          )}
+
+          {/* TAB: تحاليلي ومنحنى القراءات */}
+          {tab === "labs" && (
+            <PatientLabTrendsPanel locale={locale} userId={userId} initialReadings={labReadings} />
+          )}
+
+          {/* TAB: عائلتي */}
+          {tab === "family" && (
+            <PatientFamilyCarePanel locale={locale} userId={userId} initialMembers={familyMembers} />
+          )}
+
+          {/* TAB: بطاقة الطوارئ QR */}
+          {tab === "emergency" && emergencyProfile && (
+            <PatientEmergencyCardPanel locale={locale} userId={userId} initialData={emergencyProfile} />
           )}
 
           {/* TAB: مواعيدي */}

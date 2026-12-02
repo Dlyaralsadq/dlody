@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, X, Stethoscope, Play, ImageOff, Heart, MessageCircle, ArrowLeft } from "lucide-react";
 import PostCard from "../components/PostCard";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
+import SymptomCompassModal from "@/components/patient/SymptomCompassModal";
 import {
   searchExplore,
   type FeedPost,
@@ -236,11 +237,13 @@ export default function ExploreClient({
   patientId,
   suggested,
   recent,
+  specialties = [],
 }: {
   locale: string;
   patientId: string;
   suggested: FeedPost[];
   recent: FeedPost[];
+  specialties?: Array<{ id: string; name: string; nameAr: string }>;
 }) {
   const ar = locale === "ar";
   const allPosts = [...suggested, ...recent];
@@ -306,8 +309,18 @@ export default function ExploreClient({
 
   return (
     <>
-      {/* Search bar */}
+      {/* Search bar + Smart Symptom Compass */}
       <div className="px-4 py-3 space-y-3" style={{ borderBottom: "1px solid var(--border)" }}>
+        <div className="flex items-center justify-between gap-2">
+          <SymptomCompassModal
+            locale={locale}
+            specialties={specialties}
+            onSelectSpecialty={(_id, nameAr) => {
+              setTab("doctors");
+              handleQueryChange(nameAr);
+            }}
+          />
+        </div>
         <div
           className="flex items-center gap-3 rounded-2xl px-3.5 py-0.5 transition focus-within:ring-1"
           style={{

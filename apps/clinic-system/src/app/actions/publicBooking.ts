@@ -49,7 +49,7 @@ export async function createOnlineBooking(data: {
   let emergencyPhone: string | null = null;
 
   if (bookingForSelf && accountUser) {
-    phone = (accountUser.phone || accountUser.username || "").replace(/\D/g, "");
+    phone = (accountUser.phone || data.phone || "").replace(/\D/g, "");
     patientName = accountUser.name;
     patientNameAr = accountUser.name;
     patientAge = calcAge(accountUser.dateOfBirth);
@@ -147,6 +147,16 @@ export async function createOnlineBooking(data: {
   if (emergencyPhone) notesParts.push(`هاتف الطوارئ: ${emergencyPhone}`);
   if (!bookingForSelf) notesParts.push(`حجز لشخص آخر: ${bookedForName}`);
 
+  const { checkFreeFollowUpEligibility } = await import("@/app/actions/smartDoctorSuite");
+  const followUpCheck = await checkFreeFollowUpEligibility(data.doctorId, {
+    patientId: patient.id,
+    nationalId,
+    phone,
+    targetDateStr: data.date,
+  });
+  const isFreeFollowUp = followUpCheck.eligible;
+  if (isFreeFollowUp) notesParts.push("مراجعة مجانية ضمن المهلة");
+
   const aptNum = generateAppointmentNumber();
   await prisma.appointment.create({
     data: {
@@ -155,9 +165,11 @@ export async function createOnlineBooking(data: {
       doctorId: data.doctorId,
       date: appointmentDate,
       duration: doctor.appointmentDuration && doctor.appointmentDuration > 0 ? doctor.appointmentDuration : 30,
-      type: "consultation",
+      type: isFreeFollowUp ? "followUp" : "consultation",
       status: "scheduled",
       arrivalStatus: "pending",
+      isPaid: isFreeFollowUp,
+      feeAmount: isFreeFollowUp ? 0 : null,
       reason: data.reason,
       notes: notesParts.length ? notesParts.join(" · ") : null,
       source: "online",
@@ -170,6 +182,22 @@ export async function createOnlineBooking(data: {
       bookingForSelf,
     },
   });
+
+  // Mark any active waitlist or pending referral for this patient+doctor as booked
+  await Promise.all([
+    prisma.appointmentWaitlist
+      .updateMany({
+        where: { doctorId: data.doctorId, patientUserId: session.userId, status: { in: ["waiting", "notified"] } },
+        data: { status: "booked" },
+      })
+      .catch(() => undefined),
+    prisma.doctorReferral
+      .updateMany({
+        where: { toDoctorId: data.doctorId, linkedPatientUserId: session.userId, status: "pending" },
+        data: { status: "booked" },
+      })
+      .catch(() => undefined),
+  ]);
 
   revalidatePath(`/[locale]/patient/account`, "page");
   revalidatePath(`/[locale]/secretary`);

@@ -28,6 +28,10 @@ model User {
   nationalId      String?
   emergencyContact String?
   emergencyPhone  String?
+  emergencyToken     String?   @unique
+  allergies          String?
+  chronicConditions  String?
+  currentMedications String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   doctor          Doctor?
@@ -40,6 +44,9 @@ model User {
   contactVerifications ContactVerificationToken[]
   platformVisits  PlatformVisit[]
   doctorPageViews DoctorPageView[]
+  familyMembers   FamilyMember[]
+  labReadings     PatientLabReading[]
+  waitlistEntries AppointmentWaitlist[]
 
   @@index([phone])
 }
@@ -119,6 +126,11 @@ model Doctor {
   customTreatmentTypes String?
   showConsultationFee  Boolean   @default(true)
   recurringPatientsEnabled Boolean @default(true)
+  freeFollowUpDays  Int       @default(14)
+  delayMinutes      Int       @default(0)
+  delayNote         String?
+  delayUpdatedAt    DateTime?
+  rxTemplates       String?
   isActive          Boolean   @default(true)
   userId            String?   @unique
   user              User?     @relation(fields: [userId], references: [id])
@@ -131,6 +143,9 @@ model Doctor {
   ratings           DoctorRating[]
   stories           DoctorStory[]
   pageViews         DoctorPageView[]
+  sentReferrals     DoctorReferral[]      @relation("SentReferrals")
+  receivedReferrals DoctorReferral[]      @relation("ReceivedReferrals")
+  waitlistEntries   AppointmentWaitlist[]
 
   @@index([isActive])
   @@index([isActive, specialtyId])
@@ -452,4 +467,90 @@ model PlatformSettings {
   monthlyPrice Int      @default(50)
   yearlyPrice  Int      @default(500)
   updatedAt    DateTime @updatedAt
+}
+
+/// Closed-loop digital clinical referral from one Tabibee doctor to another.
+model DoctorReferral {
+  id                  String   @id @default(cuid())
+  fromDoctorId        String
+  fromDoctor          Doctor   @relation("SentReferrals", fields: [fromDoctorId], references: [id], onDelete: Cascade)
+  toDoctorId          String
+  toDoctor            Doctor   @relation("ReceivedReferrals", fields: [toDoctorId], references: [id], onDelete: Cascade)
+  patientId           String?
+  linkedPatientUserId String?
+  patientName         String
+  patientPhone        String
+  patientNationalId   String?
+  urgency             String   @default("routine")
+  reason              String
+  clinicalSummary     String?
+  status              String   @default("pending")
+  outcomeNote         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([toDoctorId, status, createdAt])
+  @@index([fromDoctorId, createdAt])
+  @@index([linkedPatientUserId])
+}
+
+/// Family Care Mode: dependents (parents, children, spouse) managed under one patient account.
+model FamilyMember {
+  id                String    @id @default(cuid())
+  ownerUserId       String
+  owner             User      @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  name              String
+  relation          String
+  gender            String?
+  dateOfBirth       DateTime?
+  bloodType         String?
+  nationalId        String?
+  phone             String?
+  allergies         String?
+  chronicConditions String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([ownerUserId])
+}
+
+/// Patient Lab Trend Tracker: structured lab & vital readings over time.
+model PatientLabReading {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  familyMemberId String?
+  markerKey      String
+  markerLabel    String
+  value          Float
+  unit           String
+  refMin         Float?
+  refMax         Float?
+  status         String
+  measuredAt     DateTime @default(now())
+  note           String?
+  createdAt      DateTime @default(now())
+
+  @@index([userId, markerKey, measuredAt])
+}
+
+/// Smart Waitlist Drop-In: notifies waiting patients when an earlier slot opens up.
+model AppointmentWaitlist {
+  id                String    @id @default(cuid())
+  doctorId          String
+  doctor            Doctor    @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  patientUserId     String
+  patientUser       User      @relation(fields: [patientUserId], references: [id], onDelete: Cascade)
+  patientName       String
+  patientPhone      String
+  patientNationalId String?
+  preferredDate     String?
+  note              String?
+  status            String    @default("waiting")
+  notifiedSlotIso   String?
+  notifiedAt        DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@index([doctorId, status, createdAt])
+  @@index([patientUserId, status])
 }

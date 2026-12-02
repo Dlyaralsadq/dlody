@@ -19,6 +19,7 @@ import FollowButton from "./FollowButton";
 import PostCard from "../../components/PostCard";
 import DoctorMapWrapper from "./DoctorMapWrapper";
 import DoctorRatingForm from "@/components/ui/DoctorRatingForm";
+import WaitlistDropInButton from "@/components/patient/WaitlistDropInButton";
 import { DoctorRatingBadge } from "@/components/ui/DoctorRatingDisplay";
 import StoryViewer from "../../components/StoryViewer";
 import type { FeedPost } from "@/app/actions/patientSocial";
@@ -184,6 +185,9 @@ export default function DoctorProfileClient({
                   initialFollowing={following}
                   followerCount={followerCount}
                 />
+              </div>
+              <div className="mb-3">
+                <WaitlistDropInButton doctorId={doctor.id} locale={locale} />
               </div>
               <DoctorRatingForm
                 doctorId={doctor.id}

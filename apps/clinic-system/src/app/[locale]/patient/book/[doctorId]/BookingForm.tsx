@@ -9,6 +9,7 @@ import {
 import { createOnlineBooking } from "@/app/actions/publicBooking";
 import { lookupPatientByNationalId } from "@/app/actions/clinic";
 import TimeSlotSelect from "@/components/ui/TimeSlotSelect";
+import WaitlistDropInButton from "@/components/patient/WaitlistDropInButton";
 
 export interface PatientProfileData {
   name: string;
@@ -28,6 +29,8 @@ export default function BookingForm({
   doctorNameAr,
   locale,
   profile,
+  familyMembers = [],
+  freeFollowUpDays = 14,
 }: {
   doctorId: string;
   doctorName: string;
@@ -36,6 +39,17 @@ export default function BookingForm({
   specialtyEn: string;
   locale: string;
   profile: PatientProfileData;
+  familyMembers?: Array<{
+    id: string;
+    name: string;
+    relation: string;
+    gender: string | null;
+    dateOfBirth: Date | string | null;
+    bloodType: string | null;
+    nationalId: string | null;
+    phone: string | null;
+  }>;
+  freeFollowUpDays?: number;
 }) {
   const ar = locale === "ar";
   const router = useRouter();
@@ -185,11 +199,37 @@ export default function BookingForm({
               className={`rounded-xl border py-2.5 text-xs font-semibold transition ${
                 active ? "border-cyan-500/50 bg-cyan-500/15 text-cyan-300" : "border-white/10 text-white/40"
               }`}>
-              {mode === "self" ? (ar ? "حجز لنفسي" : "For myself") : (ar ? "حجز لشخص آخر" : "For someone else")}
+              {mode === "self" ? (ar ? "حجز لنفسي" : "For myself") : (ar ? "حجز لشخص آخر / عائلتي" : "Family / Someone else")}
             </button>
           );
         })}
       </div>
+
+      {/* 1-Tap Family Wallet Picker when booking for someone else */}
+      {!forSelf && familyMembers.length > 0 && (
+        <div className="rounded-xl border border-sky-500/30 bg-sky-500/[0.08] p-3 space-y-2">
+          <p className="text-[11px] font-bold text-sky-300">
+            {ar ? "👨‍👩‍👧‍👦 اختر من محفظة عائلتك للتعبئة التلقائية:" : "👨‍👩‍👧‍👦 Quick pick from Family Wallet:"}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {familyMembers.map((fm) => (
+              <button
+                key={fm.id}
+                type="button"
+                onClick={() => {
+                  setOtherName(fm.name);
+                  setOtherPhone(fm.phone || profile.phone || "");
+                  setOtherGender(fm.gender || "");
+                  if (fm.nationalId) setNationalId(fm.nationalId);
+                }}
+                className="rounded-xl border border-sky-400/30 bg-white/5 hover:bg-sky-500/20 px-3 py-1.5 text-xs font-bold text-white transition"
+              >
+                {fm.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ══════════════════════════════════════════════════════════════
           NATIONAL ID — ALWAYS FIRST, primary identifier
@@ -238,27 +278,49 @@ export default function BookingForm({
                   : `Returning patient — visit #${returning.visitCount + 1}`}
               </p>
             </div>
-            {returning.lastVisit && (
-              <div className="rounded px-2 py-1.5 space-y-0.5" style={{ background: "rgba(0,0,0,.12)" }}>
-                <p className="text-[10px] text-emerald-400/60 flex items-center gap-1">
-                  <History size={10} />
-                  {ar ? "آخر زيارة" : "Last visit"} ·{" "}
-                  {new Date(returning.lastVisit.date).toLocaleDateString(ar ? "ar-IQ" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
-                </p>
-                {returning.lastVisit.diagnosis && (
-                  <p className="text-[11px] text-slate-300">
-                    <span className="text-slate-500">{ar ? "التشخيص: " : "Dx: "}</span>
-                    {returning.lastVisit.diagnosis}
-                  </p>
-                )}
-                {returning.lastVisit.prescription && (
-                  <p className="text-[11px] text-slate-400">
-                    <span className="text-slate-500">{ar ? "الوصفة: " : "Rx: "}</span>
-                    {returning.lastVisit.prescription}
-                  </p>
-                )}
-              </div>
-            )}
+            {returning.lastVisit && (() => {
+              const targetD = date ? new Date(`${date}T12:00:00`) : new Date();
+              const daysSince = Math.max(
+                0,
+                Math.floor((targetD.getTime() - new Date(returning.lastVisit.date).getTime()) / (1000 * 60 * 60 * 24))
+              );
+              const isFree = freeFollowUpDays > 0 && daysSince <= freeFollowUpDays;
+              return (
+                <>
+                  {isFree && (
+                    <div className="rounded-xl border border-teal-400/40 bg-teal-500/15 px-2.5 py-1.5 text-[11px] font-bold text-teal-200 flex items-center justify-between">
+                      <span>
+                        {ar
+                          ? `✨ ضمن مهلة المراجعة المجانية (${freeFollowUpDays} يوم) — تبقّى ${Math.max(0, freeFollowUpDays - daysSince)} يوم`
+                          : `✨ Free follow-up window (${Math.max(0, freeFollowUpDays - daysSince)}d left)`}
+                      </span>
+                      <span className="rounded bg-teal-400/20 px-1.5 py-0.5 text-[10px]">
+                        {ar ? "مجانية" : "Free"}
+                      </span>
+                    </div>
+                  )}
+                  <div className="rounded px-2 py-1.5 space-y-0.5" style={{ background: "rgba(0,0,0,.12)" }}>
+                    <p className="text-[10px] text-emerald-400/60 flex items-center gap-1">
+                      <History size={10} />
+                      {ar ? "آخر زيارة" : "Last visit"} ·{" "}
+                      {new Date(returning.lastVisit.date).toLocaleDateString(ar ? "ar-IQ" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
+                    </p>
+                    {returning.lastVisit.diagnosis && (
+                      <p className="text-[11px] text-slate-300">
+                        <span className="text-slate-500">{ar ? "التشخيص: " : "Dx: "}</span>
+                        {returning.lastVisit.diagnosis}
+                      </p>
+                    )}
+                    {returning.lastVisit.prescription && (
+                      <p className="text-[11px] text-slate-400">
+                        <span className="text-slate-500">{ar ? "الوصفة: " : "Rx: "}</span>
+                        {returning.lastVisit.prescription}
+                      </p>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
           </div>
         )}
 
@@ -396,6 +458,8 @@ export default function BookingForm({
       >
         {loading ? (ar ? "جارٍ الحجز..." : "Booking...") : (ar ? "تأكيد الحجز" : "Confirm booking")}
       </button>
+
+      <WaitlistDropInButton doctorId={doctorId} locale={locale} preferredDate={date} />
     </form>
   );
 }

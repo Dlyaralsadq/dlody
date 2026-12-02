@@ -231,9 +231,19 @@ export async function getPatientAppointments(phone: string, userId?: string) {
 }
 
 export async function cancelPatientAppointment(appointmentId: string, phone: string) {
+  const session = await getAppSession();
   const normalized = normalizePhone(phone);
+  const orMatch: Array<Record<string, unknown>> = [];
+  if (session?.userId) orMatch.push({ patient: { linkedUserId: session.userId } });
+  if (normalized) orMatch.push({ patientPhone: normalized });
+  if (orMatch.length === 0) return { success: false, error: "not_found" };
+
   const apt = await prisma.appointment.findFirst({
-    where: { id: appointmentId, patientPhone: normalized, status: { notIn: ["cancelled", "completed", "deleted"] } },
+    where: {
+      id: appointmentId,
+      OR: orMatch,
+      status: { notIn: ["cancelled", "completed", "deleted"] },
+    },
   });
   if (!apt) return { success: false, error: "not_found" };
 
@@ -241,6 +251,9 @@ export async function cancelPatientAppointment(appointmentId: string, phone: str
     where: { id: appointmentId },
     data: { status: "cancelled" },
   });
+
+  const { notifyWaitlistOnSlotFreed } = await import("@/app/actions/smartPatientSuite");
+  await notifyWaitlistOnSlotFreed(apt.doctorId, apt.date);
 
   revalidatePath("/[locale]/patient/account", "page");
   return { success: true };

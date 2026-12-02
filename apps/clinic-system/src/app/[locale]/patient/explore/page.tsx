@@ -1,5 +1,6 @@
 import { requirePatient } from "@/lib/requirePatient";
 import { getExploreFeed } from "@/app/actions/patientSocial";
+import { getPublicSpecialties } from "@/lib/publicDoctors";
 import ExploreClient from "./ExploreClient";
 
 export default async function PatientExplorePage({
@@ -11,7 +12,10 @@ export default async function PatientExplorePage({
   const session = await requirePatient(locale);
   const ar = locale === "ar";
 
-  const { suggested, recent } = await getExploreFeed(session.userId);
+  const [{ suggested, recent }, specialties] = await Promise.all([
+    getExploreFeed(session.userId),
+    getPublicSpecialties(),
+  ]);
 
   return (
     <div className="min-h-screen" style={{ background: "var(--bg-root)" }} dir={ar ? "rtl" : "ltr"}>
@@ -27,6 +31,7 @@ export default async function PatientExplorePage({
         patientId={session.userId}
         suggested={suggested}
         recent={recent}
+        specialties={specialties}
       />
     </div>
   );

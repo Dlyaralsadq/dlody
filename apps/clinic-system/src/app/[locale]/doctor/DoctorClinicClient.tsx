@@ -15,6 +15,8 @@ import Modal from "@/components/ui/Modal";
 import Textarea from "@/components/ui/Textarea";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import PatientChartPanel from "@/components/clinic/PatientChartPanel";
+import SmartConsultationModal from "@/components/clinic/SmartConsultationModal";
+import DoctorSmartToolbar from "@/components/clinic/DoctorSmartToolbar";
 import { callNextPatient, confirmPatientEntry, completeAppointment, holdPatientForTest, callOnHoldPatient } from "@/app/actions/clinic";
 import { formatTime } from "@/lib/utils";
 import { getSpecialtyConfig, type SpecialtyConfig } from "@/lib/specialtyConfig";
@@ -157,6 +159,14 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                 </Link>
               </div>
             </div>
+          </div>
+
+          <div className="mt-3.5 pt-3 border-t border-white/8">
+            <DoctorSmartToolbar
+              doctor={doctor}
+              activePatient={current?.patient ?? called?.patient ?? null}
+              locale={locale}
+            />
           </div>
         </div>
       </div>
@@ -550,45 +560,15 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
         </div>
       )}
 
-      {/* Consultation Modal */}
-      <Modal isOpen={consultOpen} onClose={() => setConsultOpen(false)}
-        title={ar ? "إنهاء الكشف" : "Complete Consultation"} size="md"
-        footer={<>
-          <Button variant="secondary" onClick={() => setConsultOpen(false)} disabled={saving}>{ar ? "إلغاء" : "Cancel"}</Button>
-          <Button type="submit" form="consult-form" loading={saving} variant="success">
-            <CheckCheck className="h-4 w-4" />{ar ? "إنهاء وأرشفة" : "Complete & Archive"}
-          </Button>
-        </>}>
-        {activeApt && (
-          <div className="space-y-4">
-          <form id="consult-form" onSubmit={handleComplete} className="space-y-4">
-            <div className="flex items-center gap-3 rounded-xl bg-blue-500/8 border border-blue-500/15 p-3">
-              <div className="patient-avatar patient-avatar-md">{activeApt.patient.name[0]}</div>
-              <div className="flex-1">
-                <p className="font-semibold text-white text-sm">{activeApt.patient.name}</p>
-                <p className="text-xs text-slate-500">{formatTime(activeApt.date, locale)} · {typeLabel(activeApt.type, ar)}</p>
-              </div>
-            </div>
-            <Textarea name="diagnosis"
-              label={ar ? "التشخيص / الحالة المرضية" : "Diagnosis"}
-              rows={2}
-              defaultValue={activeApt.diagnosis ?? ""}
-              placeholder={ar ? "التشخيص والحالة المرضية..." : "Diagnosis and medical condition..."} />
-            <Textarea name="prescription" label={ar ? "الوصفة الطبية" : "Prescription"} rows={3}
-              defaultValue={activeApt.prescription ?? ""} placeholder={ar ? "الأدوية والجرعات..." : "Medications and dosages..."} />
-            <Textarea name="notes" label={ar ? "ملاحظات" : "Notes"} rows={2}
-              defaultValue={activeApt.notes ?? ""} />
-            <p className="text-xs text-slate-600 flex items-center gap-1.5">
-              <AlertCircle className="h-3.5 w-3.5 text-amber-500/60" />
-              {ar ? "سيُحذف من قائمة اليوم وينتقل للأرشيف" : "Will be removed from today's list and archived"}
-            </p>
-          </form>
-          <div className="pt-3 border-t border-white/10">
-            <PatientChartPanel doctorId={doctor.id} patientId={activeApt.patient.id} locale={locale} compact />
-          </div>
-          </div>
-        )}
-      </Modal>
+      {/* Smart Consultation Modal (Voice-to-Rx + Quick Templates + Cross-Clinic Safety + Case-to-Post) */}
+      <SmartConsultationModal
+        isOpen={consultOpen}
+        onClose={() => setConsultOpen(false)}
+        appointment={activeApt}
+        doctor={doctor}
+        locale={locale}
+        onCompleted={() => router.refresh()}
+      />
     </div>
   );
 }

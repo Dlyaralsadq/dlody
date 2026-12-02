@@ -861,31 +861,54 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                     </p>
                   </div>
                 </div>
-                {foundPatient.lastVisit && (
-                  <div className="rounded-lg border border-emerald-500/15 bg-black/10 px-3 py-2 space-y-1">
-                    <p className="text-[10px] font-semibold text-emerald-400/70 flex items-center gap-1">
-                      <History className="h-3 w-3 shrink-0" />
-                      {ar ? "آخر زيارة" : "Last visit"} ·{" "}
-                      {new Date(foundPatient.lastVisit.date).toLocaleDateString(ar ? "ar-IQ" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
-                      <span className="ms-1 opacity-50">#{foundPatient.lastVisit.appointmentNumber}</span>
-                    </p>
-                    {foundPatient.lastVisit.diagnosis && (
-                      <p className="text-[11px]" style={{ color: "var(--text-2)" }}>
-                        <span className="text-slate-500">{ar ? "التشخيص: " : "Dx: "}</span>
-                        {foundPatient.lastVisit.diagnosis}
-                      </p>
-                    )}
-                    {foundPatient.lastVisit.prescription && (
-                      <p className="text-[11px]" style={{ color: "var(--text-3)" }}>
-                        <span className="text-slate-500">{ar ? "الوصفة: " : "Rx: "}</span>
-                        {foundPatient.lastVisit.prescription}
-                      </p>
-                    )}
-                    {!foundPatient.lastVisit.diagnosis && !foundPatient.lastVisit.prescription && foundPatient.lastVisit.notes && (
-                      <p className="text-[11px]" style={{ color: "var(--text-3)" }}>{foundPatient.lastVisit.notes}</p>
-                    )}
-                  </div>
-                )}
+                {foundPatient.lastVisit && (() => {
+                  const windowDays = doctor?.freeFollowUpDays ?? 14;
+                  const targetD = bookDate ? new Date(`${bookDate}T12:00:00`) : new Date();
+                  const daysSince = Math.max(
+                    0,
+                    Math.floor((targetD.getTime() - new Date(foundPatient.lastVisit.date).getTime()) / (1000 * 60 * 60 * 24))
+                  );
+                  const isFreeEligible = windowDays > 0 && daysSince <= windowDays;
+                  return (
+                    <>
+                      {isFreeEligible && (
+                        <div className="rounded-xl border border-teal-400/40 bg-teal-500/15 px-3 py-2 text-xs font-bold text-teal-200 flex items-center justify-between gap-2">
+                          <span>
+                            {ar
+                              ? `✨ ضمن مهلة المراجعة المجانية (${windowDays} يوم) — تبقّى ${Math.max(0, windowDays - daysSince)} يوم`
+                              : `✨ Within free follow-up window (${Math.max(0, windowDays - daysSince)}d left)`}
+                          </span>
+                          <span className="rounded-lg bg-teal-400/20 px-2 py-0.5 text-[10px] text-teal-100">
+                            {ar ? "مجانية تلقائياً" : "0 IQD"}
+                          </span>
+                        </div>
+                      )}
+                      <div className="rounded-lg border border-emerald-500/15 bg-black/10 px-3 py-2 space-y-1">
+                        <p className="text-[10px] font-semibold text-emerald-400/70 flex items-center gap-1">
+                          <History className="h-3 w-3 shrink-0" />
+                          {ar ? "آخر زيارة" : "Last visit"} ·{" "}
+                          {new Date(foundPatient.lastVisit.date).toLocaleDateString(ar ? "ar-IQ" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
+                          <span className="ms-1 opacity-50">#{foundPatient.lastVisit.appointmentNumber}</span>
+                        </p>
+                        {foundPatient.lastVisit.diagnosis && (
+                          <p className="text-[11px]" style={{ color: "var(--text-2)" }}>
+                            <span className="text-slate-500">{ar ? "التشخيص: " : "Dx: "}</span>
+                            {foundPatient.lastVisit.diagnosis}
+                          </p>
+                        )}
+                        {foundPatient.lastVisit.prescription && (
+                          <p className="text-[11px]" style={{ color: "var(--text-3)" }}>
+                            <span className="text-slate-500">{ar ? "الوصفة: " : "Rx: "}</span>
+                            {foundPatient.lastVisit.prescription}
+                          </p>
+                        )}
+                        {!foundPatient.lastVisit.diagnosis && !foundPatient.lastVisit.prescription && foundPatient.lastVisit.notes && (
+                          <p className="text-[11px]" style={{ color: "var(--text-3)" }}>{foundPatient.lastVisit.notes}</p>
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
                 <p className="text-[10px] text-slate-500">
                   ✓ {ar ? "تم تعبئة البيانات تلقائياً — يمكنك التعديل قبل الحجز" : "Fields auto-filled — you can edit before confirming"}
                 </p>

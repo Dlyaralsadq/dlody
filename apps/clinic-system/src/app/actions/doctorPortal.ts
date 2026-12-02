@@ -260,7 +260,7 @@ export async function updateDoctorSettings(
     "name", "nameAr", "bio", "bioAr", "services", "announcement", "specialtyId", "phone", "email",
     "licenseNumber", "qualification", "qualificationAr", "experienceYears",
     "consultationFee", "workingDays", "workingHoursStart", "workingHoursEnd",
-    "appointmentDuration",
+    "appointmentDuration", "freeFollowUpDays",
     "clinicAddress", "clinicLat", "clinicLng", "logoUrl",
     "showConsultationFee", "recurringPatientsEnabled",
   ];

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Search, X } from "lucide-react";
 import { IRAQ_GOVERNORATES, getSpecialtyIcon } from "@/lib/iraq";
+import SymptomCompassModal from "@/components/patient/SymptomCompassModal";
 
 interface Specialty { id: string; name: string; nameAr: string; }
 
@@ -76,6 +77,13 @@ export default function FilterBar({
         </div>
       )}
       <div className="flex items-center gap-2 px-3 py-2.5 overflow-x-auto">
+
+        {/* Smart Symptom-to-Specialty Compass */}
+        <SymptomCompassModal
+          locale={locale}
+          specialties={specialties}
+          onSelectSpecialty={(id) => applySpecialty(id)}
+        />
 
         {/* Specialty */}
         <div className="relative shrink-0">

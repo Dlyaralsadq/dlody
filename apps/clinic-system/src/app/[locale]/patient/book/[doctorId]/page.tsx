@@ -5,6 +5,8 @@ import { getPublicDoctorById } from "@/lib/publicDoctors";
 import { requirePatient } from "@/lib/requirePatient";
 import { getPatientProfile, calcAge } from "@/app/actions/patientAuth";
 import { getActiveStoryDoctorIds } from "@/app/actions/doctorStories";
+import { getFamilyMembers } from "@/app/actions/smartPatientSuite";
+import { prisma } from "@/lib/prisma";
 import StoryAvatarButton from "@/components/doctor/StoryAvatarButton";
 import BookingForm from "./BookingForm";
 import ScrollSpacer from "@/components/ui/ScrollSpacer";
@@ -20,9 +22,11 @@ export default async function BookingPage({
   const doctor = await getPublicDoctorById(doctorId);
   if (!doctor) notFound();
 
-  const [user, activeStoryIds] = await Promise.all([
+  const [user, activeStoryIds, familyMembers, docMeta] = await Promise.all([
     getPatientProfile(session.userId),
     getActiveStoryDoctorIds([doctor.id]),
+    getFamilyMembers(session.userId),
+    prisma.doctor.findUnique({ where: { id: doctor.id }, select: { freeFollowUpDays: true } }),
   ]);
   const profile = {
     name: user?.name ?? session.name,
@@ -72,6 +76,8 @@ export default async function BookingPage({
             specialtyEn={doctor.specialty.name}
             locale={locale}
             profile={profile}
+            familyMembers={familyMembers as any}
+            freeFollowUpDays={docMeta?.freeFollowUpDays ?? 14}
           />
         </div>
       </div>

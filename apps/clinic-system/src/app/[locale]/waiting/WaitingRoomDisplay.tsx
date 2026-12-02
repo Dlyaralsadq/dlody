@@ -406,6 +406,27 @@ export default function WaitingRoomDisplay({
             )}
           </div>
 
+          {/* Active Clinic Delay Notice (if set today) */}
+          {(() => {
+            const sToday = new Date();
+            sToday.setHours(0, 0, 0, 0);
+            const activeDelay =
+              doctor?.delayUpdatedAt && new Date(doctor.delayUpdatedAt) >= sToday
+                ? (doctor.delayMinutes ?? 0)
+                : 0;
+            if (activeDelay <= 0) return null;
+            return (
+              <div className="hidden md:flex items-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/15 px-4 py-2 text-xs font-bold text-amber-400">
+                <BellRing className="h-4 w-4 animate-pulse shrink-0" />
+                <span>
+                  {ar
+                    ? `تنويه من العيادة: تأخير طارئ بمقدار ${activeDelay} دقيقة${doctor?.delayNote ? ` (${doctor.delayNote})` : ""} — نعتذر عن التأخير`
+                    : `Clinic Notice: +${activeDelay} min emergency delay${doctor?.delayNote ? ` (${doctor.delayNote})` : ""}`}
+                </span>
+              </div>
+            );
+          })()}
+
           {/* Live Clock & Display Controls */}
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="text-end">

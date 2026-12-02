@@ -28,7 +28,7 @@ interface Doctor {
   licenseNumber: string | null; experienceYears: number | null;
   consultationFee: number | null; workingDays: string | null;
   workingHoursStart: string | null; workingHoursEnd: string | null;
-  appointmentDuration: number | null; clinicAddress: string | null;
+  appointmentDuration: number | null; freeFollowUpDays?: number | null; clinicAddress: string | null;
   clinicLat: number | null; clinicLng: number | null;
   logoUrl: string | null; showConsultationFee: boolean;
   recurringPatientsEnabled: boolean; specialty: Specialty;
@@ -149,6 +149,7 @@ export default function DoctorSettingsClient({
   const [from, setFrom] = useState(doctor.workingHoursStart ?? "");
   const [to, setTo] = useState(doctor.workingHoursEnd ?? "");
   const [apptDuration, setApptDuration] = useState(String(doctor.appointmentDuration ?? 30));
+  const [freeFollowUpDays, setFreeFollowUpDays] = useState(String(doctor.freeFollowUpDays ?? 14));
   const [logo, setLogo] = useState(doctor.logoUrl ?? "");
   const [showFee, setShowFee] = useState(doctor.showConsultationFee ?? true);
   const [recurringEnabled, setRecurringEnabled] = useState(doctor.recurringPatientsEnabled ?? true);
@@ -198,6 +199,7 @@ export default function DoctorSettingsClient({
         experienceYears: exp ? parseInt(exp) : null, consultationFee: fee ? parseFloat(fee) : null,
         workingDays: days || null, workingHoursStart: from || null, workingHoursEnd: to || null,
         appointmentDuration: apptDuration ? parseInt(apptDuration) : 30,
+        freeFollowUpDays: freeFollowUpDays !== "" ? Math.max(0, parseInt(freeFollowUpDays) || 0) : 14,
         clinicAddress: mapData.address || null, clinicLat: mapData.lat ?? null, clinicLng: mapData.lng ?? null,
         showConsultationFee: showFee, recurringPatientsEnabled: recurringEnabled,
       };
@@ -355,6 +357,29 @@ export default function DoctorSettingsClient({
                     </label>
                     <input value={exp} onChange={(e) => setExp(e.target.value)} type="number" min="0" max="60" className="form-input" placeholder="10" />
                   </div>
+                </div>
+                <div>
+                  <label className="form-label flex items-center gap-1.5">
+                    <Clock size={12} className="text-emerald-400" />
+                    {ar ? "مهلة المراجعة المجانية التلقائية (بالأيام)" : "Free follow-up window (days)"}
+                    <InfoTooltip
+                      locale={locale}
+                      text={
+                        ar
+                          ? "إذا حجز المريض موعد مراجعة خلال هذه الأيام من آخر كشف مكتمل، يُحتسب مجانياً (0 د.ع) تلقائياً في الاستقبال والتقارير المالية. ضع 0 لإلغاء الميزة."
+                          : "Returning visits within this many days of a completed consultation are automatically marked as free follow-ups (0 IQD). Set 0 to disable."
+                      }
+                    />
+                  </label>
+                  <input
+                    value={freeFollowUpDays}
+                    onChange={(e) => setFreeFollowUpDays(e.target.value)}
+                    type="number"
+                    min="0"
+                    max="90"
+                    className="form-input"
+                    placeholder="14"
+                  />
                 </div>
                 <ToggleRow
                   label={ar ? "إظهار السعر للمرضى" : "Show fee to patients"}

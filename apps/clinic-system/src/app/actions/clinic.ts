@@ -165,9 +165,22 @@ export async function quickBookAppointment(doctorId: string, data: {
   const dateTime = new Date(year, month - 1, day, hour, minute, 0);
 
   const doctor = await prisma.doctor.findUnique({ where: { id: doctorId }, select: { appointmentDuration: true } });
+  const { checkFreeFollowUpEligibility } = await import("@/app/actions/smartDoctorSuite");
+  const followUpCheck = await checkFreeFollowUpEligibility(doctorId, {
+    patientId,
+    nationalId,
+    phone: data.patientPhone,
+    targetDateStr: data.date,
+  });
+  const effectiveType =
+    followUpCheck.eligible && (!data.type || data.type === "consultation" || data.type === "followUp")
+      ? "followUp"
+      : (data.type ?? "consultation");
+  const isFreeFollowUp = followUpCheck.eligible && effectiveType === "followUp";
 
   const notesParts: string[] = [];
   if (data.notes) notesParts.push(data.notes);
+  if (isFreeFollowUp) notesParts.push("مراجعة مجانية ضمن المهلة");
   notesParts.push(`رقم الهوية: ${nationalId}`);
 
   await prisma.appointment.create({
@@ -177,8 +190,10 @@ export async function quickBookAppointment(doctorId: string, data: {
       doctorId,
       date: dateTime,
       duration: doctor?.appointmentDuration && doctor.appointmentDuration > 0 ? doctor.appointmentDuration : 30,
-      type: data.type ?? "consultation",
+      type: effectiveType,
       status: "scheduled",
+      isPaid: isFreeFollowUp,
+      feeAmount: isFreeFollowUp ? 0 : null,
       reason: data.reason,
       notes: notesParts.join(" · "),
       patientNationalId: nationalId,
@@ -536,6 +551,9 @@ export async function secretaryDeleteAppointment(appointmentId: string, doctorId
       deleteNote: `حذف بواسطة السكرتير: ${secretary?.name ?? "سكرتير"}`,
     },
   });
+
+  const { notifyWaitlistOnSlotFreed } = await import("@/app/actions/smartPatientSuite");
+  await notifyWaitlistOnSlotFreed(doctorId, apt.date);
 
   revalidatePath("/[locale]/secretary", "page");
   revalidatePath("/[locale]/doctor", "page");
