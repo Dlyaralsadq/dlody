@@ -62,6 +62,11 @@ async function sendEmail(to: string, subject: string, html: string): Promise<boo
   }
 }
 
+/** Launch and account notices. Returns false when email is not configured or the provider rejects it. */
+export async function sendTransactionalEmail(to: string, subject: string, html: string): Promise<boolean> {
+  return sendEmail(to, subject, html);
+}
+
 async function twilioSend(to: string, from: string, body: string): Promise<boolean> {
   const sid = process.env.TWILIO_ACCOUNT_SID;
   const token = process.env.TWILIO_AUTH_TOKEN;

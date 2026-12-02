@@ -247,7 +247,7 @@ export default function MapPicker({
         </button>
       </div>
 
-      <div className="relative rounded-xl overflow-hidden border border-white/8" style={{ height: "260px" }}>
+      <div className="relative z-0 rounded-xl overflow-hidden border border-white/8" style={{ height: "260px" }}>
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         <MapStyleSwitcher
           value={mapStyle}

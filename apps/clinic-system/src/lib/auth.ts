@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
 import { needsChosenUsername } from "./usernamePolicy";
+import { doctorIntakeForUser, intakeBlocksAccess } from "./doctorLaunch";
 
 export interface Session {
   userId: string;
@@ -112,6 +113,10 @@ export async function getAppSession(): Promise<Session | null> {
 
 /** Returns redirect path for a valid session, or null if cookie is stale/invalid. */
 export async function getAuthenticatedRedirectPath(session: Session, locale: string): Promise<string | null> {
+  if (session.role === "doctor") {
+    const intake = await doctorIntakeForUser(session.userId);
+    if (intakeBlocksAccess(intake)) return `/${locale}/early-access`;
+  }
   if (session.role !== "admin") {
     const user = await prisma.user.findUnique({
       where: { id: session.userId },
@@ -140,6 +145,9 @@ export async function getAuthenticatedRedirectPath(session: Session, locale: str
 export async function requireAuth(locale: string = "ar"): Promise<Session> {
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
+  if (session.role === "doctor" && intakeBlocksAccess(await doctorIntakeForUser(session.userId))) {
+    redirect(`/${locale}/early-access`);
+  }
   // Doctor/Secretary suspended — allow login but block system access
   if (!session.isActive && session.role !== "admin") {
     redirect(`/${locale}/suspended`);

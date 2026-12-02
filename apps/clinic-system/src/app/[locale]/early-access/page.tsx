@@ -1,0 +1,61 @@
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { getSession } from "@/lib/auth";
+import { logoutAction } from "@/app/actions/auth";
+import { prisma } from "@/lib/prisma";
+import { intakeBlocksAccess } from "@/lib/doctorLaunch";
+
+export default async function EarlyAccessPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const ar = locale === "ar";
+  const session = await getSession();
+  if (!session || session.role !== "doctor") redirect(`/${locale}/login`);
+
+  const doctor = await prisma.doctor.findUnique({
+    where: { userId: session.userId },
+    select: { nameAr: true, email: true, intakeStatus: true },
+  });
+  if (!doctor || !intakeBlocksAccess(doctor.intakeStatus)) redirect(`/${locale}/doctor`);
+
+  const rejected = doctor.intakeStatus === "rejected";
+  const approved = doctor.intakeStatus === "approved";
+
+  return (
+    <main className="min-h-screen flex items-center justify-center px-4 py-16" style={{ background: "var(--bg-root)", color: "var(--text-1)" }} dir={ar ? "rtl" : "ltr"}>
+      <div className="w-full max-w-lg rounded-3xl border px-8 py-10" style={{ borderColor: "var(--border)", background: "var(--bg-surface)" }}>
+        <img src="/branding/logo-3d-transparent.png" alt="" className="mx-auto h-16 w-16 object-contain" />
+        <p className="mt-6 text-center text-xs font-semibold tracking-widest text-sky-400">طبيبي</p>
+        <h1 className="mt-2 text-center text-2xl font-black">
+          {rejected ? (ar ? "تعذر قبول الطلب" : "Application not accepted") : ar ? "طلبك محفوظ" : "Your place is reserved"}
+        </h1>
+        <p className="mt-4 text-center text-sm leading-7" style={{ color: "var(--text-2)" }}>
+          {rejected
+            ? (ar
+              ? "لم تكتمل مراجعة الهوية. المنصة تبقى مغلقة، ويمكنك مراسلة الدعم إن كان هناك خطأ."
+              : "Identity review did not pass. The clinic stays closed.")
+            : approved
+              ? (ar
+                ? `د. ${doctor.nameAr}، هويتك مقبولة. العيادة لا تزال مغلقة. سنرسل إلى ${doctor.email ?? "بريدك"} فور الإطلاق، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
+                : `Dr. ${doctor.nameAr}, your identity is accepted. The clinic stays closed until launch. We will email ${doctor.email ?? "you"} then, with 90 free days on the basic plan and a map listing.`)
+              : (ar
+                ? `د. ${doctor.nameAr}، استلمنا الطلب. لا يُفتح شيء الآن. سنرسل إلى ${doctor.email ?? "بريدك"} فور الإطلاق، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
+                : `Dr. ${doctor.nameAr}, we have the application. Nothing is open yet. At launch we email ${doctor.email ?? "you"} with 90 free days on the basic plan and a map listing.`)}
+        </p>
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <Link href={`/${locale}`} className="rounded-xl px-4 py-2 text-sm font-semibold" style={{ color: "var(--text-2)" }}>
+            {ar ? "الرئيسية" : "Home"}
+          </Link>
+          <form action={logoutAction}>
+            <button type="submit" className="rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-white">
+              {ar ? "خروج" : "Sign out"}
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+  );
+}

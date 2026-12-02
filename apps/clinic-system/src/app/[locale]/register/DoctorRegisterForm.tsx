@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { User, Phone, Lock, Stethoscope, CheckCircle2, AlertCircle, Eye, EyeOff, MapPin } from "lucide-react";
+import { User, Phone, Lock, Stethoscope, AlertCircle, Eye, EyeOff, MapPin } from "lucide-react";
 import { arabicToEnglish } from "@/lib/transliterate";
-import { registerDoctor } from "@/app/actions/register";
+import { beginDoctorApplication } from "@/app/actions/doctorLaunch";
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
 
@@ -21,13 +21,12 @@ export default function DoctorRegisterForm({
   const ar = locale === "ar";
   const router = useRouter();
 
-  const [step, setStep] = useState<"form" | "done">("form");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPwd, setShowPwd] = useState(false);
   const [nameAr, setNameAr] = useState("");
   const [nameEn, setNameEn] = useState("");
-  const [showMap, setShowMap] = useState(false);
+  const [showMap, setShowMap] = useState(true);
   const [mapData, setMapData] = useState<{ lat: number | null; lng: number | null; address: string }>({
     lat: null, lng: null, address: ""
   });
@@ -39,82 +38,55 @@ export default function DoctorRegisterForm({
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    const form = e.currentTarget;
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    const fd = new FormData(e.currentTarget);
-    const pwd  = fd.get("password") as string;
-    const pwd2 = fd.get("password2") as string;
-
+    const fd = new FormData(form);
+    const pwd = String(fd.get("password") ?? "");
+    const pwd2 = String(fd.get("password2") ?? "");
     if (pwd !== pwd2) {
       setError(ar ? "كلمتا المرور غير متطابقتين" : "Passwords do not match");
       setLoading(false);
       return;
     }
-
-    const fee = fd.get("fee") as string;
-    const result = await registerDoctor({
-      nameAr:            fd.get("nameAr") as string,
-      name:              fd.get("name") as string,
-      password:          pwd,
-      phone:             fd.get("phone") as string,
-      email:             (fd.get("email") as string) || undefined,
-      specialtyId:       fd.get("specialtyId") as string,
-      clinicAddress:     mapData.address || (fd.get("address") as string) || undefined,
-      clinicLat:         mapData.lat ?? undefined,
-      clinicLng:         mapData.lng ?? undefined,
-      consultationFee:   fee ? parseFloat(fee) : undefined,
-      workingHoursStart: fd.get("from") as string || undefined,
-      workingHoursEnd:   fd.get("to") as string || undefined,
-      locale,
-    });
-
-    if (result.success) {
-      if (result.redirectTo) {
-        router.push(result.redirectTo);
-        router.refresh();
-        return;
-      }
-      setStep("done");
-    } else {
-      const msgs: Record<string, { ar: string; en: string }> = {
-        phone_taken:      { ar: "رقم الهاتف مسجّل مسبقاً", en: "Phone already registered" },
-        email_required:   { ar: "البريد الإلكتروني مطلوب", en: "Email is required" },
-        email_taken:      { ar: "البريد مسجّل مسبقاً", en: "Email already registered" },
-        invalid_email:    { ar: "بريد غير صالح", en: "Invalid email" },
-        unreal_email:     { ar: "هذا البريد غير حقيقي أو لا يستقبل الرسائل. استخدم بريدك الفعلي", en: "This email is not a real inbox. Use an address that can receive mail" },
-        email_check_failed: { ar: "تعذر التحقق من نطاق البريد. حاول مرة أخرى", en: "Could not check this email domain. Try again" },
-        invalid_phone:    { ar: "رقم هاتف غير صالح", en: "Invalid phone" },
-        invalid_specialty:{ ar: "التخصص غير صحيح", en: "Invalid specialty" },
-      };
-      setError((msgs[result.error ?? ""] ?? { ar: "حدث خطأ، حاول مجدداً", en: "An error occurred" })[ar ? "ar" : "en"]);
+    if (!mapData.lat || !mapData.lng) {
+      setError(ar ? "حدّد موقع العيادة على الخريطة" : "Place the clinic on the map");
       setLoading(false);
+      return;
     }
-  }
+    fd.set("lat", String(mapData.lat));
+    fd.set("lng", String(mapData.lng));
+    fd.set("address", mapData.address);
 
-  if (step === "done") {
-    return (
-      <div className="flex flex-col items-center text-center py-8">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/30 mb-6">
-          <CheckCircle2 size={40} className="text-emerald-400" />
-        </div>
-        <h2 className="text-xl font-black text-white mb-2">
-          {ar ? "تم إنشاء حسابك!" : "Account created!"}
-        </h2>
-        <p className="text-sm text-white/50 mb-6 max-w-xs">
-          {ar
-            ? "أكّد البريد أولاً، ثم اختر اسم المستخدم. الحساب لا يفتح قبل تأكيد البريد."
-            : "Confirm your email first, then choose a username. The account stays closed until the email is confirmed."}
-        </p>
-        <button
-          onClick={() => router.push(`/${locale}/login`)}
-          className="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-sm font-bold text-white"
-        >
-          {ar ? "تسجيل الدخول" : "Sign in"}
-        </button>
-      </div>
-    );
+    const result = await beginDoctorApplication(fd);
+    if (result.success) {
+      router.push(`/${locale}/register/identity`);
+      return;
+    }
+    const msgs: Record<string, { ar: string; en: string }> = {
+      phone_taken: { ar: "رقم الهاتف مسجّل مسبقاً", en: "Phone already registered" },
+      email_required: { ar: "البريد الإلكتروني مطلوب", en: "Email is required" },
+      email_taken: { ar: "البريد مسجّل مسبقاً", en: "Email already registered" },
+      invalid_email: { ar: "بريد غير صالح", en: "Invalid email" },
+      unreal_email: { ar: "هذا البريد غير حقيقي أو لا يستقبل الرسائل. استخدم بريدك الفعلي", en: "This email is not a real inbox. Use an address that can receive mail" },
+      email_check_failed: { ar: "تعذر التحقق من نطاق البريد. حاول مرة أخرى", en: "Could not check this email domain. Try again" },
+      invalid_phone: { ar: "رقم هاتف غير صالح", en: "Invalid phone" },
+      invalid_specialty: { ar: "التخصص غير صحيح", en: "Invalid specialty" },
+      password_mismatch: { ar: "كلمتا المرور غير متطابقتين", en: "Passwords do not match" },
+      weak_password: { ar: "كلمة المرور 8 أحرف على الأقل", en: "Use at least 8 characters" },
+      name_required: { ar: "اكتب الاسم الثلاثي", en: "Enter your full name" },
+      map_required: { ar: "حدّد موقع العيادة على الخريطة", en: "Place the clinic on the map" },
+      national_id_required: { ar: "أرفق صورة الهوية الشخصية", en: "Attach the national ID" },
+      license_required: { ar: "أرفق صورة الترخيص أو هوية النقابة", en: "Attach the medical license" },
+      file_type: { ar: "الملف يجب أن يكون صورة أو PDF", en: "Use an image or PDF" },
+      file_size: { ar: "حجم الملف أكبر من 8 ميغابايت", en: "File is larger than 8 MB" },
+      file_failed: { ar: "تعذر حفظ الوثائق. حاول مرة أخرى", en: "Could not store the documents. Try again" },
+      save_failed: { ar: "تعذر حفظ الطلب. حاول مرة أخرى", en: "Could not save the application. Try again" },
+    };
+    setError((msgs[result.error ?? ""] ?? { ar: "حدث خطأ، حاول مجدداً", en: "An error occurred" })[ar ? "ar" : "en"]);
+    setLoading(false);
   }
 
   return (
@@ -198,13 +170,13 @@ export default function DoctorRegisterForm({
           />
           <User size={13} className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-white/25" />
         </div>
-        <p className="mt-1 text-[11px] text-white/30">{ar ? "يصل إليه رمز التأكيد. الحساب لا يفتح قبل إدخال الرمز، ثم تختار اسم المستخدم" : "The confirmation code arrives here. The account opens after the code, then you choose a username"}</p>
+        <p className="mt-1 text-[11px] text-white/30">{ar ? "نرسل إليه رسالة الإطلاق. لا يُفتح الحساب قبل ذلك" : "The launch email goes here. The account stays closed until then"}</p>
       </div>
 
       {/* Location */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label className="form-label !mb-0">{ar ? "موقع العيادة على الخريطة" : "Clinic location on map"}</label>
+          <label className="form-label !mb-0">{ar ? "موقع العيادة على الخريطة *" : "Clinic location on map *"}</label>
           <button type="button" onClick={() => setShowMap(!showMap)}
             className="text-xs text-indigo-400 hover:text-indigo-300 transition flex items-center gap-1">
             <MapPin size={11} />
@@ -230,6 +202,8 @@ export default function DoctorRegisterForm({
         {!showMap && (
           <input
             name="address"
+            value={mapData.address}
+            onChange={(e) => setMapData({ ...mapData, address: e.target.value })}
             placeholder={ar ? "بغداد — الكرادة — شارع ..." : "Baghdad — Karrada — ..."}
             className="w-full rounded-xl border border-white/10 bg-[#0c1121] px-4 py-2.5 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-indigo-500/50"
           />
@@ -264,7 +238,7 @@ export default function DoctorRegisterForm({
           <div className="relative">
             <input
               name="password" required type={showPwd ? "text" : "password"}
-              minLength={6} autoComplete="new-password"
+              minLength={8} autoComplete="new-password"
               placeholder="••••••••"
               className="w-full rounded-xl border border-white/10 bg-[#0c1121] ps-4 pe-9 py-2.5 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-indigo-500/50"
             />
@@ -279,7 +253,7 @@ export default function DoctorRegisterForm({
           <div className="relative">
             <input
               name="password2" required type={showPwd ? "text" : "password"}
-              minLength={6} autoComplete="new-password"
+              minLength={8} autoComplete="new-password"
               placeholder="••••••••"
               className="w-full rounded-xl border border-white/10 bg-[#0c1121] ps-4 pe-9 py-2.5 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-indigo-500/50"
             />
@@ -294,8 +268,8 @@ export default function DoctorRegisterForm({
         className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-950/50 hover:opacity-90 disabled:opacity-50 transition mt-2"
       >
         {loading
-          ? <><span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />{ar ? "جاري إنشاء الحساب..." : "Creating account..."}</>
-          : ar ? "إنشاء حساب طبيب" : "Create doctor account"
+          ? <><span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />{ar ? "جارٍ الحفظ..." : "Saving..."}</>
+          : ar ? "متابعة إلى التحقق من الهوية" : "Continue to identity check"
         }
       </button>
     </form>

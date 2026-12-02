@@ -1,6 +1,7 @@
 import { clearSession, getSession, getAuthenticatedRedirectPath } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { needsChosenUsername } from "@/lib/usernamePolicy";
+import { doctorIntakeForUser, intakeBlocksAccess } from "@/lib/doctorLaunch";
 import { redirect } from "next/navigation";
 import ChooseUsernameForm from "./ChooseUsernameForm";
 
@@ -13,6 +14,9 @@ export default async function ChooseUsernamePage({
   const ar = locale === "ar";
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
+  if (session.role === "doctor" && intakeBlocksAccess(await doctorIntakeForUser(session.userId))) {
+    redirect(`/${locale}/early-access`);
+  }
 
   const user = await prisma.user.findUnique({
     where: { id: session.userId },

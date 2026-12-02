@@ -583,8 +583,8 @@ export default async function LocaleRootPage({
               </h3>
               <p className="text-sm sm:text-base text-slate-300 mb-7">
                 {ar
-                  ? "نظام متكامل لإدارة عيادتك باحترافية وتوسيع حضورك الرقمي أمام المرضى."
-                  : "An executive operating system to run your clinic smoothly and grow your practice."}
+                  ? "قدّم موقع العيادة قبل الإطلاق. بعد المراجعة نرسل إلى بريدك، ولك 90 يوماً مجاناً على الخريطة. الهوية والترخيص يراهما مدير النظام فقط."
+                  : "Submit your clinic before launch. After review we email you, with 90 free days on the map. Only the system admin sees your ID and license."}
               </p>
               <ul className="space-y-3.5 mb-9">
                 {[
@@ -618,7 +618,7 @@ export default async function LocaleRootPage({
                   boxShadow: "0 10px 24px rgba(245, 158, 11, 0.25)",
                 }}
               >
-                {ar ? "سجّل عيادتك الآن" : "Register Your Clinic"}
+                {ar ? "احجز مكان عيادتك" : "Reserve your clinic"}
                 <ChevronRight size={16} className={ar ? "rotate-180" : ""} />
               </Link>
               <Link

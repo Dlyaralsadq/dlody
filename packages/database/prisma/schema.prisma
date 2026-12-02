@@ -132,6 +132,9 @@ model Doctor {
   delayUpdatedAt    DateTime?
   rxTemplates       String?
   isActive          Boolean   @default(true)
+  /// null or "live" = on the platform. "pending_review" | "approved" | "rejected" stay closed.
+  intakeStatus      String?
+  launchNotifiedAt  DateTime?
   userId            String?   @unique
   user              User?     @relation(fields: [userId], references: [id])
   createdAt         DateTime  @default(now())
@@ -149,6 +152,7 @@ model Doctor {
 
   @@index([isActive])
   @@index([isActive, specialtyId])
+  @@index([intakeStatus])
 }
 
 model Post {
@@ -463,10 +467,12 @@ model DoctorPageView {
 
 /// Singleton row (id = "default") holding the USD prices shown on the subscribe page.
 model PlatformSettings {
-  id           String   @id @default("default")
-  monthlyPrice Int      @default(50)
-  yearlyPrice  Int      @default(500)
-  updatedAt    DateTime @updatedAt
+  id           String    @id @default("default")
+  monthlyPrice Int       @default(50)
+  yearlyPrice  Int       @default(500)
+  /// Null while new doctors are accepted for launch and kept off the map.
+  doctorLaunchAt DateTime?
+  updatedAt    DateTime  @updatedAt
 }
 
 /// Closed-loop digital clinical referral from one Tabibee doctor to another.

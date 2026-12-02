@@ -1,0 +1,44 @@
+import { prisma } from "@/lib/prisma";
+
+const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
+const MAX_BYTES = 8 * 1024 * 1024;
+
+export type CredentialKind = "national-id" | "license";
+
+export function credentialKey(doctorId: string, kind: CredentialKind): string {
+  return `credentials/${doctorId}/${kind}`;
+}
+
+export function isCredentialKind(value: string): value is CredentialKind {
+  return value === "national-id" || value === "license";
+}
+
+/** Stored in the database under a key the public media route cannot address. */
+export async function saveDoctorCredential(doctorId: string, kind: CredentialKind, file: File): Promise<void> {
+  if (!ALLOWED.has(file.type)) throw new Error("file_type");
+  if (file.size <= 0 || file.size > MAX_BYTES) throw new Error("file_size");
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const key = credentialKey(doctorId, kind);
+  const payload = Uint8Array.from(bytes);
+  await prisma.storedObject.upsert({
+    where: { key },
+    create: { key, mimeType: file.type, bytes: payload },
+    update: { mimeType: file.type, bytes: payload },
+  });
+}
+
+export async function readDoctorCredential(
+  doctorId: string,
+  kind: CredentialKind
+): Promise<{ mimeType: string; bytes: Buffer } | null> {
+  const row = await prisma.storedObject.findUnique({ where: { key: credentialKey(doctorId, kind) } });
+  if (!row) return null;
+  if (!row.key.startsWith("credentials/")) return null;
+  return { mimeType: row.mimeType, bytes: Buffer.from(row.bytes) };
+}
+
+export async function deleteDoctorCredentials(doctorId: string): Promise<void> {
+  await prisma.storedObject.deleteMany({
+    where: { key: { in: [credentialKey(doctorId, "national-id"), credentialKey(doctorId, "license")] } },
+  });
+}

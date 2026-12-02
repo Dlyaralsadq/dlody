@@ -63,17 +63,20 @@ const _getListedDoctorsCached = unstable_cache(
       where: {
         isActive: true,
         id: { in: subscribedIds },
-        ...(specialtyId ? { specialtyId } : {}),
-        ...(addressFilter ?? {}),
-        ...(query
-          ? {
-              OR: [
-                { name:          { contains: query } },
-                { nameAr:        { contains: query } },
-                { clinicAddress: { contains: query } },
-              ],
-            }
-          : {}),
+        AND: [
+          { OR: [{ intakeStatus: null }, { intakeStatus: "live" }] },
+          ...(specialtyId ? [{ specialtyId }] : []),
+          ...(addressFilter ? [addressFilter] : []),
+          ...(query
+            ? [{
+                OR: [
+                  { name: { contains: query } },
+                  { nameAr: { contains: query } },
+                  { clinicAddress: { contains: query } },
+                ],
+              }]
+            : []),
+        ],
       },
       select: {
         id: true,

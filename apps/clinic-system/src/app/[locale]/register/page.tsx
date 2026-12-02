@@ -30,11 +30,11 @@ export default async function RegisterPage({
       locale={locale}
       accent="staff"
       wide
-      title={ar ? "تسجيل كطبيب" : "Register as a Doctor"}
+      title={ar ? "مكان عيادتك قبل الإطلاق" : "Reserve your clinic"}
       subtitle={
         ar
-          ? "أنشئ حساب عيادتك مجاناً وابدأ الظهور على خريطة المرضى"
-          : "Create your clinic account and start appearing on the patient map"
+          ? "أضف موقع العيادة وبياناتك. التحقق من الهوية في الصفحة التالية، ولا يُفتح شيء قبل الإطلاق."
+          : "Add your clinic. Identity verification is the next page, and nothing opens before launch."
       }
       backHref={`/${locale}`}
       backLabel={ar ? "العودة للرئيسية" : "Back to home"}
