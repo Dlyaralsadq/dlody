@@ -61,10 +61,18 @@ const _getListedDoctorsCached = unstable_cache(
 
     const doctors = await prisma.doctor.findMany({
       where: {
-        isActive: true,
-        id: { in: subscribedIds },
         AND: [
-          { OR: [{ intakeStatus: null }, { intakeStatus: "live" }] },
+          {
+            OR: [
+              {
+                isActive: true,
+                id: { in: subscribedIds },
+                OR: [{ intakeStatus: null }, { intakeStatus: "live" }],
+              },
+              // Verified before launch: visible on the map, with no free days counted yet.
+              { intakeStatus: "approved" },
+            ],
+          },
           ...(specialtyId ? [{ specialtyId }] : []),
           ...(addressFilter ? [addressFilter] : []),
           ...(query

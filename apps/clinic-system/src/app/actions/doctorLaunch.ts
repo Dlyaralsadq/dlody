@@ -221,9 +221,11 @@ export async function reviewDoctorApplication(
   if (!launched) {
     await prisma.doctor.update({
       where: { id: doctorId },
-      data: { intakeStatus: "approved", isActive: false },
+      data: { intakeStatus: "approved", isActive: true },
     });
+    revalidateTag("doctors-list", "default");
     revalidatePath("/[locale]/admin/applications", "page");
+    revalidatePath("/[locale]/admin/map", "page");
     return { success: true, mailed: false };
   }
 

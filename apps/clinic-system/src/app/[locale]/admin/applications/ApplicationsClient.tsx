@@ -18,7 +18,7 @@ export type ApplicationRow = {
 const STATUS: Record<string, string> = {
   awaiting_identity: "بانتظار رفع الهوية",
   pending_review: "بانتظار المراجعة",
-  approved: "مقبول، بانتظار الإطلاق",
+  approved: "مقبول وعلى الخريطة",
   rejected: "مرفوض",
   live: "على الخريطة",
 };

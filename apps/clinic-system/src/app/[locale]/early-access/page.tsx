@@ -39,8 +39,8 @@ export default async function EarlyAccessPage({
               : "Identity review did not pass. The clinic stays closed.")
             : approved
               ? (ar
-                ? `د. ${doctor.nameAr}، هويتك مقبولة. المنصة ستُطلق قريباً، وسنرسل إلى ${doctor.email ?? "بريدك"} عند الإطلاق، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
-                : `Dr. ${doctor.nameAr}, your identity is accepted. The platform launches soon. We will email ${doctor.email ?? "you"} then, with 90 free days on the basic plan and a map listing.`)
+                ? `د. ${doctor.nameAr}، هويتك مقبولة وموقع عيادتك ظاهر على الخريطة. لا يُحتسب أي يوم الآن. تبدأ الأيام التسعون المجانية يوم إطلاق المنصة، ونرسل إلى ${doctor.email ?? "بريدك"} عندها.`
+                : `Dr. ${doctor.nameAr}, your identity is accepted and your clinic is on the map. No free days are counted yet. The 90 free days start on launch day, and we email ${doctor.email ?? "you"} then.`)
               : (ar
                 ? `د. ${doctor.nameAr}، استلمنا الطلب. المنصة ستُطلق قريباً، وسنرسل إلى ${doctor.email ?? "بريدك"} عند الإطلاق، ولك 90 يوماً مجاناً من الخطة الأساسية والظهور على الخريطة.`
                 : `Dr. ${doctor.nameAr}, we have the application. The platform launches soon. We will email ${doctor.email ?? "you"} then, with 90 free days on the basic plan and a map listing.`)}

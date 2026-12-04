@@ -2,7 +2,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Users, Calendar, ClipboardList, ShieldCheck, ChevronRight, Heart, Settings, Rss, HeadphonesIcon, CalendarDays, BarChart3, Globe, BadgeCheck } from "lucide-react";
+import { LayoutDashboard, Users, Calendar, ClipboardList, ShieldCheck, ChevronRight, Heart, Settings, Rss, HeadphonesIcon, CalendarDays, BarChart3, Globe, BadgeCheck, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getSpecialtyIcon } from "@/lib/specialtyIcons";
 import ScrollSpacer from "@/components/ui/ScrollSpacer";
@@ -23,6 +23,7 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
       items: [
         { href: `/${locale}/admin`, icon: ShieldCheck, label: ta("title"), exact: true },
         { href: `/${locale}/admin/applications`, icon: BadgeCheck, label: ar ? "طلبات الأطباء" : "Doctor applications" },
+        { href: `/${locale}/admin/map`, icon: MapPin, label: ar ? "خريطة الأطباء" : "Doctor map" },
         { href: `/${locale}/specialties`, icon: ClipboardList, label: tn("specialties") },
         { href: `/${locale}/admin/support`, icon: HeadphonesIcon, label: ar ? "دعم العملاء" : "Customer Support", badge: supportUnread || undefined },
         { href: `/${locale}/admin/account`, icon: Settings, label: ar ? "الحساب" : "Account" },

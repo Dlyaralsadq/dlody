@@ -12,10 +12,12 @@ export default function FilterBar({
   specialties,
   locale,
   initial,
+  basePath,
 }: {
   specialties: Specialty[];
   locale: string;
   initial: { specialty: string; gov: string; district: string; q: string };
+  basePath?: string;
 }) {
   const ar = locale === "ar";
   const router = useRouter();
@@ -41,7 +43,9 @@ export default function FilterBar({
     if (g) params.set("gov", g);
     if (d) params.set("district", d);
     if (qs) params.set("q", qs);
-    return `/${locale}/patient?${params.toString()}`;
+    const path = basePath ?? `/${locale}/patient`;
+    const query = params.toString();
+    return query ? `${path}?${query}` : path;
   }
 
   function applySpecialty(v: string) { setSpecialty(v); router.push(buildUrl({ specialty: v, district: "" })); }
@@ -54,7 +58,7 @@ export default function FilterBar({
   }
   function clearAll() {
     setSpecialty(""); setGov(""); setDistrict(""); setQ("");
-    router.push(`/${locale}/patient`);
+    router.push(basePath ?? `/${locale}/patient`);
   }
 
   const hasFilter = !!(specialty || gov || district || q);
