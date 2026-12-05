@@ -88,6 +88,8 @@ export async function registerDoctor(data: {
     });
     return user;
   });
+  const { backfillRegistrationNumbers } = await import("@/lib/doctorRegistration");
+  await backfillRegistrationNumbers();
 
   const locale = data.locale || "ar";
   // Try to deliver email code silently — but don't block login if it fails

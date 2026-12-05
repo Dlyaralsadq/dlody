@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { getAppSession } from "@/lib/auth";
-import { getSubscriptionPricing } from "./subscription";
+import { getCheckoutPricing } from "./subscription";
 import {
   isWaylConfigured,
   getBasicPriceIqd,
@@ -36,7 +36,7 @@ export async function startSubscriptionCheckout(
     return { success: false, error: "doctor_not_found" };
   }
 
-  const pricing = await getSubscriptionPricing();
+  const pricing = await getCheckoutPricing(doctor.id);
   const safeLocale = locale === "en" ? "en" : "ar";
 
   let plan: "basic" | "full";

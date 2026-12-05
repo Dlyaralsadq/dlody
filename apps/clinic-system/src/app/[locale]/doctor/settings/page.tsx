@@ -6,7 +6,7 @@ import { getMessagesForUser, getUnreadCount, getAdminUserId } from "@/app/action
 import { hasActiveSubscription, getActivePlan } from "@/lib/publicDoctors";
 import { getContactVerificationStatus } from "@/app/actions/contactVerification";
 import { prisma } from "@/lib/prisma";
-import { getSubscriptionPricing } from "@/app/actions/subscription";
+import { getCheckoutPricing } from "@/app/actions/subscription";
 import { isWaylConfigured } from "@/lib/wayl";
 import DoctorSettingsClient from "./DoctorSettingsClient";
 
@@ -29,7 +29,7 @@ export default async function DoctorSettingsPage({
     hasActiveSubscription(doctor.id),
     getActivePlan(doctor.id),
     prisma.doctorSubscription.findUnique({ where: { doctorId: doctor.id }, select: { expiresAt: true } }),
-    getSubscriptionPricing(),
+    getCheckoutPricing(doctor.id),
   ]);
 
   const [specialties, messages, unreadCount, adminUserId, secretaries, contactStatus] = await Promise.all([

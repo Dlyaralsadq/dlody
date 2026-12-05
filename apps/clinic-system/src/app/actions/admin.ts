@@ -40,13 +40,15 @@ export async function getAdminStats() {
 }
 
 export async function getDoctorsWithAccounts() {
+  const { backfillRegistrationNumbers } = await import("@/lib/doctorRegistration");
+  await backfillRegistrationNumbers();
   const doctors = await prisma.doctor.findMany({
     include: {
       specialty: true,
       user: { select: { id: true, username: true, isActive: true, createdAt: true } },
       _count: { select: { appointments: true, patients: true } },
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: { registrationNumber: "asc" },
   });
 
   const views = await prisma.doctorPageView.groupBy({
@@ -121,6 +123,8 @@ export async function createDoctorWithAccount(data: {
       userId: user.id,
     },
   });
+  const { backfillRegistrationNumbers } = await import("@/lib/doctorRegistration");
+  await backfillRegistrationNumbers();
   await deliverEmailCode(user.id, "ar");
 
   revalidatePath("/[locale]/admin", "layout");
@@ -317,7 +321,8 @@ export async function activateDoctorSubscription(
 
 export async function getDoctorFullDetails(doctorId: string) {
   const now = new Date();
-  const [doctor, subscription, secretaries, appointmentsCount, profileViews, clinicViews] = await Promise.all([
+  const { listDoctorCredentialKinds } = await import("@/lib/doctorCredentials");
+  const [doctor, subscription, secretaries, appointmentsCount, profileViews, clinicViews, credentialKinds] = await Promise.all([
     prisma.doctor.findUnique({
       where: { id: doctorId },
       include: {
@@ -334,10 +339,12 @@ export async function getDoctorFullDetails(doctorId: string) {
     prisma.appointment.count({ where: { doctorId } }),
     countOrZero(prisma.doctorPageView.count({ where: { doctorId, kind: "profile" } })),
     countOrZero(prisma.doctorPageView.count({ where: { doctorId, kind: "clinic" } })),
+    listDoctorCredentialKinds(doctorId),
   ]);
 
   return {
     doctor,
+    credentialKinds,
     subscription,
     isSubscribed: subscription ? subscription.expiresAt > now : false,
     secretaries,

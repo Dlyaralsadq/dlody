@@ -7,6 +7,8 @@ import { sendMessage, getAdminUserId } from "./messages";
 
 const DEFAULT_MONTHLY = 50;
 const DEFAULT_YEARLY = 500;
+const DEFAULT_FOUNDER_MONTHLY = 30;
+const DEFAULT_FOUNDER_YEARLY = 300;
 
 function normalizeUsd(value: number, fallback: number): number {
   if (!Number.isFinite(value) || value < 0) return fallback;
@@ -18,39 +20,108 @@ function normalizeUsd(value: number, fallback: number): number {
 export type SubscriptionPricing = {
   monthlyPrice: number;
   yearlyPrice: number;
+  founderMonthlyPrice: number;
+  founderYearlyPrice: number;
 };
+
+export type CheckoutPricing = {
+  monthlyPrice: number;
+  yearlyPrice: number;
+  regularMonthlyPrice: number;
+  regularYearlyPrice: number;
+  founder: boolean;
+};
+
+function readPricing(row: {
+  monthlyPrice: number;
+  yearlyPrice: number;
+  founderMonthlyPrice?: number | null;
+  founderYearlyPrice?: number | null;
+}): SubscriptionPricing {
+  return {
+    monthlyPrice: normalizeUsd(row.monthlyPrice, DEFAULT_MONTHLY),
+    yearlyPrice: normalizeUsd(row.yearlyPrice, DEFAULT_YEARLY),
+    founderMonthlyPrice: normalizeUsd(row.founderMonthlyPrice ?? DEFAULT_FOUNDER_MONTHLY, DEFAULT_FOUNDER_MONTHLY),
+    founderYearlyPrice: normalizeUsd(row.founderYearlyPrice ?? DEFAULT_FOUNDER_YEARLY, DEFAULT_FOUNDER_YEARLY),
+  };
+}
 
 export async function getSubscriptionPricing(): Promise<SubscriptionPricing> {
   const row = await prisma.platformSettings.findUnique({ where: { id: "default" } });
   if (!row) {
     const created = await prisma.platformSettings.create({
-      data: { id: "default", monthlyPrice: DEFAULT_MONTHLY, yearlyPrice: DEFAULT_YEARLY },
+      data: {
+        id: "default",
+        monthlyPrice: DEFAULT_MONTHLY,
+        yearlyPrice: DEFAULT_YEARLY,
+        founderMonthlyPrice: DEFAULT_FOUNDER_MONTHLY,
+        founderYearlyPrice: DEFAULT_FOUNDER_YEARLY,
+      },
     });
-    return { monthlyPrice: created.monthlyPrice, yearlyPrice: created.yearlyPrice };
+    return readPricing(created);
   }
+  return readPricing(row);
+}
+
+export async function getCheckoutPricing(doctorId?: string | null): Promise<CheckoutPricing> {
+  const pricing = await getSubscriptionPricing();
+  if (!doctorId) {
+    return {
+      monthlyPrice: pricing.monthlyPrice,
+      yearlyPrice: pricing.yearlyPrice,
+      regularMonthlyPrice: pricing.monthlyPrice,
+      regularYearlyPrice: pricing.yearlyPrice,
+      founder: false,
+    };
+  }
+  const { isFoundingDoctor } = await import("@/lib/doctorRegistration");
+  const doctor = await prisma.doctor.findUnique({
+    where: { id: doctorId },
+    select: { registrationNumber: true },
+  });
+  const founder = isFoundingDoctor(doctor?.registrationNumber);
   return {
-    monthlyPrice: normalizeUsd(row.monthlyPrice, DEFAULT_MONTHLY),
-    yearlyPrice: normalizeUsd(row.yearlyPrice, DEFAULT_YEARLY),
+    monthlyPrice: founder ? pricing.founderMonthlyPrice : pricing.monthlyPrice,
+    yearlyPrice: founder ? pricing.founderYearlyPrice : pricing.yearlyPrice,
+    regularMonthlyPrice: pricing.monthlyPrice,
+    regularYearlyPrice: pricing.yearlyPrice,
+    founder,
   };
 }
 
-export async function updateSubscriptionPricing(
-  monthlyPrice: number,
-  yearlyPrice: number
-): Promise<{ success: boolean; error?: string }> {
+export async function updateSubscriptionPricing(input: {
+  monthlyPrice: number;
+  yearlyPrice: number;
+  founderMonthlyPrice: number;
+  founderYearlyPrice: number;
+}): Promise<{ success: boolean; error?: string }> {
   const session = await getAppSession();
   if (!session || session.role !== "admin") return { success: false, error: "unauthorized" };
 
-  const monthly = Math.round(Number(monthlyPrice));
-  const yearly = Math.round(Number(yearlyPrice));
-  if (!Number.isFinite(monthly) || !Number.isFinite(yearly) || monthly < 0 || yearly < 0) {
+  const monthly = Math.round(Number(input.monthlyPrice));
+  const yearly = Math.round(Number(input.yearlyPrice));
+  const founderMonthly = Math.round(Number(input.founderMonthlyPrice));
+  const founderYearly = Math.round(Number(input.founderYearlyPrice));
+  const values = [monthly, yearly, founderMonthly, founderYearly];
+  if (values.some((value) => !Number.isFinite(value) || value < 0)) {
     return { success: false, error: "invalid" };
   }
 
   await prisma.platformSettings.upsert({
     where: { id: "default" },
-    update: { monthlyPrice: monthly, yearlyPrice: yearly },
-    create: { id: "default", monthlyPrice: monthly, yearlyPrice: yearly },
+    update: {
+      monthlyPrice: monthly,
+      yearlyPrice: yearly,
+      founderMonthlyPrice: founderMonthly,
+      founderYearlyPrice: founderYearly,
+    },
+    create: {
+      id: "default",
+      monthlyPrice: monthly,
+      yearlyPrice: yearly,
+      founderMonthlyPrice: founderMonthly,
+      founderYearlyPrice: founderYearly,
+    },
   });
 
   revalidatePath("/[locale]/subscribe", "page");
@@ -85,17 +156,18 @@ export async function requestPlanChange(
 
   const doctor = await prisma.doctor.findFirst({
     where: { userId: session.userId },
-    select: { nameAr: true, phone: true },
+    select: { id: true, nameAr: true, phone: true },
   });
   const adminId = await getAdminUserId();
   if (!doctor || !adminId) return { success: false, error: "unavailable" };
 
-  const pricing = await getSubscriptionPricing();
+  const pricing = await getCheckoutPricing(doctor.id);
+  const founderNote = pricing.founder ? " — خصم أوائل الأطباء في كل تجديد" : "";
   const labels: Record<PlanRequest, string> = {
-    upgrade_monthly: `الترقية إلى الخطة الكاملة — شهري ($${pricing.monthlyPrice})`,
-    upgrade_yearly: `الترقية إلى الخطة الكاملة — سنوي ($${pricing.yearlyPrice})`,
+    upgrade_monthly: `الترقية إلى الخطة الكاملة — شهري ($${pricing.monthlyPrice}${founderNote})`,
+    upgrade_yearly: `الترقية إلى الخطة الكاملة — سنوي ($${pricing.yearlyPrice}${founderNote})`,
     renew_basic: "تجديد الخطة الأساسية ($10)",
-    renew_full: `تجديد الخطة الكاملة ($${pricing.monthlyPrice}/شهر)`,
+    renew_full: `تجديد الخطة الكاملة ($${pricing.monthlyPrice}/شهر${founderNote})`,
     downgrade_basic: "التحويل إلى الخطة الأساسية ($10)",
   };
   const extra = note?.trim().slice(0, 300);

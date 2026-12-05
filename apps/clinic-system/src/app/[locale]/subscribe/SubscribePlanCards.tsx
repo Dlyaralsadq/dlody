@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CreditCard, Loader2, Send, Check } from "lucide-react";
 import { startSubscriptionCheckout, type CheckoutTier } from "@/app/actions/payments";
-import { requestPlanChange, type PlanRequest, type SubscriptionPricing } from "@/app/actions/subscription";
+import { requestPlanChange, type PlanRequest, type CheckoutPricing } from "@/app/actions/subscription";
 
 function formatUsd(amount: number) {
   return `$${amount.toLocaleString("en-US")}`;
@@ -16,7 +16,7 @@ export default function SubscribePlanCards({
   isDoctor,
 }: {
   locale: string;
-  pricing: SubscriptionPricing;
+  pricing: CheckoutPricing;
   onlinePaymentEnabled: boolean;
   isDoctor: boolean;
 }) {
@@ -73,6 +73,13 @@ export default function SubscribePlanCards({
 
   return (
     <div className="mb-6 space-y-3">
+      {pricing.founder && (
+        <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+          {ar
+            ? `أنت من أول 100 طبيب. خصم 40% في كل تجديد: ${formatUsd(pricing.monthlyPrice)} شهرياً بدل ${formatUsd(pricing.regularMonthlyPrice)}، و${formatUsd(pricing.yearlyPrice)} سنوياً بدل ${formatUsd(pricing.regularYearlyPrice)}.`
+            : `You are one of the first 100 doctors. Every renewal is 40% off: ${formatUsd(pricing.monthlyPrice)} monthly instead of ${formatUsd(pricing.regularMonthlyPrice)}, and ${formatUsd(pricing.yearlyPrice)} yearly instead of ${formatUsd(pricing.regularYearlyPrice)}.`}
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-3">
         {/* $10 Basic */}
         <div className="rounded-2xl border border-amber-500/40 bg-amber-500/8 p-5 relative flex flex-col justify-between">

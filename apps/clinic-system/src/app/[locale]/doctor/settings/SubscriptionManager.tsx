@@ -6,7 +6,7 @@ import {
   Crown, Check, X, Loader2, ArrowUpCircle, RefreshCw, ArrowDownCircle,
   CalendarClock, MapPin, Rss, Eye, Users, CalendarDays, BarChart3, UserPlus, Send, CreditCard, Sparkles,
 } from "lucide-react";
-import { requestPlanChange, type PlanRequest, type SubscriptionPricing } from "@/app/actions/subscription";
+import { requestPlanChange, type PlanRequest, type CheckoutPricing } from "@/app/actions/subscription";
 import { startSubscriptionCheckout, verifyReturnedOrder, type CheckoutTier } from "@/app/actions/payments";
 
 type Plan = "basic" | "full" | null;
@@ -25,7 +25,7 @@ export default function SubscriptionManager({
 }: {
   plan: Plan;
   expiresAt: string | null;
-  pricing: SubscriptionPricing;
+  pricing: CheckoutPricing;
   locale: string;
   onlinePaymentEnabled?: boolean;
   returnRef?: string | null;
@@ -129,6 +129,13 @@ export default function SubscriptionManager({
 
   return (
     <div className="space-y-4">
+      {pricing.founder && (
+        <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+          {ar
+            ? `أنت من أول 100 طبيب. كل تجديد للخطة الكاملة بخصم 40%: ${formatUsd(pricing.monthlyPrice)} شهرياً بدل ${formatUsd(pricing.regularMonthlyPrice)}.`
+            : `You are one of the first 100 doctors. Every full-plan renewal is 40% off: ${formatUsd(pricing.monthlyPrice)} monthly instead of ${formatUsd(pricing.regularMonthlyPrice)}.`}
+        </div>
+      )}
       {verifyState === "checking" && (
         <div
           className="flex items-center gap-2.5 rounded-2xl px-4 py-3 text-xs text-indigo-300"

@@ -132,6 +132,8 @@ model Doctor {
   delayUpdatedAt    DateTime?
   rxTemplates       String?
   isActive          Boolean   @default(true)
+  /// Permanent signup order. The first 100 keep the founding subscription price.
+  registrationNumber Int?     @unique
   /// null or "live" = on the platform. "pending_review" | "approved" | "rejected" stay closed.
   intakeStatus      String?
   launchNotifiedAt  DateTime?
@@ -481,6 +483,9 @@ model PlatformSettings {
   id           String    @id @default("default")
   monthlyPrice Int       @default(50)
   yearlyPrice  Int       @default(500)
+  /// Price the first 100 doctors pay on every full-plan renewal (40% off $50 / $500).
+  founderMonthlyPrice Int    @default(30)
+  founderYearlyPrice  Int    @default(300)
   /// Null while new doctors are accepted for launch and kept off the map.
   doctorLaunchAt DateTime?
   updatedAt    DateTime  @updatedAt

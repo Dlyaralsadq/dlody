@@ -52,6 +52,17 @@ export async function readDoctorCredential(
   return { mimeType: row.mimeType, bytes: Buffer.from(row.bytes) };
 }
 
+export async function listDoctorCredentialKinds(doctorId: string): Promise<CredentialKind[]> {
+  const prefix = `credentials/${doctorId}/`;
+  const rows = await prisma.storedObject.findMany({
+    where: { key: { startsWith: prefix } },
+    select: { key: true },
+  });
+  return rows
+    .map((row) => row.key.slice(prefix.length))
+    .filter(isCredentialKind);
+}
+
 export async function deleteDoctorCredentials(doctorId: string): Promise<void> {
   await prisma.storedObject.deleteMany({
     where: {

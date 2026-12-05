@@ -62,6 +62,8 @@ export async function createDoctor(data: {
   const checkedEmail = await normalizeAccountEmail(data.email);
   if (checkedEmail.status === "error") return { success: false, error: checkedEmail.error };
   await prisma.doctor.create({ data: { ...data, email: checkedEmail.status === "ok" ? checkedEmail.email : undefined } });
+  const { backfillRegistrationNumbers } = await import("@/lib/doctorRegistration");
+  await backfillRegistrationNumbers();
   revalidatePath("/[locale]/doctors", "page");
   revalidatePath("/[locale]/dashboard", "page");
   revalidateTag("doctors-list", "default");

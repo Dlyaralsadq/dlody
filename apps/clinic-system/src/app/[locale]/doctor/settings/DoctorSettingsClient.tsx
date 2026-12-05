@@ -15,7 +15,7 @@ import InfoTooltip from "@/components/ui/InfoTooltip";
 import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
 import ShareDoctorProfileButton from "@/components/doctor/ShareDoctorProfileButton";
 import SubscriptionManager from "./SubscriptionManager";
-import type { SubscriptionPricing } from "@/app/actions/subscription";
+import type { CheckoutPricing } from "@/app/actions/subscription";
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
 
@@ -118,7 +118,7 @@ export default function DoctorSettingsClient({
   isSubscribed?: boolean;
   subscriptionPlan?: "basic" | "full" | null;
   subscriptionExpiresAt?: string | null;
-  pricing: SubscriptionPricing;
+  pricing: CheckoutPricing;
   onlinePaymentEnabled?: boolean;
   initialTab?: "profile" | "subscription";
   returnRef?: string | null;

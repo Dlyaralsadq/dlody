@@ -141,6 +141,8 @@ export async function beginDoctorApplication(formData: FormData): Promise<{
     console.error("[doctor-launch] application create failed");
     return { success: false, error: "save_failed" };
   }
+  const { backfillRegistrationNumbers } = await import("@/lib/doctorRegistration");
+  await backfillRegistrationNumbers();
 
   const cookieSet = await setIntakeCookie(created.doctorId);
   if (!cookieSet) return { success: false, error: "save_failed" };

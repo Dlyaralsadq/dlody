@@ -33,6 +33,7 @@ interface Doctor {
   consultationFee: number | null; workingDays: string | null;
   workingHoursStart: string | null; workingHoursEnd: string | null;
   isActive: boolean; userId: string | null;
+  registrationNumber?: number | null;
   user: { id: string; username: string; isActive: boolean } | null;
   _count: { appointments: number; patients: number };
   profileViews?: number;
@@ -83,6 +84,8 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
   const [subPlan, setSubPlan] = useState<"basic" | "full">("full");
   const [monthlyPrice, setMonthlyPrice] = useState(String(pricing.monthlyPrice));
   const [yearlyPrice, setYearlyPrice] = useState(String(pricing.yearlyPrice));
+  const [founderMonthlyPrice, setFounderMonthlyPrice] = useState(String(pricing.founderMonthlyPrice));
+  const [founderYearlyPrice, setFounderYearlyPrice] = useState(String(pricing.founderYearlyPrice));
   const [priceSaving, setPriceSaving] = useState(false);
   // Doctor detail panel
   const [detailOpen, setDetailOpen] = useState(false);
@@ -257,17 +260,22 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
             </h2>
             <p className="text-xs text-slate-500 mt-1">
               {ar
-                ? "هذه الأسعار تظهر للطبيب في صفحة الاشتراك. الدفع يتم بالتواصل معك ثم التفعيل من هنا."
-                : "These prices appear on the doctor's subscribe page. Payment is confirmed by you, then you activate the account here."}
+                ? "السعر العادي لكل الأطباء بعد المئة الأولى. أول 100 طبيب لهم سعرهم الخاص في كل تجديد."
+                : "Regular price for doctors after the first 100. The first 100 keep their own price on every renewal."}
             </p>
           </div>
         </div>
         <form
-          className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:items-end"
           onSubmit={async (e) => {
             e.preventDefault();
             setPriceSaving(true);
-            const result = await updateSubscriptionPricing(Number(monthlyPrice), Number(yearlyPrice));
+            const result = await updateSubscriptionPricing({
+              monthlyPrice: Number(monthlyPrice),
+              yearlyPrice: Number(yearlyPrice),
+              founderMonthlyPrice: Number(founderMonthlyPrice),
+              founderYearlyPrice: Number(founderYearlyPrice),
+            });
             setPriceSaving(false);
             if (result.success) {
               showToast(ar ? "تم حفظ أسعار الاشتراك" : "Subscription prices saved");
@@ -299,9 +307,36 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
               className="mt-1 w-full rounded-xl border border-white/10 bg-[#0c1121] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500/40"
             />
           </label>
+          <label className="block sm:col-span-1">
+            <span className="text-xs text-amber-300">{ar ? "أول 100 — سعر الشهر ($)" : "First 100 — monthly ($)"}</span>
+            <input
+              type="number"
+              min={0}
+              required
+              value={founderMonthlyPrice}
+              onChange={(e) => setFounderMonthlyPrice(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-amber-400/30 bg-[#0c1121] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400/60"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs text-amber-300">{ar ? "أول 100 — سعر السنة ($)" : "First 100 — yearly ($)"}</span>
+            <input
+              type="number"
+              min={0}
+              required
+              value={founderYearlyPrice}
+              onChange={(e) => setFounderYearlyPrice(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-amber-400/30 bg-[#0c1121] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400/60"
+            />
+          </label>
           <Button type="submit" loading={priceSaving} className="h-11">
             {ar ? "حفظ الأسعار" : "Save prices"}
           </Button>
+          <p className="sm:col-span-2 lg:col-span-4 text-xs text-amber-200/80">
+            {ar
+              ? "الافتراضي 30$ للشهر و300$ للسنة، أي خصم 40% من 50$ و500$. هذا السعر يُحسب في كل تجديد، وليس في أول دفعة فقط."
+              : "Defaults are $30 monthly and $300 yearly, a 40% discount on $50 and $500. This price applies on every renewal, not only the first payment."}
+          </p>
         </form>
       </div>
 
@@ -315,6 +350,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
           <table className="data-table">
             <thead>
               <tr>
+                <th>#</th>
                 <th>{ar ? "الطبيب" : "Doctor"}</th>
                 <th>{ar ? "التخصص" : "Specialty"}</th>
                 <th>{ar ? "الهاتف" : "Phone"}</th>
@@ -328,9 +364,16 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
             </thead>
             <tbody>
               {doctors.length === 0 ? (
-                <tr><td colSpan={9} className="py-12 text-center text-slate-600">{ar ? "لا يوجد أطباء" : "No doctors"}</td></tr>
-              ) : doctors.map(doc => (
-                <tr key={doc.id}>
+                <tr><td colSpan={10} className="py-12 text-center text-slate-600">{ar ? "لا يوجد أطباء" : "No doctors"}</td></tr>
+              ) : doctors.map(doc => {
+                const founder = typeof doc.registrationNumber === "number" && doc.registrationNumber <= 100;
+                return (
+                <tr key={doc.id} className={founder ? "bg-amber-400/10" : undefined}>
+                  <td>
+                    <span className={`inline-flex min-w-8 items-center justify-center rounded-lg px-2 py-1 text-xs font-bold ${founder ? "bg-amber-400 text-slate-950" : "bg-white/5 text-slate-300"}`}>
+                      {doc.registrationNumber ?? "—"}
+                    </span>
+                  </td>
                   <td>
                     <button
                       className="flex items-center gap-3 hover:opacity-80 transition text-start"
@@ -339,8 +382,13 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                     >
                       <div className="patient-avatar patient-avatar-sm">{doc.name[0]}</div>
                       <div>
-                        <p className="font-medium text-indigo-300 hover:text-indigo-200 text-sm underline-offset-2 hover:underline">{ar ? doc.nameAr : doc.name}</p>
+                        <p className={`font-medium text-sm underline-offset-2 hover:underline ${founder ? "text-amber-200 hover:text-amber-100" : "text-indigo-300 hover:text-indigo-200"}`}>{ar ? doc.nameAr : doc.name}</p>
                         <p className="text-xs text-slate-600">{ar ? doc.name : doc.nameAr}</p>
+                        {founder && (
+                          <span className="mt-1 inline-flex rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
+                            {ar ? "من أول 100 — خصم 40%" : "First 100 — 40% off"}
+                          </span>
+                        )}
                       </div>
                     </button>
                   </td>
@@ -446,6 +494,11 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                           <span className="text-xs hidden sm:inline">{ar ? "تفعيل" : "Activate"}</span>
                         </Button>
                       )}
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1 text-sky-300 hover:bg-sky-500/10"
+                        title={ar ? "إثبات الهوية" : "Identity proof"}
+                        onClick={() => openDetail(doc)}>
+                        <Eye className="h-3.5 w-3.5" />
+                      </Button>
                       <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-indigo-400 hover:bg-indigo-500/10"
                         title={ar ? "تعديل بيانات الطبيب" : "Edit doctor"}
                         onClick={() => { setEditDoctor(doc); setLogoPreview(null); setMapData({ lat: (doc as any).clinicLat, lng: (doc as any).clinicLng, address: (doc as any).clinicAddress }); setEditOpen(true); }}>
@@ -458,7 +511,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                     </div>
                   </td>
                 </tr>
-              ))}
+              );})}
             </tbody>
           </table>
         </div>
@@ -849,6 +902,39 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                   <p className="text-white text-xs mt-0.5">{item.value}</p>
                 </div>
               ))}
+            </div>
+
+            <div className="rounded-2xl border border-sky-400/20 bg-sky-400/5 p-4 space-y-3">
+              <p className="text-xs font-semibold text-white">{ar ? "إثبات الهوية والترخيص" : "Identity and license"}</p>
+              {detailData.credentialKinds.length === 0 ? (
+                <p className="text-xs text-slate-400">{ar ? "لم يُرفع إثبات لهذا الطبيب بعد." : "This doctor has not uploaded identity proof yet."}</p>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {detailData.credentialKinds.map((kind) => {
+                    const labels: Record<string, { ar: string; en: string }> = {
+                      "national-id-front": { ar: "وجه الهوية", en: "ID front" },
+                      "national-id-back": { ar: "ظهر الهوية", en: "ID back" },
+                      "license-front": { ar: "وجه الترخيص", en: "License front" },
+                      "license-back": { ar: "ظهر الترخيص", en: "License back" },
+                      "national-id": { ar: "الهوية", en: "National ID" },
+                      license: { ar: "الترخيص", en: "License" },
+                    };
+                    const label = labels[kind]?.[ar ? "ar" : "en"] ?? kind;
+                    const href = `/api/admin/credentials/${detailData.doctor!.id}/${kind}`;
+                    return (
+                      <a key={kind} href={href} target="_blank" rel="noreferrer" className="block text-xs text-sky-200">
+                        <span className="mb-1 block underline">{label}</span>
+                        <img
+                          alt={label}
+                          src={href}
+                          className="max-h-48 w-full rounded-xl border border-white/10 bg-black/20 object-contain"
+                          onError={(event) => { event.currentTarget.style.display = "none"; }}
+                        />
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Subscription */}

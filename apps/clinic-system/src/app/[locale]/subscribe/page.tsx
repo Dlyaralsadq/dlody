@@ -7,7 +7,7 @@ import {
   FileText, BarChart3, Search,
 } from "lucide-react";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
-import { getSubscriptionPricing } from "@/app/actions/subscription";
+import { getCheckoutPricing } from "@/app/actions/subscription";
 import { isWaylConfigured } from "@/lib/wayl";
 import SubscribePlanCards from "./SubscribePlanCards";
 
@@ -26,10 +26,8 @@ export default async function SubscribePage({
     redirect((await getAuthenticatedRedirectPath(session, locale)) ?? `/${locale}/verify-contact`);
   }
 
-  const [doctor, pricing] = await Promise.all([
-    session.role === "doctor" ? getDoctorByUserId(session.userId) : Promise.resolve(null),
-    getSubscriptionPricing(),
-  ]);
+  const doctor = session.role === "doctor" ? await getDoctorByUserId(session.userId) : null;
+  const pricing = await getCheckoutPricing(doctor?.id);
 
   const basicFeatures = [
     { icon: Star,          text: ar ? "إنشاء حساب الطبيب وإضافة التخصص والترخيص" : "Create a doctor account with specialty and license" },
