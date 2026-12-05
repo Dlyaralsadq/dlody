@@ -7,6 +7,13 @@ import { isAppointmentSlotAvailable } from "@/app/actions/appointmentAvailabilit
 import { resolveMatchingPatientUserId, syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
 import { recordSecretaryNotice } from "@/lib/secretaryNotices";
 
+function parseBookingDob(value?: string) {
+  if (!value) return undefined;
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return undefined;
+  return new Date(Date.UTC(year, month - 1, day, 12));
+}
+
 function noticeWhen(date: Date) {
   return new Intl.DateTimeFormat("ar-IQ", {
     weekday: "short",
@@ -137,6 +144,8 @@ export async function quickBookAppointment(doctorId: string, data: {
   patientGender: string;
   patientNationalId: string;          // required
   patientNameAr?: string;
+  patientBloodType?: string;
+  patientDateOfBirth?: string;
   date: string;
   time: string;
   type?: string;
@@ -167,6 +176,8 @@ export async function quickBookAppointment(doctorId: string, data: {
         phone: data.patientPhone,
         gender: data.patientGender,
         nationalId,
+        bloodType: data.patientBloodType || null,
+        dateOfBirth: parseBookingDob(data.patientDateOfBirth),
         patientNumber,
         doctorId,
         linkedUserId,
@@ -174,10 +185,16 @@ export async function quickBookAppointment(doctorId: string, data: {
     });
     patientId = patient.id;
   } else {
-    // Update nationalId on existing patient if not already set
     await prisma.patient.update({
       where: { id: patientId },
-      data: { nationalId: nationalId },
+      data: {
+        nationalId,
+        ...(data.patientName ? { name: data.patientName } : {}),
+        ...(data.patientPhone ? { phone: data.patientPhone } : {}),
+        ...(data.patientGender ? { gender: data.patientGender } : {}),
+        ...(data.patientBloodType ? { bloodType: data.patientBloodType } : {}),
+        ...(parseBookingDob(data.patientDateOfBirth) ? { dateOfBirth: parseBookingDob(data.patientDateOfBirth) } : {}),
+      },
     });
   }
 
@@ -220,11 +237,17 @@ export async function quickBookAppointment(doctorId: string, data: {
       reason: data.reason,
       notes: notesParts.join(" · "),
       patientNationalId: nationalId,
+      patientGender: data.patientGender || null,
+      patientBloodType: data.patientBloodType || null,
     },
   });
+  const bookedDetails = [
+    data.patientBloodType ? `فصيلة الدم ${data.patientBloodType}` : "",
+    data.patientDateOfBirth ? `تاريخ الميلاد ${data.patientDateOfBirth}` : "",
+  ].filter(Boolean);
   await recordSecretaryNotice(
     doctorId,
-    `حجز موعداً للمريض ${data.patientName} يوم ${noticeWhen(dateTime)} (${NOTICE_TYPE[effectiveType] ?? effectiveType})`
+    `حجز موعداً للمريض ${data.patientName} يوم ${noticeWhen(dateTime)} (${NOTICE_TYPE[effectiveType] ?? effectiveType})${bookedDetails.length ? ` — ${bookedDetails.join("، ")}` : ""}`
   );
 
   revalidatePath("/[locale]/secretary", "page");
@@ -241,6 +264,7 @@ export async function lookupPatientByNationalId(doctorId: string, nationalId: st
   gender: string;
   nationalId: string | null;
   bloodType: string | null;
+  dateOfBirth: string | null;
   visitCount: number;
   lastVisit: {
     date: Date;
@@ -285,6 +309,7 @@ export async function lookupPatientByNationalId(doctorId: string, nationalId: st
     gender: patient.gender,
     nationalId: patient.nationalId,
     bloodType: patient.bloodType,
+    dateOfBirth: patient.dateOfBirth ? patient.dateOfBirth.toISOString().slice(0, 10) : null,
     visitCount: patient._count.appointments,
     lastVisit: last ? {
       date: last.date,

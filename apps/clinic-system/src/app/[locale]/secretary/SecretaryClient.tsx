@@ -26,7 +26,7 @@ interface Appointment {
   status: string; arrivalStatus: string; queueNumber: number | null;
   reason: string | null; isPaid: boolean; source?: string;
   holdReason?: string | null; returnedFromTest?: boolean;
-  patient: { id: string; name: string; nameAr: string | null; phone: string; nationalId: string | null; };
+  patient: { id: string; name: string; nameAr: string | null; phone: string; nationalId: string | null; bloodType?: string | null; };
 }
 
 const STATUS_CFG: Record<string, { ar: string; en: string; dot: string; bg: string; text: string }> = {
@@ -102,6 +102,8 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
   const [bookPhone, setBookPhone]           = useState("");
   const [bookName, setBookName]             = useState("");
   const [bookGender, setBookGender]         = useState("");
+  const [bookBlood, setBookBlood]           = useState("");
+  const [bookDob, setBookDob]               = useState("");
   const [foundPatient, setFoundPatient]     = useState<FoundPatient>(null);
   const [lookingUp, setLookingUp]           = useState(false);
 
@@ -118,6 +120,8 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
           setBookName(result.name);
           setBookPhone(result.phone);
           setBookGender(result.gender);
+          setBookBlood(result.bloodType ?? "");
+          setBookDob(result.dateOfBirth ?? "");
         }
       } finally {
         setLookingUp(false);
@@ -127,7 +131,7 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
   }, [bookNationalId, doctorId]);
 
   function resetBookingForm() {
-    setBookNationalId(""); setBookPhone(""); setBookName(""); setBookGender("");
+    setBookNationalId(""); setBookPhone(""); setBookName(""); setBookGender(""); setBookBlood(""); setBookDob("");
     setFoundPatient(null); setBookError("");
     setBookDate(new Date().toISOString().split("T")[0]); setBookTime("");
   }
@@ -178,6 +182,8 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
         patientName: bookName || (fd.get("patientName") as string),
         patientPhone: bookPhone || (fd.get("patientPhone") as string),
         patientGender: bookGender || (fd.get("patientGender") as string),
+        patientBloodType: bookBlood || undefined,
+        patientDateOfBirth: bookDob || undefined,
         patientNationalId: bookNationalId || (fd.get("patientNationalId") as string),
         existingPatientId: foundPatient?.id,
         date: bookDate,
@@ -565,6 +571,9 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                                   <div>
                                     <p className="patient-name-primary">{apt.patient.name}</p>
                                     <p className="patient-name-secondary">{apt.patient.phone}</p>
+                                    {apt.patient.bloodType && (
+                                      <p className="text-[11px] text-rose-300/80">{ar ? "فصيلة" : "Blood"} {apt.patient.bloodType}</p>
+                                    )}
                                     {apt.patient.nationalId && (
                                       <p className="font-mono text-[11px] text-amber-400/80 flex items-center gap-0.5 mt-0.5">
                                         🪪 {apt.patient.nationalId}
@@ -888,7 +897,7 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                   // reset dependent fields only if user is clearing/changing
                   if (!e.target.value.trim()) {
                     setFoundPatient(null);
-                    setBookName(""); setBookPhone(""); setBookGender("");
+                    setBookName(""); setBookPhone(""); setBookGender(""); setBookBlood(""); setBookDob("");
                   }
                 }}
                 className="form-input w-full font-mono tracking-widest"
@@ -917,6 +926,7 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                     </p>
                     <p className="text-[11px] text-emerald-400/60">
                       {ar ? `إجمالي الزيارات المكتملة: ${foundPatient.visitCount}` : `Total completed visits: ${foundPatient.visitCount}`}
+                      {foundPatient.bloodType ? (ar ? ` · فصيلة الدم ${foundPatient.bloodType}` : ` · Blood ${foundPatient.bloodType}`) : ""}
                     </p>
                   </div>
                 </div>
@@ -1003,19 +1013,43 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
               </div>
             </div>
 
-            {/* Gender */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="form-label">{ar ? "الجنس *" : "Gender *"}</label>
+                <select
+                  required
+                  value={bookGender}
+                  onChange={(e) => setBookGender(e.target.value)}
+                  className="form-input w-full"
+                >
+                  <option value="">{ar ? "اختر الجنس" : "Select gender"}</option>
+                  <option value="male">{ar ? "ذكر" : "Male"}</option>
+                  <option value="female">{ar ? "أنثى" : "Female"}</option>
+                </select>
+              </div>
+              <div>
+                <label className="form-label">{ar ? "فصيلة الدم" : "Blood type"}</label>
+                <select
+                  value={bookBlood}
+                  onChange={(e) => setBookBlood(e.target.value)}
+                  className="form-input w-full"
+                >
+                  <option value="">{ar ? "غير محددة" : "Not set"}</option>
+                  {["A+","A-","B+","B-","AB+","AB-","O+","O-"].map((type) => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
             <div>
-              <label className="form-label">{ar ? "الجنس *" : "Gender *"}</label>
-              <select
-                required
-                value={bookGender}
-                onChange={(e) => setBookGender(e.target.value)}
-                className="form-input w-full"
-              >
-                <option value="">{ar ? "اختر الجنس" : "Select gender"}</option>
-                <option value="male">{ar ? "ذكر" : "Male"}</option>
-                <option value="female">{ar ? "أنثى" : "Female"}</option>
-              </select>
+              <label className="form-label">{ar ? "تاريخ الميلاد" : "Date of birth"}</label>
+              <input
+                type="date"
+                value={bookDob}
+                onChange={(e) => setBookDob(e.target.value)}
+                className="form-input w-full [color-scheme:dark]"
+                dir="ltr"
+              />
             </div>
           </div>
 
