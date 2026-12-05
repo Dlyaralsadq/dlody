@@ -41,11 +41,12 @@ export default function SecretaryLabUpload({
       formData.set("file", prepared);
       const result = await uploadPatientDocument(formData);
       if (!result.success) {
+        const code = "error" in result ? result.error : "upload_failed";
         setBusy(false);
         setError(
-          result.error === "file_too_large"
+          code === "file_too_large"
             ? ar ? "الملف أكبر من الحد المسموح" : "The file is too large"
-            : result.error === "unsupported"
+            : code === "unsupported"
               ? ar ? "الصيغ المقبولة: صورة أو PDF" : "Use an image or a PDF"
               : ar ? "تعذر رفع التحليل" : "Could not upload the result"
         );
