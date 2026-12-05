@@ -47,6 +47,7 @@ export default async function SecretaryPage({ params }: { params: Promise<{ loca
         patients={patients}
         doctorId={doctorId}
         locale={locale}
+        secretaryUserId={session.role === "secretary" ? session.userId : undefined}
       />
     </DashboardLayout>
   );

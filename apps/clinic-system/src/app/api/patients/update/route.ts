@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAppSession } from "@/lib/auth";
 import { syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
+import { recordSecretaryNotice } from "@/lib/secretaryNotices";
 
 export async function PATCH(request: NextRequest) {
   const session = await getAppSession();
@@ -33,5 +34,29 @@ export async function PATCH(request: NextRequest) {
 
   await prisma.patient.update({ where: { id: patientId }, data: update });
   await syncPatientChartToPatientAccount(patientId);
+
+  if (patient && session.role === "secretary" && doctorId) {
+    const parts: string[] = [];
+    if (phone && phone !== patient.phone) parts.push(`الهاتف من ${patient.phone} إلى ${phone}`);
+    if (gender && gender !== patient.gender) {
+      const label = (value: string) => (value === "male" ? "ذكر" : value === "female" ? "أنثى" : value);
+      parts.push(`الجنس من ${label(patient.gender)} إلى ${label(gender)}`);
+    }
+    if (bloodType && bloodType !== (patient.bloodType ?? "")) parts.push(`فصيلة الدم إلى ${bloodType}`);
+    if (name && name !== patient.name) parts.push(`الاسم من ${patient.name} إلى ${name}`);
+    if (nameAr && nameAr !== (patient.nameAr ?? "")) parts.push(`الاسم العربي إلى ${nameAr}`);
+    if (address && address !== (patient.address ?? "")) parts.push("العنوان");
+    if (dateOfBirth) {
+      const next = new Date(dateOfBirth);
+      const prev = patient.dateOfBirth ? patient.dateOfBirth.toISOString().slice(0, 10) : "";
+      if (next.toISOString().slice(0, 10) !== prev) parts.push(`تاريخ الميلاد إلى ${next.toLocaleDateString("ar-IQ")}`);
+    }
+    if (medicalHistory && medicalHistory !== (patient.medicalHistory ?? "")) parts.push("التاريخ المرضي");
+    if (allergies && allergies !== (patient.allergies ?? "")) parts.push("الحساسية");
+    if (parts.length > 0) {
+      await recordSecretaryNotice(doctorId, `عدّل بيانات ${patient.name}: ${parts.join("، ")}`);
+    }
+  }
+
   return NextResponse.json({ success: true });
 }

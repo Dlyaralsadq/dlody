@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { assertClinicAccess } from "@/lib/clinicAccess";
 import { savePatientFile } from "@/lib/patientFileStore";
 import { syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
+import { recordSecretaryNotice } from "@/lib/secretaryNotices";
 
 const VALID_CATEGORIES = new Set(["image", "lab", "pdf"]);
 
@@ -120,6 +121,11 @@ export async function uploadPatientDocument(
     });
 
     await syncPatientChartToPatientAccount(patientId);
+    const owner = await prisma.patient.findUnique({ where: { id: patientId }, select: { name: true } });
+    await recordSecretaryNotice(
+      doctorId,
+      `رفع ${title || saved.fileName} إلى ملف ${owner?.name ?? "المريض"}`
+    );
     revalidatePath("/[locale]/doctor/patients", "page");
     revalidatePath("/[locale]/doctor", "page");
     revalidatePath("/[locale]/secretary", "page");

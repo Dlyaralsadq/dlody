@@ -39,8 +39,10 @@ const typeLabel = (type: string, ar: boolean) => ({
   procedure: ar ? "إجراء" : "Procedure",
 }[type] ?? type);
 
-export default function DoctorClinicClient({ doctor, queue, deletedBySecretary = [], locale, specialtyConfig }: {
-  doctor: any; queue: Appointment[]; deletedBySecretary?: any[]; locale: string;
+export default function DoctorClinicClient({ doctor, queue, deletedBySecretary = [], secretaryNotices = [], locale, specialtyConfig }: {
+  doctor: any; queue: Appointment[]; deletedBySecretary?: any[];
+  secretaryNotices?: { id: string; actorName: string; summary: string; createdAt: Date | string }[];
+  locale: string;
   specialtyConfig?: SpecialtyConfig;
 }) {
   const router = useRouter();
@@ -91,6 +93,25 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
 
   return (
     <div className="space-y-4">
+
+      {secretaryNotices.length > 0 && (
+        <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 space-y-2">
+          <p className="text-sm font-semibold text-sky-200">
+            {ar ? "تغييرات السكرتير" : "Secretary changes"}
+          </p>
+          {secretaryNotices.map((notice) => (
+            <div key={notice.id} className="flex items-start justify-between gap-3 text-xs text-sky-100/90">
+              <p>
+                <span className="font-semibold text-white">{notice.actorName}: </span>
+                {notice.summary}
+              </p>
+              <span className="shrink-0 text-sky-300/60 tabular-nums">
+                {new Date(notice.createdAt).toLocaleTimeString(ar ? "ar-IQ" : "en-GB", { hour: "numeric", minute: "2-digit" })}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {deletedBySecretary.length > 0 && (
         <div className="rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 space-y-2">
@@ -330,6 +351,11 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                         {(apt as any).returnedFromTest && (
                           <span className="shrink-0 flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 text-xs text-emerald-400 font-semibold">
                             <FlaskConical className="h-3 w-3" />{ar ? "عاد من الفحص" : "Returned"}
+                          </span>
+                        )}
+                        {(apt as any).editNote && (
+                          <span className="shrink-0 rounded-full bg-sky-500/15 border border-sky-500/25 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+                            {ar ? "عدّله السكرتير" : "Edited by secretary"}
                           </span>
                         )}
                       </div>

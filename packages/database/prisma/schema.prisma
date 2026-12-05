@@ -377,6 +377,17 @@ model Appointment {
   @@index([patientId])
 }
 
+/// What the secretary changed, shown to the doctor.
+model SecretaryNotice {
+  id        String   @id @default(cuid())
+  doctorId  String
+  actorName String
+  summary   String
+  createdAt DateTime @default(now())
+
+  @@index([doctorId, createdAt])
+}
+
 model Message {
   id          String   @id @default(cuid())
   fromUserId  String

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { getTodaySyncedQueue, getSecretaryDeletedAppointments } from "@/app/actions/clinic";
+import { getSecretaryNotices } from "@/lib/secretaryNotices";
 import { getMessagesForUser, getUnreadCount, getAdminUserId } from "@/app/actions/messages";
 import { getSpecialtyConfig } from "@/lib/specialtyConfig";
 import { getActivePlan } from "@/lib/publicDoctors";
@@ -25,7 +26,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ locale:
   if (plan !== "full") redirect(plan === "basic" ? `/${locale}/doctor/posts` : `/${locale}/subscribe`);
   const subscribed = true;
 
-  const [queue, recurringCount, messages, unreadCount, adminUserId, deletedBySecretary, reminders] = await Promise.all([
+  const [queue, recurringCount, messages, unreadCount, adminUserId, deletedBySecretary, reminders, secretaryNotices] = await Promise.all([
     getTodaySyncedQueue(doctor.id),
     (await import("@/lib/prisma")).prisma.patient.count({ where: { doctorId: doctor.id, isRecurring: true } }),
     getMessagesForUser(session.userId),
@@ -33,6 +34,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ locale:
     getAdminUserId(),
     getSecretaryDeletedAppointments(doctor.id),
     getTomorrowReminders(doctor.id, locale),
+    getSecretaryNotices(doctor.id),
   ]);
   const specialtyConfig = getSpecialtyConfig(doctor.specialty);
 
@@ -43,7 +45,7 @@ export default async function DoctorPage({ params }: { params: Promise<{ locale:
           <ReminderPanel doctorId={doctor.id} locale={locale} items={reminders} />
         </div>
       )}
-      <DoctorClinicClient doctor={doctor} queue={queue as any} deletedBySecretary={deletedBySecretary as any} locale={locale} specialtyConfig={specialtyConfig} />
+      <DoctorClinicClient doctor={doctor} queue={queue as any} deletedBySecretary={deletedBySecretary as any} secretaryNotices={secretaryNotices} locale={locale} specialtyConfig={specialtyConfig} />
     </DashboardLayout>
   );
 }

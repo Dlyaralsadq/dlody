@@ -5,6 +5,24 @@ import { revalidatePath } from "next/cache";
 import { generateId } from "@/lib/utils";
 import { isAppointmentSlotAvailable } from "@/app/actions/appointmentAvailability";
 import { resolveMatchingPatientUserId, syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
+import { recordSecretaryNotice } from "@/lib/secretaryNotices";
+
+function noticeWhen(date: Date) {
+  return new Intl.DateTimeFormat("ar-IQ", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+const NOTICE_TYPE: Record<string, string> = {
+  consultation: "استشارة",
+  followUp: "متابعة",
+  emergency: "طارئ",
+  procedure: "إجراء طبي",
+};
 
 // ─── Queue / Arrival ───────────────────────────────────────────
 export async function getTodayQueue(doctorId: string) {
@@ -31,10 +49,12 @@ export async function checkInPatient(appointmentId: string, doctorId: string) {
 
   const nextQueue = (maxQueue._max.queueNumber ?? 0) + 1;
 
-  await prisma.appointment.update({
+  const checked = await prisma.appointment.update({
     where: { id: appointmentId },
     data: { arrivalStatus: "arrived", queueNumber: nextQueue, status: "confirmed" },
+    select: { patient: { select: { name: true } } },
   });
+  await recordSecretaryNotice(doctorId, `سجّل وصول ${checked.patient.name} برقم ${nextQueue}`);
 
   revalidatePath("/[locale]/secretary", "page");
   revalidatePath("/[locale]/waiting", "page");
@@ -68,6 +88,7 @@ export async function callNextPatient(doctorId: string) {
       where: { id: next.id },
       data: { arrivalStatus: "called" },
     });
+    await recordSecretaryNotice(doctorId, `استدعى ${next.patient.name}`);
   }
 
   revalidatePath("/[locale]/doctor", "page");
@@ -79,6 +100,7 @@ export async function callNextPatient(doctorId: string) {
 export async function confirmPatientEntry(appointmentId: string, doctorId: string) {
   const apt = await prisma.appointment.findFirst({
     where: { id: appointmentId, doctorId, arrivalStatus: "called" },
+    select: { id: true, patient: { select: { name: true } } },
   });
   if (!apt) return { success: false };
 
@@ -86,6 +108,7 @@ export async function confirmPatientEntry(appointmentId: string, doctorId: strin
     where: { id: appointmentId },
     data: { arrivalStatus: "with_doctor" },
   });
+  await recordSecretaryNotice(doctorId, `أكّد دخول ${apt.patient.name} إلى غرفة الطبيب`);
 
   revalidatePath("/[locale]/doctor", "page");
   revalidatePath("/[locale]/secretary", "page");
@@ -199,6 +222,10 @@ export async function quickBookAppointment(doctorId: string, data: {
       patientNationalId: nationalId,
     },
   });
+  await recordSecretaryNotice(
+    doctorId,
+    `حجز موعداً للمريض ${data.patientName} يوم ${noticeWhen(dateTime)} (${NOTICE_TYPE[effectiveType] ?? effectiveType})`
+  );
 
   revalidatePath("/[locale]/secretary", "page");
   revalidatePath("/[locale]/doctor", "page");
@@ -375,7 +402,10 @@ export async function getWaitingRoomData(doctorId: string) {
 }
 
 export async function markPayment(appointmentId: string, doctorId: string, isPaid: boolean) {
-  const apt = await prisma.appointment.findFirst({ where: { id: appointmentId, doctorId } });
+  const apt = await prisma.appointment.findFirst({
+    where: { id: appointmentId, doctorId },
+    include: { patient: { select: { name: true } } },
+  });
   if (!apt) return { success: false };
   const doctor = isPaid
     ? await prisma.doctor.findUnique({ where: { id: doctorId }, select: { consultationFee: true } })
@@ -387,7 +417,12 @@ export async function markPayment(appointmentId: string, doctorId: string, isPai
       feeAmount: isPaid ? (apt.feeAmount ?? doctor?.consultationFee ?? null) : apt.feeAmount,
     },
   });
+  await recordSecretaryNotice(
+    doctorId,
+    isPaid ? `علّم كشف ${apt.patient.name} مدفوعاً` : `ألغى دفع كشف ${apt.patient.name}`
+  );
   revalidatePath("/[locale]/secretary", "page");
+  revalidatePath("/[locale]/doctor", "page");
   return { success: true };
 }
 
@@ -409,6 +444,8 @@ export async function completeAppointment(appointmentId: string, doctorId: strin
 
   // Automatically publish/update the patient's medical file in their account
   await syncPatientChartToPatientAccount(apt.patientId);
+  const finished = await prisma.patient.findUnique({ where: { id: apt.patientId }, select: { name: true } });
+  await recordSecretaryNotice(doctorId, `أنهى جلسة ${finished?.name ?? "المريض"}`);
 
   revalidatePath("/[locale]/doctor", "page");
   revalidatePath("/[locale]/secretary", "page");
@@ -518,6 +555,8 @@ export async function patientReturnedFromTest(appointmentId: string, doctorId: s
       returnedFromTest: true,
     },
   });
+  const returned = await prisma.patient.findUnique({ where: { id: apt.patientId }, select: { name: true } });
+  await recordSecretaryNotice(doctorId, `أعاد ${returned?.name ?? "المريض"} من الفحص إلى الانتظار`);
 
   revalidatePath("/[locale]/doctor", "page");
   revalidatePath("/[locale]/secretary", "page");
@@ -551,6 +590,11 @@ export async function secretaryDeleteAppointment(appointmentId: string, doctorId
       deleteNote: `حذف بواسطة السكرتير: ${secretary?.name ?? "سكرتير"}`,
     },
   });
+  const removed = await prisma.patient.findUnique({ where: { id: apt.patientId }, select: { name: true } });
+  await recordSecretaryNotice(
+    doctorId,
+    `حذف موعد ${removed?.name ?? "المريض"} الذي كان في ${noticeWhen(apt.date)}`
+  );
 
   const { notifyWaitlistOnSlotFreed } = await import("@/app/actions/smartPatientSuite");
   await notifyWaitlistOnSlotFreed(doctorId, apt.date);
@@ -566,7 +610,10 @@ export async function secretaryEditAppointment(
   secretaryId: string,
   data: { date?: string; time?: string; type?: string; notes?: string; reason?: string }
 ): Promise<{ success: boolean; error?: string }> {
-  const apt = await prisma.appointment.findFirst({ where: { id: appointmentId, doctorId } });
+  const apt = await prisma.appointment.findFirst({
+    where: { id: appointmentId, doctorId },
+    include: { patient: { select: { name: true } } },
+  });
   if (!apt) return { success: false };
 
   let newDate = apt.date;
@@ -594,6 +641,22 @@ export async function secretaryEditAppointment(
       editNote: `عُدِّل بواسطة السكرتير: ${secretary?.name ?? "سكرتير"}`,
     },
   });
+
+  const changes: string[] = [];
+  if (newDate.getTime() !== apt.date.getTime()) {
+    changes.push(`الوقت من ${noticeWhen(apt.date)} إلى ${noticeWhen(newDate)}`);
+  }
+  const nextType = data.type ?? apt.type;
+  if (nextType !== apt.type) {
+    changes.push(`النوع من ${NOTICE_TYPE[apt.type] ?? apt.type} إلى ${NOTICE_TYPE[nextType] ?? nextType}`);
+  }
+  const nextNotes = data.notes ?? apt.notes;
+  if ((nextNotes ?? "") !== (apt.notes ?? "")) changes.push("الملاحظات");
+  const nextReason = data.reason ?? apt.reason;
+  if ((nextReason ?? "") !== (apt.reason ?? "")) changes.push("سبب الزيارة");
+  if (changes.length > 0) {
+    await recordSecretaryNotice(doctorId, `عدّل موعد ${apt.patient.name}: ${changes.join("، ")}`);
+  }
 
   revalidatePath("/[locale]/secretary", "page");
   revalidatePath("/[locale]/doctor", "page");
