@@ -691,8 +691,8 @@ export default function DoctorSettingsClient({
             >
               <p className="text-sm leading-relaxed" style={{ color: "var(--text-2)" }}>
                 {ar
-                  ? "تنزل ملفاً فيه المرضى، المواعيد، الملاحظات، التشخيصات، وصور وPDF التحاليل. احتفظ به في مكان آمن، فهو نسخة عيادتك إذا تعطل الحساب أو المنصة."
-                  : "Downloads your patients, appointments, notes, diagnoses, and lab photos or PDFs. Keep the file private. It is your clinic copy if the account or the platform is unavailable."}
+                  ? "ينزل صفحة تفتح في المتصفح بنقرة مزدوجة. ترى فيها أسماء المرضى والمواعيد والملاحظات وصور التحاليل مكتوبة وواضحة. احتفظ بالملف في مكان آمن."
+                  : "Downloads a page that opens in the browser. It shows patient names, visits, notes, and lab images as readable text. Keep the file private."}
               </p>
               <a
                 href="/api/doctor/backup"
