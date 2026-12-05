@@ -25,12 +25,36 @@ export function formatTime12h(time: string, ar: boolean): string {
   return ar ? `${hour12}:${mm} ${period}` : `${hour12}:${mm} ${period}`;
 }
 
+/**
+ * Appointment times are stored as a clinic wall clock in UTC fields
+ * (08:00 booked → 08:00Z). Reading them with the browser timezone shifts
+ * Iraq by several hours, so every clinic screen must use these helpers.
+ */
+export function clinicDateTime(dateStr: string, timeStr: string): Date {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  const parsed = parseTimeString(timeStr);
+  return new Date(Date.UTC(year, (month || 1) - 1, day || 1, parsed?.hour ?? 0, parsed?.minute ?? 0, 0));
+}
+
+export function clinicDayKey(date: Date | string): string {
+  const d = new Date(date);
+  const month = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${month}-${day}`;
+}
+
+export function clinicTimeValue(date: Date | string): string {
+  const d = new Date(date);
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+}
+
+export function formatClinicTime(date: Date | string, ar: boolean): string {
+  return formatTime12h(clinicTimeValue(date), ar);
+}
+
 /** Format a Date/time-like value's clock time as a localized 12-hour label. */
 export function formatDateTime12h(date: Date | string, ar: boolean): string {
-  const d = typeof date === "string" ? new Date(date) : date;
-  const hour = d.getHours();
-  const minute = d.getMinutes();
-  return formatTime12h(`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`, ar);
+  return formatClinicTime(date, ar);
 }
 
 export function minutesToTimeString(totalMinutes: number): string {

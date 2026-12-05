@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCheck, FileText, Pill, Clock, User, Calendar, Archive, Pencil, AlertCircle, X } from "lucide-react";
 import { formatDate, formatTime } from "@/lib/utils";
+import { clinicTimeValue } from "@/lib/timeFormat";
 import TimeSlotSelect from "@/components/ui/TimeSlotSelect";
 import PatientChartPanel from "@/components/clinic/PatientChartPanel";
 import { doctorEditAppointment } from "@/app/actions/doctorPortal";
@@ -61,7 +62,7 @@ export default function DoctorAppointmentsArchiveClient({
   function openEdit(apt: AppointmentRow) {
     const d = new Date(apt.date);
     setEditDate(d.toISOString().split("T")[0]);
-    setEditTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+    setEditTime(clinicTimeValue(d));
     setEditError("");
     setEditApt(apt);
   }

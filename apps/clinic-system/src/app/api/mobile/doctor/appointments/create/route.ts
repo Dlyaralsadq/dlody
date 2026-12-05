@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { getMobileSession, unauthorized, badRequest, ok } from "@/lib/mobileAuth";
 import { prisma } from "@/lib/prisma";
+import { clinicDateTime } from "@/lib/timeFormat";
 
 function generateId(prefix: string): string {
   const timestamp = Date.now().toString(36).toUpperCase();
@@ -29,9 +30,7 @@ export async function POST(req: NextRequest) {
     if (!date)                 return badRequest("date is required");
 
     // Build appointment datetime
-    const appointmentDate = time
-      ? new Date(`${date}T${time}`)
-      : new Date(`${date}T09:00:00`);
+    const appointmentDate = clinicDateTime(String(date).slice(0, 10), time || "09:00");
 
     if (isNaN(appointmentDate.getTime())) {
       return badRequest("Invalid date/time format");

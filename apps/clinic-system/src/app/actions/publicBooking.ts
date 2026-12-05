@@ -81,9 +81,8 @@ export async function createOnlineBooking(data: {
   });
   if (!doctor) return { success: false, error: "doctor_unavailable" };
 
-  const [year, month, day] = data.date.split("-").map(Number);
-  const [hour, minute] = data.time.split(":").map(Number);
-  const appointmentDate = new Date(year, month - 1, day, hour, minute);
+  const { clinicDateTime } = await import("@/lib/timeFormat");
+  const appointmentDate = clinicDateTime(data.date, data.time);
 
   if (isNaN(appointmentDate.getTime()) || appointmentDate < new Date()) {
     return { success: false, error: "invalid_date" };

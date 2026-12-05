@@ -6,6 +6,7 @@ import { generateId } from "@/lib/utils";
 import { isAppointmentSlotAvailable } from "@/app/actions/appointmentAvailability";
 import { resolveMatchingPatientUserId, syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
 import { recordSecretaryNotice } from "@/lib/secretaryNotices";
+import { clinicDateTime } from "@/lib/timeFormat";
 
 function parseBookingDob(value?: string) {
   if (!value) return undefined;
@@ -16,6 +17,7 @@ function parseBookingDob(value?: string) {
 
 function noticeWhen(date: Date) {
   return new Intl.DateTimeFormat("ar-IQ", {
+    timeZone: "UTC",
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -199,10 +201,7 @@ export async function quickBookAppointment(doctorId: string, data: {
   }
 
   const appointmentNumber = generateId("APT");
-  // Parse as local time to avoid UTC offset shifting the date
-  const [year, month, day] = data.date.split("-").map(Number);
-  const [hour, minute] = data.time.split(":").map(Number);
-  const dateTime = new Date(year, month - 1, day, hour, minute, 0);
+  const dateTime = clinicDateTime(data.date, data.time);
 
   const doctor = await prisma.doctor.findUnique({ where: { id: doctorId }, select: { appointmentDuration: true } });
   const { checkFreeFollowUpEligibility } = await import("@/app/actions/smartDoctorSuite");
@@ -648,9 +647,7 @@ export async function secretaryEditAppointment(
     });
     if (!available) return { success: false, error: "slot_taken" };
 
-    const [y, m, d] = data.date.split("-").map(Number);
-    const [h, min] = data.time.split(":").map(Number);
-    newDate = new Date(y, m - 1, d, h, min, 0);
+    newDate = clinicDateTime(data.date, data.time);
   }
 
   const secretary = await prisma.user.findUnique({ where: { id: secretaryId }, select: { name: true } });

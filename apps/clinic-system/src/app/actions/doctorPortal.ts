@@ -217,9 +217,8 @@ export async function doctorEditAppointment(
     });
     if (!available) return { success: false, error: "slot_taken" };
 
-    const [y, m, d] = data.date.split("-").map(Number);
-    const [h, min] = data.time.split(":").map(Number);
-    newDate = new Date(y, m - 1, d, h, min, 0);
+    const { clinicDateTime } = await import("@/lib/timeFormat");
+    newDate = clinicDateTime(data.date, data.time);
   }
 
   await prisma.appointment.update({

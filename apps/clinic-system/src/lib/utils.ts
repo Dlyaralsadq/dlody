@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { formatClinicTime } from "@/lib/timeFormat";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -34,12 +35,7 @@ export function formatDate(date: Date | string, locale: string = "ar"): string {
 }
 
 export function formatTime(date: Date | string, locale: string = "ar"): string {
-  const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleTimeString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+  return formatClinicTime(date, locale === "ar");
 }
 
 export function getStatusColor(status: string): string {

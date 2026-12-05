@@ -69,8 +69,8 @@ async function getBookedIntervals(
   fallbackDuration: number
 ): Promise<{ start: number; end: number }[]> {
   const [year, month, day] = dateStr.split("-").map(Number);
-  const dayStart = new Date(year, month - 1, day, 0, 0, 0, 0);
-  const dayEnd = new Date(year, month - 1, day, 23, 59, 59, 999);
+  const dayStart = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+  const dayEnd = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
 
   const appointments = await prisma.appointment.findMany({
     where: {
@@ -83,7 +83,7 @@ async function getBookedIntervals(
   });
 
   return appointments.map((a) => {
-    const start = a.date.getHours() * 60 + a.date.getMinutes();
+    const start = a.date.getUTCHours() * 60 + a.date.getUTCMinutes();
     const dur = a.duration && a.duration > 0 ? a.duration : fallbackDuration;
     return { start, end: start + dur };
   });

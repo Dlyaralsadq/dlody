@@ -119,7 +119,7 @@ export default function ClinicCalendar({
           <div key={item.id} className="flex items-center justify-between text-sm">
             <span style={{ color: "var(--text-1)" }}>{item.patientName}</span>
             <span className="text-xs" style={{ color: "var(--text-3)" }}>
-              {new Date(item.date).toLocaleTimeString(ar ? "ar-IQ" : "en-GB", { hour: "2-digit", minute: "2-digit" })}
+              {new Date(item.date).toLocaleTimeString(ar ? "ar-IQ" : "en-GB", { timeZone: "UTC", hour: "2-digit", minute: "2-digit" })}
             </span>
           </div>
         ))}

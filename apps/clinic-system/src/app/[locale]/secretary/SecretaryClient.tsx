@@ -15,7 +15,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import TimeSlotSelect from "@/components/ui/TimeSlotSelect";
-import { formatTime12h } from "@/lib/timeFormat";
+import { clinicDayKey, clinicTimeValue, formatClinicTime } from "@/lib/timeFormat";
 import { checkInPatient, quickBookAppointment, confirmPatientEntry, markPayment, patientReturnedFromTest, callNextPatient, completeAppointment, callOnHoldPatient, secretaryDeleteAppointment, secretaryEditAppointment, lookupPatientByNationalId } from "@/app/actions/clinic";
 import type { SpecialtyConfig } from "@/lib/specialtyConfig";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
@@ -47,7 +47,7 @@ const TYPE_LABEL: Record<string, { ar: string; en: string }> = {
 
 function groupByDate(appointments: Appointment[]): Record<string, Appointment[]> {
   return appointments.reduce((acc, apt) => {
-    const key = new Date(apt.date).toDateString();
+    const key = clinicDayKey(apt.date);
     if (!acc[key]) acc[key] = [];
     acc[key].push(apt);
     return acc;
@@ -55,27 +55,24 @@ function groupByDate(appointments: Appointment[]): Record<string, Appointment[]>
 }
 
 function formatDayHeader(dateStr: string, locale: string): { label: string; isToday: boolean; isTomorrow: boolean } {
-  const d = new Date(dateStr);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
-  const dDay = new Date(d); dDay.setHours(0, 0, 0, 0);
-
-  const isToday = dDay.getTime() === today.getTime();
-  const isTomorrow = dDay.getTime() === tomorrow.getTime();
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  const todayKey = clinicDayKey(new Date());
+  const tomorrow = new Date();
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
 
   const label = d.toLocaleDateString(locale === "ar" ? "ar-IQ" : "en-US", {
+    timeZone: "UTC",
     weekday: "long",
     year: "numeric",
     month: "long",
     day: "numeric",
   });
 
-  return { label, isToday, isTomorrow };
+  return { label, isToday: dateStr === todayKey, isTomorrow: dateStr === clinicDayKey(tomorrow) };
 }
 
 function formatTime(date: Date, ar: boolean = true): string {
-  const d = new Date(date);
-  return formatTime12h(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, ar);
+  return formatClinicTime(date, ar);
 }
 
 export default function SecretaryClient({ appointments, todayQueue, doctor, patients, doctorId, locale, specialtyConfig, secretaryUserId }: {
@@ -149,7 +146,8 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
   });
 
   // Stats for today only
-  const todayApts = appointments.filter(a => new Date(a.date).toDateString() === new Date().toDateString());
+  const todayKey = clinicDayKey(new Date());
+  const todayApts = appointments.filter(a => clinicDayKey(a.date) === todayKey);
   const waiting   = todayApts.filter(a => a.arrivalStatus === "arrived");
   const called    = todayApts.find(a => a.arrivalStatus === "called");
   const withDoc   = todayApts.find(a => a.arrivalStatus === "with_doctor");
@@ -218,7 +216,7 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
   const openEditModal = (apt: Appointment) => {
     const d = new Date(apt.date);
     setEditDate(d.toISOString().split("T")[0]);
-    setEditTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+    setEditTime(clinicTimeValue(d));
     setEditError("");
     setEditApt(apt);
   };
