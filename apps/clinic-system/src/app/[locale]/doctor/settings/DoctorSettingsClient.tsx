@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import {
   User, Clock, Banknote, MapPin, Lock,
   Camera, Check, Loader2, AlertCircle, ChevronDown, UserPlus,
-  Crown, Building2, Palette, ShieldCheck, Navigation,
+  Crown, Building2, Palette, ShieldCheck, Navigation, Download,
 } from "lucide-react";
 import { arabicToEnglish } from "@/lib/transliterate";
 import { createSecretaryForDoctor, getSecretariesForDoctorPortal, updateDoctorSettings } from "@/app/actions/doctorPortal";
@@ -168,7 +168,7 @@ export default function DoctorSettingsClient({
   const [secSuccess, setSecSuccess] = useState(false);
 
   /* ── nav ── */
-  type SectionId = "profile" | "clinic" | "verify" | "subscription" | "secretary" | "appearance";
+  type SectionId = "profile" | "clinic" | "verify" | "subscription" | "secretary" | "backup" | "appearance";
   const [tab, setTab] = useState<SectionId>(initialTab ?? "profile");
 
   const navItems: { id: SectionId; icon: typeof User; label: string }[] = [
@@ -178,6 +178,7 @@ export default function DoctorSettingsClient({
     { id: "subscription", icon: Crown,       label: ar ? "الاشتراك"  : "Subscription" },
     // Secretary tab only on full plan (not basic $10)
     ...(isSubscribed && subscriptionPlan === "full" ? [{ id: "secretary" as const, icon: UserPlus, label: ar ? "سكرتير" : "Secretary" }] : []),
+    { id: "backup",       icon: Download,   label: ar ? "نسخة"      : "Backup"       },
     { id: "appearance",   icon: Palette,    label: ar ? "المظهر"     : "Appearance"   },
   ];
 
@@ -681,6 +682,27 @@ export default function DoctorSettingsClient({
                 </button>
               </FieldCard>
             </div>
+          )}
+
+          {tab === "backup" && (
+            <FieldCard
+              title={ar ? "نسخة العيادة" : "Clinic backup"}
+              hint={ar ? "تُحفظ على جهازك" : "Saved on your device"}
+            >
+              <p className="text-sm leading-relaxed" style={{ color: "var(--text-2)" }}>
+                {ar
+                  ? "تنزل ملفاً فيه المرضى، المواعيد، الملاحظات، التشخيصات، وصور وPDF التحاليل. احتفظ به في مكان آمن، فهو نسخة عيادتك إذا تعطل الحساب أو المنصة."
+                  : "Downloads your patients, appointments, notes, diagnoses, and lab photos or PDFs. Keep the file private. It is your clinic copy if the account or the platform is unavailable."}
+              </p>
+              <a
+                href="/api/doctor/backup"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold"
+                style={{ border: "1px solid rgba(16,185,129,.35)", background: "rgba(16,185,129,.12)", color: "#6ee7b7" }}
+              >
+                <Download size={15} />
+                {ar ? "تنزيل نسخة العيادة" : "Download clinic backup"}
+              </a>
+            </FieldCard>
           )}
 
           {/* ─ APPEARANCE ─ */}
