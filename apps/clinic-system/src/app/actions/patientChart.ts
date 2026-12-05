@@ -121,6 +121,8 @@ export async function uploadPatientDocument(
 
     await syncPatientChartToPatientAccount(patientId);
     revalidatePath("/[locale]/doctor/patients", "page");
+    revalidatePath("/[locale]/doctor", "page");
+    revalidatePath("/[locale]/secretary", "page");
     return { success: true, id: doc.id };
   } catch (err) {
     console.error("[uploadPatientDocument]", err);

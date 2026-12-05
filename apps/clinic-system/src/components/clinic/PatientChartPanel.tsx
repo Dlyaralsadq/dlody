@@ -122,6 +122,16 @@ export default function PatientChartPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doctorId, patientId]);
 
+  useEffect(() => {
+    if (!compact) return;
+    const timer = setInterval(() => {
+      void getPatientChart(doctorId, patientId).then((data) => {
+        if (data) setChart(data);
+      });
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [compact, doctorId, patientId]);
+
   async function saveNote() {
     setBusy(true);
     setError("");
@@ -435,7 +445,14 @@ export default function PatientChartPanel({
                   )}
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-semibold text-white">{doc.title}</p>
+                    <p className="truncate text-xs font-semibold text-white">
+                      {doc.title}
+                      {compact && Date.now() - new Date(doc.createdAt).getTime() < 2 * 60 * 60 * 1000 && (
+                        <span className="ms-1.5 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                          {ar ? "جديد" : "New"}
+                        </span>
+                      )}
+                    </p>
                     <p className="text-[10px] text-slate-400 mt-0.5">
                       {catLabel} • {formatBytes(doc.sizeBytes)} •{" "}
                       {new Date(doc.createdAt).toLocaleDateString(ar ? "ar-IQ" : "en-GB")}

@@ -19,11 +19,13 @@ import { formatTime12h } from "@/lib/timeFormat";
 import { checkInPatient, quickBookAppointment, confirmPatientEntry, markPayment, patientReturnedFromTest, callNextPatient, completeAppointment, callOnHoldPatient, secretaryDeleteAppointment, secretaryEditAppointment, lookupPatientByNationalId } from "@/app/actions/clinic";
 import type { SpecialtyConfig } from "@/lib/specialtyConfig";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
+import SecretaryLabUpload from "@/components/clinic/SecretaryLabUpload";
 
 interface Appointment {
   id: string; appointmentNumber: string; date: Date; type: string;
   status: string; arrivalStatus: string; queueNumber: number | null;
   reason: string | null; isPaid: boolean; source?: string;
+  holdReason?: string | null; returnedFromTest?: boolean;
   patient: { id: string; name: string; nameAr: string | null; phone: string; nationalId: string | null; };
 }
 
@@ -326,26 +328,72 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
         </div>
       )}
 
+      {/* Lab upload is a reception job, visible even when nobody is on hold */}
+      <div className="card overflow-hidden border border-emerald-500/30">
+        <div className="flex items-center gap-2 px-5 py-3 border-b border-emerald-500/20 bg-emerald-500/10">
+          <FlaskConical className="h-4 w-4 text-emerald-300 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-emerald-200">{ar ? "رفع التحاليل إلى ملف المريض" : "Upload lab results to the patient file"}</p>
+            <p className="text-[11px] text-emerald-100/70">{ar ? "من الاستقبال: صوّر ورقة التحليل أو ارفع PDF. يراه الطبيب عند دخول المريض." : "From reception: photograph the paper result or upload a PDF. The doctor sees it when the patient enters."}</p>
+          </div>
+        </div>
+        {todayApts.length === 0 ? (
+          <p className="px-5 py-4 text-sm text-slate-400">{ar ? "لا يوجد مرضى في الاستقبال اليوم. الزر يظهر أيضاً في عمود «التحليل» لكل موعد." : "No patients at reception today. The button is also in the Lab column of each appointment."}</p>
+        ) : (
+          <div className="divide-y divide-[#1e2536]">
+            {todayApts.map(apt => (
+              <div key={`lab-${apt.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-200 font-bold text-sm">
+                  {apt.patient.name[0]}
+                </div>
+                <div className="flex-1 min-w-[140px]">
+                  <p className="text-sm font-medium text-white">{apt.patient.name}</p>
+                  <p className="text-xs text-slate-400">
+                    {(STATUS_CFG[apt.arrivalStatus] ? (ar ? STATUS_CFG[apt.arrivalStatus].ar : STATUS_CFG[apt.arrivalStatus].en) : apt.arrivalStatus)}
+                    {apt.holdReason ? ` · ${apt.holdReason}` : ""}
+                  </p>
+                </div>
+                <SecretaryLabUpload
+                  doctorId={doctorId}
+                  patientId={apt.patient.id}
+                  locale={locale}
+                  defaultTitle={apt.holdReason || (ar ? "تحليل" : "Lab")}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* On Hold patients alert */}
       {onHold.length > 0 && (
         <div className="card overflow-hidden" style={{ background: "rgba(245,158,11,.06)", borderColor: "rgba(245,158,11,.3)" }}>
           <div className="flex items-center gap-2 px-5 py-3 border-b border-amber-500/20" style={{ background: "linear-gradient(90deg,rgba(245,158,11,.12),rgba(239,68,68,.06))" }}>
             <FlaskConical className="h-4 w-4 text-amber-400" />
-            <span className="text-sm font-semibold text-amber-300">{ar ? "مرضى في انتظار فحص خارجي" : "Patients Waiting for External Test"}</span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-amber-300">{ar ? "مرضى في انتظار فحص خارجي" : "Patients Waiting for External Test"}</p>
+              <p className="text-[11px] text-amber-200/70">{ar ? "ارفع صورة التحليل أو ملف PDF من هنا، ثم أعد المريض للطبيب" : "Upload the result photo or PDF here, then send the patient back to the doctor"}</p>
+            </div>
             <span className="ms-auto rounded-full bg-amber-500/20 px-2 py-0.5 text-xs text-amber-400 font-bold">{onHold.length}</span>
           </div>
           <div className="divide-y divide-[#1e2536]">
             {onHold.map(apt => (
-              <div key={apt.id} className="flex items-center gap-4 px-5 py-3.5">
+              <div key={apt.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-300 font-bold text-sm">
                   {apt.patient.name[0]}
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-[140px]">
                   <p className="text-sm font-medium text-white">{apt.patient.name}</p>
                   <p className="text-xs text-amber-400 flex items-center gap-1.5">
-                    <FlaskConical className="h-3 w-3" />{(apt as any).holdReason ?? (ar ? "فحص خارجي" : "External test")}
+                    <FlaskConical className="h-3 w-3" />{apt.holdReason ?? (ar ? "فحص خارجي" : "External test")}
                   </p>
                 </div>
+                <SecretaryLabUpload
+                  doctorId={doctorId}
+                  patientId={apt.patient.id}
+                  locale={locale}
+                  defaultTitle={apt.holdReason}
+                />
                 <Button variant="outline" size="sm" className="gap-1.5 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 shrink-0"
                   onClick={() => act(() => patientReturnedFromTest(apt.id, doctorId))} disabled={loading}>
                   <RotateCcw className="h-3.5 w-3.5" />{ar ? "عاد من الفحص" : "Returned"}
@@ -493,6 +541,7 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                           <th>{ar ? "النوع" : "Type"}</th>
                           <th>{ar ? "الحالة" : "Status"}</th>
                           <th>{ar ? "الدفع" : "Payment"}</th>
+                          <th className="text-center">{ar ? "التحليل" : "Lab"}</th>
                           {isToday && <th className="text-center">{ar ? "إجراء" : "Action"}</th>}
                           <th className="text-center">{ar ? "تعديل" : "Edit"}</th>
                         </tr>
@@ -551,6 +600,16 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                                   <Banknote className="h-3 w-3" />
                                   {apt.isPaid ? (ar ? "مدفوع" : "Paid") : (ar ? "لم يدفع" : "Unpaid")}
                                 </button>
+                              </td>
+                              <td>
+                                <div className="flex justify-center">
+                                  <SecretaryLabUpload
+                                    doctorId={doctorId}
+                                    patientId={apt.patient.id}
+                                    locale={locale}
+                                    defaultTitle={apt.holdReason || (ar ? "تحليل" : "Lab")}
+                                  />
+                                </div>
                               </td>
                               {isToday && (
                                 <td>
