@@ -74,7 +74,7 @@ export default function FilterBar({
       {/* Hint bar — only shown when no filter selected */}
       {!hasFilter && (
         <div className="flex items-center gap-1.5 px-3 py-1.5"
-          style={{ borderBottom: "1px solid rgba(245,158,11,.15)", background: "rgba(245,158,11,.04)" }}>
+          style={{ borderBottom: "1px solid rgba(48,176,248,.15)", background: "rgba(48,176,248,.04)" }}>
           <span className="text-[10px] text-amber-300/80">
             {ar ? "▲ اختر المحافظة والتخصص لعرض الأطباء على الخريطة" : "▲ Select a governorate & specialty to see doctors on the map"}
           </span>

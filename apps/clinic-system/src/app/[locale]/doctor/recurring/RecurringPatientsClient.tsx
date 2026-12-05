@@ -213,7 +213,7 @@ export default function RecurringPatientsClient({ patients, doctorId, locale, to
           <div className="flex items-center gap-2.5 flex-wrap">
             {([
               { n: patients.length, label: ar ? "إجمالي" : "Total",    gradient: "linear-gradient(135deg,#6366f1,#8b5cf6)", glow: "rgba(99,102,241,.3)"  },
-              { n: upcoming.length, label: ar ? "قادم"   : "Upcoming", gradient: "linear-gradient(135deg,#f59e0b,#d97706)", glow: "rgba(245,158,11,.3)"  },
+              { n: upcoming.length, label: ar ? "قادم"   : "Upcoming", gradient: "linear-gradient(135deg,#30b0f8,#1a94dc)", glow: "rgba(48,176,248,.3)"  },
               { n: overdue.length,  label: ar ? "متأخر"  : "Overdue",  gradient: "linear-gradient(135deg,#ef4444,#dc2626)", glow: "rgba(239,68,68,.3)"   },
             ] as const).map(({ n, label, gradient, glow }) => (
               <div key={label}

@@ -270,9 +270,9 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
             label: ar ? "في الانتظار" : "Waiting",
             n: waiting.length,
             icon: Clock,
-            gradient: "linear-gradient(135deg,#f59e0b 0%,#ef4444 100%)",
+            gradient: "linear-gradient(135deg,#30b0f8 0%,#ef4444 100%)",
             iconBg: "rgba(255,255,255,0.18)",
-            glow: "0 8px 32px rgba(245,158,11,0.35)",
+            glow: "0 8px 32px rgba(48,176,248,0.35)",
           },
           {
             label: ar ? "مع الطبيب" : "With Doctor",
@@ -371,8 +371,8 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
 
       {/* On Hold patients alert */}
       {onHold.length > 0 && (
-        <div className="card overflow-hidden" style={{ background: "rgba(245,158,11,.06)", borderColor: "rgba(245,158,11,.3)" }}>
-          <div className="flex items-center gap-2 px-5 py-3 border-b border-amber-500/20" style={{ background: "linear-gradient(90deg,rgba(245,158,11,.12),rgba(239,68,68,.06))" }}>
+        <div className="card overflow-hidden" style={{ background: "rgba(48,176,248,.06)", borderColor: "rgba(48,176,248,.3)" }}>
+          <div className="flex items-center gap-2 px-5 py-3 border-b border-amber-500/20" style={{ background: "linear-gradient(90deg,rgba(48,176,248,.12),rgba(239,68,68,.06))" }}>
             <FlaskConical className="h-4 w-4 text-amber-400" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-amber-300">{ar ? "مرضى في انتظار فحص خارجي" : "Patients Waiting for External Test"}</p>

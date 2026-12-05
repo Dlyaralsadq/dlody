@@ -58,7 +58,7 @@ export default async function LocaleRootPage({
     },
     {
       icon: Bell,
-      accent: "#f59e0b", // Warm Amber-Gold
+      accent: "#30b0f8", // Warm Amber-Gold
       titleAr: "طابور ذكي وتحديثات لحظية",
       titleEn: "Live Smart Queue & Alerts",
       descAr:
@@ -339,7 +339,7 @@ export default async function LocaleRootPage({
                   {
                     value: ar ? "الكل" : "All",
                     label: ar ? "الخدمات ستتوفر" : "Services included",
-                    dot: "#f59e0b",
+                    dot: "#30b0f8",
                   },
                 ].map(({ value, label, dot }) => (
                   <div key={label} className="flex flex-col">
@@ -574,7 +574,7 @@ export default async function LocaleRootPage({
             />
             <div
               className="pointer-events-none absolute -bottom-24 -start-16 h-56 w-56 rounded-full blur-3xl"
-              style={{ background: "rgba(245, 158, 11, 0.12)" }}
+              style={{ background: "rgba(48, 176, 248, 0.12)" }}
               aria-hidden
             />
             <div className="welcome-stack relative" style={{ gap: "1.35rem" }}>
@@ -617,8 +617,8 @@ export default async function LocaleRootPage({
                 href={`/${locale}/register`}
                 className="inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 text-sm font-bold text-slate-950 transition hover:brightness-105"
                 style={{
-                  background: "linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)",
-                  boxShadow: "0 10px 24px rgba(245, 158, 11, 0.25)",
+                  background: "linear-gradient(135deg, #4ec4ff 0%, #30b0f8 100%)",
+                  boxShadow: "0 10px 24px rgba(48, 176, 248, 0.25)",
                 }}
               >
                 {ar ? "احجز مكان عيادتك" : "Reserve your clinic"}

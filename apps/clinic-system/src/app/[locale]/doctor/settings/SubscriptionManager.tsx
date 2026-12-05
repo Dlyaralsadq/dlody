@@ -353,7 +353,7 @@ export default function SubscriptionManager({
           {!plan && (
             <button type="button" onClick={() => setConfirm("renew_basic")}
               className="flex items-center gap-3 rounded-2xl p-4 text-start transition hover:bg-white/5"
-              style={{ border: "1px solid rgba(245,158,11,.3)", background: "rgba(245,158,11,.06)" }}>
+              style={{ border: "1px solid rgba(48,176,248,.3)", background: "rgba(48,176,248,.06)" }}>
               <Crown size={18} className="shrink-0 text-amber-400" />
               <span>
                 <span className="block text-sm font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "الاشتراك بالأساسية" : "Get Basic"}</span>

@@ -228,7 +228,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
         {([
           { n: stats.totalDoctors,        label: ar ? "إجمالي الأطباء"  : "Total Doctors",    icon: Stethoscope,  gradient: "linear-gradient(135deg,#6366f1,#8b5cf6)", glow: "rgba(99,102,241,.3)"  },
           { n: stats.activeDoctors,       label: ar ? "الأطباء النشطون" : "Active Doctors",   icon: Activity,     gradient: "linear-gradient(135deg,#10b981,#059669)", glow: "rgba(16,185,129,.3)"  },
-          { n: stats.totalSpecialties,    label: ar ? "التخصصات"        : "Specialties",      icon: ClipboardList, gradient: "linear-gradient(135deg,#f59e0b,#ef4444)", glow: "rgba(245,158,11,.3)"  },
+          { n: stats.totalSpecialties,    label: ar ? "التخصصات"        : "Specialties",      icon: ClipboardList, gradient: "linear-gradient(135deg,#30b0f8,#ef4444)", glow: "rgba(48,176,248,.3)"  },
           { n: stats.doctorsWithAccounts, label: ar ? "لديهم حسابات"   : "With Accounts",    icon: ShieldCheck,  gradient: "linear-gradient(135deg,#06b6d4,#3b82f6)", glow: "rgba(6,182,212,.3)"   },
           { n: stats.registeredPatients,  label: ar ? "حسابات المرضى"   : "Patient accounts", icon: Users,        gradient: "linear-gradient(135deg,#8b5cf6,#d946ef)", glow: "rgba(139,92,246,.3)"  },
           { n: stats.platformVisits,      label: ar ? "زيارات المنصة"   : "Platform visits",  icon: Eye,          gradient: "linear-gradient(135deg,#0ea5e9,#6366f1)", glow: "rgba(14,165,233,.3)"  },

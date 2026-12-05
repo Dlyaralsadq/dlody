@@ -432,11 +432,11 @@ export default function DoctorSettingsClient({
                 /* Lock overlay when not subscribed */
                 <div
                   className="rounded-2xl overflow-hidden relative"
-                  style={{ border: "2px solid rgba(245,158,11,.3)" }}
+                  style={{ border: "2px solid rgba(48,176,248,.3)" }}
                 >
                   <div
                     className="flex items-center gap-3 px-4 py-4"
-                    style={{ background: "rgba(245,158,11,.08)", borderBottom: "1px solid rgba(245,158,11,.15)" }}
+                    style={{ background: "rgba(48,176,248,.08)", borderBottom: "1px solid rgba(48,176,248,.15)" }}
                   >
                     <div className="p-2.5 rounded-xl bg-amber-500/20">
                       <MapPin size={20} className="text-amber-400" />
@@ -463,7 +463,7 @@ export default function DoctorSettingsClient({
                     <a
                       href={`/${locale}/subscribe`}
                       className="inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold text-white transition"
-                      style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)", boxShadow: "0 4px 16px rgba(245,158,11,.3)" }}
+                      style={{ background: "linear-gradient(135deg, #30b0f8, #1a94dc)", boxShadow: "0 4px 16px rgba(48,176,248,.3)" }}
                     >
                       {ar ? "اشترك الآن — $10" : "Subscribe now — $10"}
                     </a>

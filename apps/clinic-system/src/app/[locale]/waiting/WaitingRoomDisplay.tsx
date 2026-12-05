@@ -706,8 +706,8 @@ export default function WaitingRoomDisplay({
                     key={apt.id}
                     className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold"
                     style={{
-                      background: "rgba(245, 158, 11, 0.12)",
-                      border: "1px solid rgba(245, 158, 11, 0.26)",
+                      background: "rgba(48, 176, 248, 0.12)",
+                      border: "1px solid rgba(48, 176, 248, 0.26)",
                       color: textPrimary,
                     }}
                   >

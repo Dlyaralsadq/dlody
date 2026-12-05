@@ -389,7 +389,7 @@ export default function AdminSupportClient({
             <div className="flex items-center gap-3 px-5 py-4 border-b"
               style={{ background: "linear-gradient(90deg,rgba(99,102,241,.2),rgba(139,92,246,.1))", borderColor: "rgba(99,102,241,.22)" }}>
               <div className="flex h-9 w-9 items-center justify-center rounded-xl"
-                style={{ background: "linear-gradient(135deg,#f59e0b,#ef4444)", boxShadow: "0 4px 12px rgba(245,158,11,.35)" }}>
+                style={{ background: "linear-gradient(135deg,#30b0f8,#ef4444)", boxShadow: "0 4px 12px rgba(48,176,248,.35)" }}>
                 <BellRing className="h-4 w-4 text-white" />
               </div>
               <div>
@@ -397,7 +397,7 @@ export default function AdminSupportClient({
                 <p className="text-xs text-white/35 mt-0.5">{ar ? "تنبيه للقراءة فقط — لا يستطيع الطبيب الرد" : "Read-only alert — doctors cannot reply"}</p>
               </div>
               <div className="ms-auto flex items-center gap-1.5 rounded-lg px-2.5 py-1"
-                style={{ background: "rgba(245,158,11,.15)", border: "1px solid rgba(245,158,11,.3)" }}>
+                style={{ background: "rgba(48,176,248,.15)", border: "1px solid rgba(48,176,248,.3)" }}>
                 <AlertTriangle className="h-3 w-3 text-amber-400" />
                 <span className="text-xs text-amber-400 font-semibold">{ar ? "بث فوري" : "Instant Broadcast"}</span>
               </div>
@@ -467,7 +467,7 @@ export default function AdminSupportClient({
                 onClick={handleSendNotif}
                 disabled={!notifText.trim() || sendingNotif}
                 className="w-full flex items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-bold text-white transition-all disabled:opacity-40 hover:opacity-90"
-                style={{ background: "linear-gradient(135deg,#f59e0b,#ef4444)", boxShadow: "0 6px 20px rgba(245,158,11,.35)" }}
+                style={{ background: "linear-gradient(135deg,#30b0f8,#ef4444)", boxShadow: "0 6px 20px rgba(48,176,248,.35)" }}
               >
                 {sendingNotif ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
                 {notifTarget === "all"
@@ -497,7 +497,7 @@ export default function AdminSupportClient({
                   {history.map((h, i) => (
                     <div key={i} className="px-5 py-3.5 flex items-start gap-3">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg mt-0.5"
-                        style={{ background: "rgba(245,158,11,.12)", border: "1px solid rgba(245,158,11,.2)" }}>
+                        style={{ background: "rgba(48,176,248,.12)", border: "1px solid rgba(48,176,248,.2)" }}>
                         <Bell className="h-3.5 w-3.5 text-amber-400" />
                       </div>
                       <div className="flex-1 min-w-0">

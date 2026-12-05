@@ -317,7 +317,7 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
           {/* Waiting queue */}
           {waiting.length > 0 && (
             <div className="card overflow-hidden" style={{ background: "rgba(99,102,241,.06)", borderColor: "rgba(99,102,241,.22)" }}>
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-amber-500/20" style={{ background: "linear-gradient(90deg,rgba(245,158,11,.1),rgba(239,68,68,.06))" }}>
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-amber-500/20" style={{ background: "linear-gradient(90deg,rgba(48,176,248,.1),rgba(239,68,68,.06))" }}>
                 <h2 className="text-sm font-semibold text-white flex items-center gap-2">
                   <Clock className="h-4 w-4 text-amber-400" />
                   {ar ? "قائمة الانتظار" : "Waiting Queue"}
@@ -387,8 +387,8 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
         <div className="space-y-4">
 
           {/* On Hold – patients sent for external test */}
-          <div className="card overflow-hidden" style={{ background: "rgba(245,158,11,.05)", borderColor: "rgba(245,158,11,.25)" }}>
-            <div className="flex items-center gap-2 px-4 py-3.5 border-b border-orange-500/20" style={{ background: "linear-gradient(90deg,rgba(245,158,11,.12),rgba(16,185,129,.07))" }}>
+          <div className="card overflow-hidden" style={{ background: "rgba(48,176,248,.05)", borderColor: "rgba(48,176,248,.25)" }}>
+            <div className="flex items-center gap-2 px-4 py-3.5 border-b border-orange-500/20" style={{ background: "linear-gradient(90deg,rgba(48,176,248,.12),rgba(16,185,129,.07))" }}>
               <FlaskConical className="h-4 w-4 text-orange-400" />
               <h2 className="text-sm font-semibold text-white">{ar ? "في فحص خارجي" : "External Test"}</h2>
               <span className={`ms-auto rounded-full px-2 py-0.5 text-xs font-bold ${onHold.length > 0 ? "bg-orange-500/15 border border-orange-500/25 text-orange-400" : "bg-slate-700/50 text-slate-600"}`}>
