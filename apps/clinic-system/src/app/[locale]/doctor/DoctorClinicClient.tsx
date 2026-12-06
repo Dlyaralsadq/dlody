@@ -410,11 +410,17 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                       </p>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
-                    onClick={() => act(() => callOnHoldPatient(apt.id, doctor.id))} disabled={isPending}>
-                    <ArrowRightCircle className="h-3.5 w-3.5" />
-                    {ar ? "استدعاء بعد الفحص (أولوية بالطابور)" : "Queue Priority After Test"}
-                  </Button>
+                  <div className="flex flex-col gap-1.5">
+                    <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+                      onClick={() => act(() => callOnHoldPatient(apt.id, doctor.id, true))} disabled={isPending}>
+                      <ArrowRightCircle className="h-3.5 w-3.5 shrink-0" />
+                      {ar ? "أولوية في الطابور" : "Queue priority"}
+                    </Button>
+                    <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs border-slate-500/30 text-slate-300 hover:bg-white/5"
+                      onClick={() => act(() => callOnHoldPatient(apt.id, doctor.id, false))} disabled={isPending}>
+                      {ar ? "بدون أولوية" : "No priority"}
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>

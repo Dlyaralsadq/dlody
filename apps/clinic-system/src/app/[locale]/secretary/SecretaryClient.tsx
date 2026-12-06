@@ -16,7 +16,7 @@ import Select from "@/components/ui/Select";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import TimeSlotSelect from "@/components/ui/TimeSlotSelect";
 import { clinicDayKey, clinicTimeValue, formatClinicTime } from "@/lib/timeFormat";
-import { checkInPatient, quickBookAppointment, confirmPatientEntry, markPayment, patientReturnedFromTest, callNextPatient, completeAppointment, callOnHoldPatient, secretaryDeleteAppointment, secretaryEditAppointment, lookupPatientByNationalId } from "@/app/actions/clinic";
+import { checkInPatient, quickBookAppointment, confirmPatientEntry, markPayment, patientReturnedFromTest, callNextPatient, completeAppointment, secretaryDeleteAppointment, secretaryEditAppointment, lookupPatientByNationalId } from "@/app/actions/clinic";
 import type { SpecialtyConfig } from "@/lib/specialtyConfig";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
 import SecretaryLabUpload from "@/components/clinic/SecretaryLabUpload";
@@ -332,43 +332,6 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
         </div>
       )}
 
-      {/* Lab upload is a reception job, visible even when nobody is on hold */}
-      <div className="card overflow-hidden border border-emerald-500/30">
-        <div className="flex items-center gap-2 px-5 py-3 border-b border-emerald-500/20 bg-emerald-500/10">
-          <FlaskConical className="h-4 w-4 text-emerald-300 shrink-0" />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-emerald-200">{ar ? "رفع التحاليل إلى ملف المريض" : "Upload lab results to the patient file"}</p>
-            <p className="text-[11px] text-emerald-100/70">{ar ? "من الاستقبال: صوّر ورقة التحليل أو ارفع PDF. يراه الطبيب عند دخول المريض." : "From reception: photograph the paper result or upload a PDF. The doctor sees it when the patient enters."}</p>
-          </div>
-        </div>
-        {todayApts.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-slate-400">{ar ? "لا يوجد مرضى في الاستقبال اليوم. الزر يظهر أيضاً في عمود «التحليل» لكل موعد." : "No patients at reception today. The button is also in the Lab column of each appointment."}</p>
-        ) : (
-          <div className="divide-y divide-[#1e2536]">
-            {todayApts.map(apt => (
-              <div key={`lab-${apt.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-200 font-bold text-sm">
-                  {apt.patient.name[0]}
-                </div>
-                <div className="flex-1 min-w-[140px]">
-                  <p className="text-sm font-medium text-white">{apt.patient.name}</p>
-                  <p className="text-xs text-slate-400">
-                    {(STATUS_CFG[apt.arrivalStatus] ? (ar ? STATUS_CFG[apt.arrivalStatus].ar : STATUS_CFG[apt.arrivalStatus].en) : apt.arrivalStatus)}
-                    {apt.holdReason ? ` · ${apt.holdReason}` : ""}
-                  </p>
-                </div>
-                <SecretaryLabUpload
-                  doctorId={doctorId}
-                  patientId={apt.patient.id}
-                  locale={locale}
-                  defaultTitle={apt.holdReason || (ar ? "تحليل" : "Lab")}
-                />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
       {/* On Hold patients alert */}
       {onHold.length > 0 && (
         <div className="card overflow-hidden" style={{ background: "rgba(48,176,248,.06)", borderColor: "rgba(48,176,248,.3)" }}>
@@ -399,8 +362,12 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                   defaultTitle={apt.holdReason}
                 />
                 <Button variant="outline" size="sm" className="gap-1.5 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 shrink-0"
-                  onClick={() => act(() => patientReturnedFromTest(apt.id, doctorId))} disabled={loading}>
-                  <RotateCcw className="h-3.5 w-3.5" />{ar ? "عاد من الفحص" : "Returned"}
+                  onClick={() => act(() => patientReturnedFromTest(apt.id, doctorId, true))} disabled={loading}>
+                  <RotateCcw className="h-3.5 w-3.5" />{ar ? "أولوية بالطابور" : "Queue priority"}
+                </Button>
+                <Button variant="outline" size="sm" className="gap-1.5 border-slate-500/30 text-slate-300 hover:bg-white/5 shrink-0"
+                  onClick={() => act(() => patientReturnedFromTest(apt.id, doctorId, false))} disabled={loading}>
+                  {ar ? "بدون أولوية" : "No priority"}
                 </Button>
               </div>
             ))}
@@ -568,6 +535,9 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                                   <div className="patient-avatar patient-avatar-sm">{apt.patient.name[0]}</div>
                                   <div>
                                     <p className="patient-name-primary">{apt.patient.name}</p>
+                                    {(apt as any).returnedFromTest && apt.arrivalStatus === "arrived" && (
+                                      <p className="text-[11px] font-semibold text-emerald-400">{ar ? "أولوية بعد الفحص" : "Priority after test"}</p>
+                                    )}
                                     <p className="patient-name-secondary">{apt.patient.phone}</p>
                                     {apt.patient.bloodType && (
                                       <p className="text-[11px] text-rose-300/80">{ar ? "فصيلة" : "Blood"} {apt.patient.bloodType}</p>
