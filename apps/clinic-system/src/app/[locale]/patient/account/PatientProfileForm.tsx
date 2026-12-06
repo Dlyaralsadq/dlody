@@ -109,6 +109,7 @@ export default function PatientProfileForm({
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={handleAvatarChange} />
       </div>
 
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
       {/* ── basic info ── */}
       <FieldGroup label={ar ? "المعلومات الأساسية" : "Basic info"}>
         <Field label={ar ? "الاسم الكامل" : "Full name"}>
@@ -183,6 +184,7 @@ export default function PatientProfileForm({
           </Field>
         </div>
       </FieldGroup>
+      </div>
 
       {/* ── save button ── */}
       <button

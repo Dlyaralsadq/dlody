@@ -169,8 +169,8 @@ export default function PatientAccountClient({
     <div style={{ background: "var(--bg-root)" }} dir={ar ? "rtl" : "ltr"}>
 
       {/* ══ HERO ══ */}
-      <div className="px-5 pt-6 pb-5" style={{ borderBottom: "1px solid var(--border)" }}>
-        <div className="flex items-center gap-4 max-w-2xl mx-auto">
+      <div className="px-5 lg:px-8 pt-6 pb-5" style={{ borderBottom: "1px solid var(--border)" }}>
+        <div className="flex items-center gap-4 w-full">
           {/* Avatar */}
           <div className="relative shrink-0">
             <div className="h-16 w-16 rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-600 to-cyan-600 flex items-center justify-center text-2xl font-black text-white">
@@ -221,10 +221,10 @@ export default function PatientAccountClient({
       </div>
 
       {/* ══ SPLIT LAYOUT (dir always ltr so sidebar stays on the right visually) ══ */}
-      <div className="flex max-w-2xl mx-auto" dir="ltr">
+      <div className="flex w-full items-start" dir="ltr">
 
         {/* ── Main content ── */}
-        <main className="flex-1 min-w-0 px-4 py-5 space-y-4" dir={ar ? "rtl" : "ltr"}>
+        <main className="flex-1 min-w-0 px-5 lg:px-8 py-5 space-y-4" dir={ar ? "rtl" : "ltr"}>
 
           {/* Live Remote Queue Radar + Waitlist Drop-In Alerts + Incoming Doctor Referrals */}
           <LiveQueueRadarBanner
@@ -385,7 +385,7 @@ export default function PatientAccountClient({
 
           {/* TAB: الإعدادات */}
           {tab === "settings" && (
-            <>
+            <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
               <SettingsCard
                 icon={<ShieldCheck size={17} className="text-emerald-400" />}
                 title={ar ? "تأكيد الهوية" : "Verification"}
@@ -406,6 +406,7 @@ export default function PatientAccountClient({
                 />
               </SettingsCard>
 
+              <div className="space-y-4">
               <SettingsCard
                 icon={<Palette size={17} className="text-amber-400" />}
                 title={ar ? "المظهر" : "Appearance"}
@@ -422,7 +423,8 @@ export default function PatientAccountClient({
                 <LogOut size={15} />
                 {ar ? "تسجيل الخروج" : "Sign out"}
               </button>
-            </>
+              </div>
+            </div>
           )}
         </main>
 
