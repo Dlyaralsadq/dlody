@@ -355,8 +355,10 @@ model Appointment {
   diagnosis         String?
   prescription      String?
   completedAt       DateTime?
-  holdReason        String?
-  returnedFromTest  Boolean  @default(false)
+  holdReason           String?
+  returnedFromTest     Boolean  @default(false)
+  backFromExam         Boolean  @default(false)
+  returnQueuePriority  Boolean?
   editedBy          String?
   editNote          String?
   source            String   @default("manual")  // "manual" | "online"

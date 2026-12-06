@@ -540,7 +540,13 @@ export async function holdPatientForTest(appointmentId: string, doctorId: string
 
   await prisma.appointment.update({
     where: { id: appointmentId },
-    data: { arrivalStatus: "on_hold", holdReason },
+    data: {
+      arrivalStatus: "on_hold",
+      holdReason,
+      returnedFromTest: false,
+      backFromExam: false,
+      returnQueuePriority: null,
+    },
   });
 
   revalidatePath("/[locale]/doctor", "page");
@@ -549,16 +555,7 @@ export async function holdPatientForTest(appointmentId: string, doctorId: string
   return { success: true };
 }
 
-export async function patientReturnedFromTest(
-  appointmentId: string,
-  doctorId: string,
-  withPriority = true,
-) {
-  const apt = await prisma.appointment.findFirst({
-    where: { id: appointmentId, doctorId, arrivalStatus: "on_hold" },
-  });
-  if (!apt) return { success: false };
-
+async function nextQueueNumber(doctorId: string) {
   const start = new Date();
   start.setHours(0, 0, 0, 0);
   const end = new Date();
@@ -567,8 +564,59 @@ export async function patientReturnedFromTest(
     where: { doctorId, date: { gte: start, lte: end }, queueNumber: { not: null } },
     _max: { queueNumber: true },
   });
-  const nextNumber = (maxQueue._max.queueNumber ?? 0) + 1;
-  // Priority keeps the patient at the front. Without it they take the next number at the back.
+  return (maxQueue._max.queueNumber ?? 0) + 1;
+}
+
+export async function setReturnQueuePriority(
+  appointmentId: string,
+  doctorId: string,
+  withPriority: boolean,
+) {
+  const apt = await prisma.appointment.findFirst({
+    where: { id: appointmentId, doctorId, arrivalStatus: { in: ["on_hold", "arrived"] } },
+  });
+  if (!apt) return { success: false };
+  if (apt.arrivalStatus === "arrived" && !apt.backFromExam && !apt.returnedFromTest) return { success: false };
+
+  if (apt.arrivalStatus === "on_hold") {
+    await prisma.appointment.update({
+      where: { id: appointmentId },
+      data: { returnQueuePriority: withPriority },
+    });
+  } else {
+    await prisma.appointment.update({
+      where: { id: appointmentId },
+      data: {
+        returnQueuePriority: withPriority,
+        returnedFromTest: withPriority,
+        backFromExam: true,
+        queueNumber: withPriority ? (apt.queueNumber ?? await nextQueueNumber(doctorId)) : await nextQueueNumber(doctorId),
+      },
+    });
+  }
+
+  const patient = await prisma.patient.findUnique({ where: { id: apt.patientId }, select: { name: true } });
+  await recordSecretaryNotice(
+    doctorId,
+    withPriority
+      ? `حدّد أولوية الطابور لـ ${patient?.name ?? "المريض"} العائد من الفحص`
+      : `ترك ${patient?.name ?? "المريض"} العائد من الفحص بدون أولوية`,
+  );
+  revalidatePath("/[locale]/doctor", "page");
+  revalidatePath("/[locale]/secretary", "page");
+  revalidatePath("/[locale]/waiting", "page");
+  return { success: true };
+}
+
+export async function patientReturnedFromTest(appointmentId: string, doctorId: string) {
+  const apt = await prisma.appointment.findFirst({
+    where: { id: appointmentId, doctorId, arrivalStatus: "on_hold" },
+  });
+  if (!apt) return { success: false };
+
+  // Only an explicit doctor choice puts the patient at the front. No choice means the end.
+  const withPriority = apt.returnQueuePriority === true;
+  const nextNumber = await nextQueueNumber(doctorId);
   const queueNum = withPriority ? (apt.queueNumber ?? nextNumber) : nextNumber;
 
   await prisma.appointment.update({
@@ -578,6 +626,8 @@ export async function patientReturnedFromTest(
       holdReason: null,
       queueNumber: queueNum,
       returnedFromTest: withPriority,
+      backFromExam: true,
+      returnQueuePriority: withPriority ? true : apt.returnQueuePriority,
     },
   });
   const returned = await prisma.patient.findUnique({ where: { id: apt.patientId }, select: { name: true } });
@@ -585,7 +635,7 @@ export async function patientReturnedFromTest(
     doctorId,
     withPriority
       ? `أعاد ${returned?.name ?? "المريض"} من الفحص إلى أول الطابور`
-      : `أعاد ${returned?.name ?? "المريض"} من الفحص إلى الطابور بدون أولوية`,
+      : `أعاد ${returned?.name ?? "المريض"} من الفحص إلى آخر الطابور`,
   );
 
   revalidatePath("/[locale]/doctor", "page");
@@ -594,14 +644,9 @@ export async function patientReturnedFromTest(
   return { success: true };
 }
 
-export async function callOnHoldPatient(
-  appointmentId: string,
-  doctorId: string,
-  withPriority = true,
-) {
-  // Return the patient to the waiting queue. Priority is optional and does not
-  // interrupt the patient currently with the doctor.
-  return patientReturnedFromTest(appointmentId, doctorId, withPriority);
+export async function callOnHoldPatient(appointmentId: string, doctorId: string) {
+  // Returning never grants priority by itself. The doctor's saved choice does.
+  return patientReturnedFromTest(appointmentId, doctorId);
 }
 
 // ── Secretary: Delete/Edit appointments with audit ──────────────

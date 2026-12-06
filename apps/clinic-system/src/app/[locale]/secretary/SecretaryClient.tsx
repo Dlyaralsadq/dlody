@@ -25,7 +25,7 @@ interface Appointment {
   id: string; appointmentNumber: string; date: Date; type: string;
   status: string; arrivalStatus: string; queueNumber: number | null;
   reason: string | null; isPaid: boolean; source?: string;
-  holdReason?: string | null; returnedFromTest?: boolean;
+  holdReason?: string | null; returnedFromTest?: boolean; backFromExam?: boolean; returnQueuePriority?: boolean | null;
   patient: { id: string; name: string; nameAr: string | null; phone: string; nationalId: string | null; bloodType?: string | null; };
 }
 
@@ -339,7 +339,7 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
             <FlaskConical className="h-4 w-4 text-amber-400" />
             <div className="min-w-0">
               <p className="text-sm font-semibold text-amber-300">{ar ? "مرضى في انتظار فحص خارجي" : "Patients Waiting for External Test"}</p>
-              <p className="text-[11px] text-amber-200/70">{ar ? "ارفع صورة التحليل أو ملف PDF من هنا، ثم أعد المريض للطبيب" : "Upload the result photo or PDF here, then send the patient back to the doctor"}</p>
+              <p className="text-[11px] text-amber-200/70">{ar ? "زر عاد من الفحص يرجعه حسب اختيار الطبيب. بدون تحديد يكون في آخر الطابور." : "Returned from test follows the doctor's choice. With no choice, they join the end of the queue."}</p>
             </div>
             <span className="ms-auto rounded-full bg-amber-500/20 px-2 py-0.5 text-xs text-amber-400 font-bold">{onHold.length}</span>
           </div>
@@ -361,14 +361,17 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                   locale={locale}
                   defaultTitle={apt.holdReason}
                 />
-                <Button variant="outline" size="sm" className="gap-1.5 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 shrink-0"
-                  onClick={() => act(() => patientReturnedFromTest(apt.id, doctorId, true))} disabled={loading}>
-                  <RotateCcw className="h-3.5 w-3.5" />{ar ? "أولوية بالطابور" : "Queue priority"}
-                </Button>
-                <Button variant="outline" size="sm" className="gap-1.5 border-slate-500/30 text-slate-300 hover:bg-white/5 shrink-0"
-                  onClick={() => act(() => patientReturnedFromTest(apt.id, doctorId, false))} disabled={loading}>
-                  {ar ? "بدون أولوية" : "No priority"}
-                </Button>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className={`text-[11px] font-semibold ${apt.returnQueuePriority === true ? "text-emerald-300" : "text-slate-400"}`}>
+                    {apt.returnQueuePriority === true
+                      ? (ar ? "أول الطابور" : "Front of the queue")
+                      : (ar ? "آخر الطابور" : "End of the queue")}
+                  </span>
+                  <Button variant="outline" size="sm" className="gap-1.5 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+                    onClick={() => act(() => patientReturnedFromTest(apt.id, doctorId))} disabled={loading}>
+                    <RotateCcw className="h-3.5 w-3.5" />{ar ? "عاد من الفحص" : "Returned"}
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
@@ -537,6 +540,9 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                                     <p className="patient-name-primary">{apt.patient.name}</p>
                                     {(apt as any).returnedFromTest && apt.arrivalStatus === "arrived" && (
                                       <p className="text-[11px] font-semibold text-emerald-400">{ar ? "أولوية بعد الفحص" : "Priority after test"}</p>
+                                    )}
+                                    {(apt as any).backFromExam && apt.arrivalStatus === "arrived" && !(apt as any).returnedFromTest && (
+                                      <p className="text-[11px] font-semibold text-slate-400">{ar ? "آخر الطابور" : "End of the queue"}</p>
                                     )}
                                     <p className="patient-name-secondary">{apt.patient.phone}</p>
                                     {apt.patient.bloodType && (

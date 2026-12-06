@@ -17,7 +17,7 @@ import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import PatientChartPanel from "@/components/clinic/PatientChartPanel";
 import SmartConsultationModal from "@/components/clinic/SmartConsultationModal";
 import DoctorSmartToolbar from "@/components/clinic/DoctorSmartToolbar";
-import { callNextPatient, confirmPatientEntry, completeAppointment, holdPatientForTest, callOnHoldPatient } from "@/app/actions/clinic";
+import { callNextPatient, confirmPatientEntry, completeAppointment, holdPatientForTest, setReturnQueuePriority } from "@/app/actions/clinic";
 import { formatTime } from "@/lib/utils";
 import { getSpecialtyConfig, type SpecialtyConfig } from "@/lib/specialtyConfig";
 
@@ -27,6 +27,8 @@ interface Appointment {
   queueNumber: number | null; reason: string | null; isPaid: boolean;
   holdReason?: string | null;
   returnedFromTest?: boolean;
+  backFromExam?: boolean;
+  returnQueuePriority?: boolean | null;
   diagnosis: string | null; prescription: string | null; notes: string | null;
   patient: { id: string; name: string; nameAr: string | null; phone: string; bloodType: string | null; nationalId: string | null; };
   patientNationalId?: string | null;
@@ -322,10 +324,10 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                   <Clock className="h-4 w-4 text-amber-400" />
                   {ar ? "قائمة الانتظار" : "Waiting Queue"}
                   <span className="rounded-full bg-amber-500/15 border border-amber-500/25 px-2 py-0.5 text-xs text-amber-400 font-bold">{waiting.length}</span>
-                  {waiting.filter(a => (a as any).returnedFromTest).length > 0 && (
+                  {waiting.filter(a => (a as any).backFromExam || (a as any).returnedFromTest).length > 0 && (
                     <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 text-xs text-emerald-400">
                       <FlaskConical className="h-3 w-3" />
-                      {waiting.filter(a => (a as any).returnedFromTest).length} {ar ? "عائد" : "returning"}
+                      {waiting.filter(a => (a as any).backFromExam || (a as any).returnedFromTest).length} {ar ? "عائد" : "returning"}
                     </span>
                   )}
                 </h2>
@@ -348,9 +350,10 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-medium text-white truncate">{apt.patient.name}</p>
-                        {(apt as any).returnedFromTest && (
-                          <span className="shrink-0 flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 text-xs text-emerald-400 font-semibold">
-                            <FlaskConical className="h-3 w-3" />{ar ? "عاد من الفحص" : "Returned"}
+                        {((apt as any).backFromExam || (apt as any).returnedFromTest) && (
+                          <span className={`shrink-0 flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${(apt as any).returnedFromTest ? "bg-emerald-500/15 border border-emerald-500/25 text-emerald-400" : "bg-slate-500/15 border border-slate-500/25 text-slate-300"}`}>
+                            <FlaskConical className="h-3 w-3" />
+                            {(apt as any).returnedFromTest ? (ar ? "أول الطابور" : "Front") : (ar ? "آخر الطابور" : "End")}
                           </span>
                         )}
                         {(apt as any).editNote && (
@@ -369,6 +372,26 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                         )}
                       </div>
                     </div>
+                    {((apt as any).backFromExam || (apt as any).returnedFromTest) && (
+                      <div className="flex shrink-0 gap-1">
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => act(() => setReturnQueuePriority(apt.id, doctor.id, true))}
+                          className={`rounded-lg border px-2 py-1 text-[11px] font-semibold ${(apt as any).returnedFromTest ? "border-emerald-400 bg-emerald-500/20 text-emerald-300" : "border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"}`}
+                        >
+                          {ar ? "أولوية" : "Priority"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => act(() => setReturnQueuePriority(apt.id, doctor.id, false))}
+                          className={`rounded-lg border px-2 py-1 text-[11px] font-semibold ${!(apt as any).returnedFromTest ? "border-slate-400 bg-white/10 text-slate-200" : "border-slate-500/30 text-slate-400 hover:bg-white/5"}`}
+                        >
+                          {ar ? "بدون" : "None"}
+                        </button>
+                      </div>
+                    )}
                     <span
                       className="shrink-0 rounded-md bg-indigo-500/10 border border-indigo-500/20 px-2 py-1 text-xs font-bold text-indigo-300"
                       style={{ fontVariantNumeric: "tabular-nums" }}
@@ -410,14 +433,19 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                       </p>
                     </div>
                   </div>
+                  <p className={`text-[11px] font-semibold ${apt.returnQueuePriority === true ? "text-emerald-300" : "text-slate-400"}`}>
+                    {apt.returnQueuePriority === true
+                      ? (ar ? "سيعود إلى أول الطابور" : "Returns to the front of the queue")
+                      : (ar ? "سيعود إلى آخر الطابور" : "Returns to the end of the queue")}
+                  </p>
                   <div className="flex flex-col gap-1.5">
-                    <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
-                      onClick={() => act(() => callOnHoldPatient(apt.id, doctor.id, true))} disabled={isPending}>
+                    <Button variant="outline" size="sm" className={`w-full gap-1.5 text-xs border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 ${apt.returnQueuePriority === true ? "bg-emerald-500/20" : ""}`}
+                      onClick={() => act(() => setReturnQueuePriority(apt.id, doctor.id, true))} disabled={isPending}>
                       <ArrowRightCircle className="h-3.5 w-3.5 shrink-0" />
                       {ar ? "أولوية في الطابور" : "Queue priority"}
                     </Button>
-                    <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs border-slate-500/30 text-slate-300 hover:bg-white/5"
-                      onClick={() => act(() => callOnHoldPatient(apt.id, doctor.id, false))} disabled={isPending}>
+                    <Button variant="outline" size="sm" className={`w-full gap-1.5 text-xs border-slate-500/30 text-slate-300 hover:bg-white/5 ${apt.returnQueuePriority === false ? "bg-white/10" : ""}`}
+                      onClick={() => act(() => setReturnQueuePriority(apt.id, doctor.id, false))} disabled={isPending}>
                       {ar ? "بدون أولوية" : "No priority"}
                     </Button>
                   </div>
