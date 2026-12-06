@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
-import { platformHasLaunched } from "@/lib/doctorLaunch";
+import { patientMayEnter } from "@/lib/doctorLaunch";
 
 export default async function LaunchWaitPage({
   params,
@@ -12,7 +12,7 @@ export default async function LaunchWaitPage({
   const { locale } = await params;
   const ar = locale === "ar";
   const session = await getSession();
-  if (session?.role === "patient" && (await platformHasLaunched())) {
+  if (session?.role === "patient" && (await patientMayEnter(session.userId))) {
     redirect(`/${locale}/patient/account`);
   }
   if (session && session.role !== "patient") {

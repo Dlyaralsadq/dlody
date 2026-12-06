@@ -1,5 +1,5 @@
 import { accountIsOpen, getAuthenticatedRedirectPath, getSession } from "@/lib/auth";
-import { platformHasLaunched } from "@/lib/doctorLaunch";
+import { patientMayEnter } from "@/lib/doctorLaunch";
 import { redirect } from "next/navigation";
 
 export async function requirePatient(locale: string) {
@@ -7,7 +7,7 @@ export async function requirePatient(locale: string) {
   if (!session || session.role !== "patient") {
     redirect(`/${locale}/patient/login`);
   }
-  if (!(await platformHasLaunched())) {
+  if (!(await patientMayEnter(session.userId))) {
     redirect(`/${locale}/launch-wait`);
   }
   if (!(await accountIsOpen(session))) {

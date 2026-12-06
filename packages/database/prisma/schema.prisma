@@ -14,6 +14,8 @@ model User {
   name            String
   role            String    @default("admin")
   isActive        Boolean   @default(true)
+  /// Lets this one patient enter before the public launch.
+  previewAccess   Boolean   @default(false)
   linkedDoctorId  String?
   /// Login identifier. The account stays closed until this inbox confirms the code.
   email           String?   @unique

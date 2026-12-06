@@ -27,6 +27,16 @@ export async function platformHasLaunched(): Promise<boolean> {
   return !!row?.doctorLaunchAt;
 }
 
+/** Public launch, or the single patient account opened for pre-launch editing. */
+export async function patientMayEnter(userId: string): Promise<boolean> {
+  if (await platformHasLaunched()) return true;
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true, previewAccess: true },
+  });
+  return user?.role === "patient" && user.previewAccess === true;
+}
+
 function launchHtml(name: string, loginUrl: string): string {
   return `<div dir="rtl" style="font-family:Segoe UI,Tahoma,sans-serif;background:#f4f7fb;padding:32px 16px;color:#0f172a">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:32px">
