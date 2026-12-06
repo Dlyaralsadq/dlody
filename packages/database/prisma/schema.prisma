@@ -392,6 +392,28 @@ model SecretaryNotice {
   @@index([doctorId, createdAt])
 }
 
+/// Shared clinic thread between a doctor and that clinic's secretaries.
+model ClinicMessage {
+  id         String   @id @default(cuid())
+  doctorId   String
+  fromUserId String
+  fromName   String
+  fromRole   String
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@index([doctorId, createdAt])
+}
+
+model ClinicMessageRead {
+  id        String   @id @default(cuid())
+  doctorId  String
+  userId    String
+  readAt    DateTime @default(now())
+
+  @@unique([doctorId, userId])
+}
+
 model Message {
   id          String   @id @default(cuid())
   fromUserId  String

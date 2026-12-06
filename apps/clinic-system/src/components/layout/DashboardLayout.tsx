@@ -6,6 +6,7 @@ import Header from "./Header";
 import ScrollSpacer from "@/components/ui/ScrollSpacer";
 import { SCROLL_CONTAINER, SCROLL_CONTAINER_PADDING } from "@/lib/scrollUi";
 const SupportChat = dynamic(() => import("@/components/ui/SupportChat"), { ssr: false });
+const ClinicDeskChat = dynamic(() => import("@/components/clinic/ClinicDeskChat"), { ssr: false });
 
 interface Props { locale: string; userName?: string; role?: string; doctorSpecialty?: string; doctorLogoUrl?: string | null; recurringPatientsEnabled?: boolean; recurringCount?: number; userId?: string; messages?: any[]; unreadCount?: number; doctors?: any[]; adminUserId?: string; supportUnread?: number; clinicEnabled?: boolean; children: React.ReactNode; }
 
@@ -32,6 +33,7 @@ export default function DashboardLayout({ locale, userName, role="admin", doctor
           unreadCount={unreadCount}
         />
       )}
+      {(role === "doctor" || role === "secretary") && <ClinicDeskChat locale={locale} />}
     </div>
   );
 }
