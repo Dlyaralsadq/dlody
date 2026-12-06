@@ -88,6 +88,7 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
   const [paymentConfirmId, setPaymentConfirmId] = useState<string | null>(null);
   const [editApt, setEditApt] = useState<Appointment | null>(null);
   const [deleteAptId, setDeleteAptId] = useState<string | null>(null);
+  const [returnScanApt, setReturnScanApt] = useState<Appointment | null>(null);
   const [bookError, setBookError] = useState("");
   const [bookDate, setBookDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [bookTime, setBookTime] = useState("");
@@ -368,7 +369,7 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                       : (ar ? "آخر الطابور" : "End of the queue")}
                   </span>
                   <Button variant="outline" size="sm" className="gap-1.5 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
-                    onClick={() => act(() => patientReturnedFromTest(apt.id, doctorId))} disabled={loading}>
+                    onClick={() => setReturnScanApt(apt)} disabled={loading}>
                     <RotateCcw className="h-3.5 w-3.5" />{ar ? "عاد من الفحص" : "Returned"}
                   </Button>
                 </div>
@@ -655,6 +656,49 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
               </div>
             );
           })}
+        </div>
+      )}
+
+      {returnScanApt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setReturnScanApt(null)} />
+          <div className="relative w-full max-w-sm rounded-2xl border border-emerald-500/30 bg-[#111827] shadow-2xl p-6 animate-fade-up">
+            <div className="flex flex-col items-center gap-4 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-500/25">
+                <FlaskConical className="h-7 w-7 text-emerald-300" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-white">{returnScanApt.patient.name}</h3>
+                <p className="text-sm text-emerald-200 mt-2 leading-relaxed">
+                  {ar
+                    ? "على السكرتير مسح الفحص ضوئياً ورفعه إلى ملف المريض."
+                    : "The secretary must scan the test and upload it to the patient file."}
+                </p>
+              </div>
+              <SecretaryLabUpload
+                doctorId={doctorId}
+                patientId={returnScanApt.patient.id}
+                locale={locale}
+                defaultTitle={returnScanApt.holdReason || (ar ? "فحص" : "Test")}
+              />
+              <div className="flex gap-3 w-full">
+                <button onClick={() => setReturnScanApt(null)}
+                  className="flex-1 rounded-xl border border-[#2a3347] bg-[#1e2536] py-2.5 text-sm text-slate-400 hover:bg-slate-700/50 transition-colors">
+                  {ar ? "إلغاء" : "Cancel"}
+                </button>
+                <button
+                  onClick={() => {
+                    const id = returnScanApt.id;
+                    setReturnScanApt(null);
+                    void act(() => patientReturnedFromTest(id, doctorId));
+                  }}
+                  disabled={loading}
+                  className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors">
+                  {ar ? "عاد من الفحص" : "Returned"}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
