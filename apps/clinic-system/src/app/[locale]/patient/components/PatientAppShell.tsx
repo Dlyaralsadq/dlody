@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Home, Search, MapPin, Bookmark, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import AppNavRow from "@/components/layout/AppNavRow";
 
 const HIDE_PATHS = ["/login", "/register", "/book/"];
 
@@ -75,7 +76,7 @@ export default function PatientAppShell() {
           shows it on a real desktop even when its window is narrower than `lg`. */}
       <aside
         className={cn(
-          "hidden lg:flex force-desktop-flex fixed inset-y-0 z-[9999] w-60 flex-col",
+          "hidden lg:flex force-desktop-flex fixed inset-y-0 z-[9999] w-[18rem] flex-col",
           ar ? "right-0" : "left-0"
         )}
         style={{
@@ -83,7 +84,7 @@ export default function PatientAppShell() {
           [ar ? "borderLeft" : "borderRight"]: "1px solid var(--border)",
         }}
       >
-        <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: "1px solid var(--border)" }}>
+        <div className="flex items-center gap-3.5" style={{ borderBottom: "1px solid var(--border)", padding: "20px 18px" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/branding/logo-opt1-cutout.webp"
@@ -97,27 +98,19 @@ export default function PatientAppShell() {
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-0.5">
-          {tabs.map(({ href, icon: Icon, label, exact }) => {
-            const active = isActive(href, exact);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 group bg-app-hover",
-                  active && "bg-sky-500/14 text-sky-300 border border-sky-400/25"
-                )}
-                style={active ? undefined : { color: "var(--text-2)" }}
-              >
-                <Icon className={cn("h-4 w-4 shrink-0 transition-colors", active && "text-sky-400")} style={active ? undefined : { color: "var(--text-3)" }} />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
+        <nav className="flex flex-1 flex-col gap-2" style={{ padding: "16px 12px" }}>
+          {tabs.map(({ href, icon, label, exact }) => (
+            <AppNavRow
+              key={href}
+              href={href}
+              icon={icon}
+              label={label}
+              active={isActive(href, exact)}
+            />
+          ))}
         </nav>
 
-        <div className="px-4 py-3.5" style={{ borderTop: "1px solid var(--border)" }}>
+        <div style={{ borderTop: "1px solid var(--border)", padding: "14px 16px" }}>
           <ThemeToggle locale={locale} />
         </div>
       </aside>

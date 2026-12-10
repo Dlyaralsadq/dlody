@@ -889,7 +889,7 @@ html[data-platform="desktop"] .desktop-static {
   transform: none !important;
 }
 html[data-platform="desktop"] .desktop-content-inset {
-  padding-inline-start: 15rem;
+  padding-inline-start: 18rem;
 }
 /* Forces the desktop layout even when the browser window is narrower than the
    `lg` breakpoint — pair with a `hidden lg:flex` (or similar) base so the

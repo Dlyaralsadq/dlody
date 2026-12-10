@@ -14,6 +14,7 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import InfoTooltip from "@/components/ui/InfoTooltip";
 import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
 import ShareDoctorProfileButton from "@/components/doctor/ShareDoctorProfileButton";
+import AppNavRow from "@/components/layout/AppNavRow";
 import SubscriptionManager from "./SubscriptionManager";
 import type { CheckoutPricing } from "@/app/actions/subscription";
 
@@ -234,10 +235,10 @@ export default function DoctorSettingsClient({
       )}
 
       {/* Two-column layout: dir="ltr" so sidebar stays on the right visually */}
-      <div className="flex gap-0" dir="ltr">
+      <div className="flex flex-col gap-4 lg:flex-row lg:gap-0" dir="ltr">
 
         {/* ── Main content ── */}
-        <div className="flex-1 min-w-0 space-y-5" dir={ar ? "rtl" : "ltr"}>
+        <div className="order-2 min-w-0 flex-1 space-y-5 lg:order-1" dir={ar ? "rtl" : "ltr"}>
 
           {/* ─ PROFILE ─ */}
           {tab === "profile" && (
@@ -713,38 +714,31 @@ export default function DoctorSettingsClient({
           )}
         </div>
 
-        {/* ── Right sidebar nav ── */}
+        {/* ── Settings sections: roomy rows, appearance pinned at the bottom ── */}
         <aside
-          className="sticky self-start shrink-0 flex flex-col py-3 gap-0.5 ms-0"
-          style={{
-            top: 0,
-            width: "56px",
-            borderInlineStart: "1px solid var(--border)",
-          }}
+          className="order-1 flex w-full shrink-0 flex-col gap-2 border-b lg:sticky lg:top-0 lg:order-2 lg:w-[16.5rem] lg:self-start lg:border-b-0 lg:border-s"
+          style={{ borderColor: "var(--border)", padding: "12px" }}
+          dir={ar ? "rtl" : "ltr"}
         >
-          {navItems.map(({ id, icon: Icon, label }) => {
-            const active = tab === id;
-            return (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                title={label}
-                className="relative flex flex-col items-center justify-center gap-1 py-3 mx-1 rounded-xl transition-all"
-                style={{
-                  color: active ? "#818cf8" : "var(--text-3)",
-                  background: active ? "rgba(99,102,241,.12)" : "transparent",
-                }}
-              >
-                {active && (
-                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-[3px] h-7 rounded-l-full bg-indigo-500" />
-                )}
-                <Icon size={18} strokeWidth={active ? 2.3 : 1.8} />
-                <span className="text-[8px] font-semibold leading-tight text-center px-0.5" style={{ maxWidth: "52px" }}>
-                  {label}
-                </span>
-              </button>
-            );
-          })}
+          {navItems.filter((item) => item.id !== "appearance").map(({ id, icon, label }) => (
+            <AppNavRow
+              key={id}
+              icon={icon}
+              label={label}
+              active={tab === id}
+              onClick={() => setTab(id)}
+            />
+          ))}
+          <div className="my-1 h-px" style={{ background: "var(--border)" }} />
+          {navItems.filter((item) => item.id === "appearance").map(({ id, icon, label }) => (
+            <AppNavRow
+              key={id}
+              icon={icon}
+              label={label}
+              active={tab === id}
+              onClick={() => setTab(id)}
+            />
+          ))}
         </aside>
       </div>
     </div>

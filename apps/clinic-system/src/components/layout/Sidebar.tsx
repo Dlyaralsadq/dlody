@@ -1,8 +1,8 @@
 "use client";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Users, Calendar, ClipboardList, ShieldCheck, ChevronRight, Heart, Settings, Rss, HeadphonesIcon, CalendarDays, BarChart3, Globe, BadgeCheck, MapPin } from "lucide-react";
+import { LayoutDashboard, Users, Calendar, ClipboardList, ShieldCheck, Settings, Rss, HeadphonesIcon, CalendarDays, BarChart3, Globe, BadgeCheck, MapPin } from "lucide-react";
+import AppNavRow from "@/components/layout/AppNavRow";
 import { useTranslations } from "next-intl";
 import { getSpecialtyIcon } from "@/lib/specialtyIcons";
 import ScrollSpacer from "@/components/ui/ScrollSpacer";
@@ -85,7 +85,7 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
           device detection is unavailable; `desktop-static` additionally forces the same
           result on a real desktop even when its browser window is narrower than `lg`. */}
       <aside className={cn(
-        "desktop-static fixed inset-y-0 z-30 flex w-60 flex-col transition-transform duration-300 lg:static lg:translate-x-0",
+        "desktop-static fixed inset-y-0 z-30 flex w-[18rem] flex-col transition-transform duration-300 lg:static lg:translate-x-0",
         locale==="ar"
           ? cn("right-0", isOpen ? "translate-x-0" : "translate-x-full")
           : cn("left-0", isOpen ? "translate-x-0" : "-translate-x-full")
@@ -93,11 +93,12 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
         style={{
           background: "linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-root) 100%)",
           borderInlineEnd: "1px solid var(--border)",
+          paddingBottom: role === "doctor" || role === "secretary" ? "5.75rem" : undefined,
         }}
       >
 
         {/* Logo */}
-        <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: "1px solid var(--border)" }}>
+        <div className="flex items-center gap-3.5" style={{ borderBottom: "1px solid var(--border)", padding: "20px 18px" }}>
           {showDoctorLogo ? (
             <div className={cn("flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md text-base overflow-hidden", roleColor)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -122,46 +123,30 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
           </div>
         </div>
 
-        {/* Nav */}
-        <nav className={`flex-1 px-3 py-4 space-y-4 ${SCROLL_CONTAINER}`}>
-          {navItems.map((group, gi) => (
-            <div key={group.section ?? gi} className="space-y-0.5">
-              {group.section && (
-                <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
-                  {group.section}
-                </p>
-              )}
-              {group.items.map(({ href, icon: Icon, label, exact, ...rest }) => {
-                const active = isActive(href, exact);
-                const badge = (rest as any).badge as number | undefined;
-                return (
-                  <Link key={href} href={href} onClick={onClose}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 group bg-app-hover",
-                      active
-                        ? "bg-sky-500/14 text-sky-300 border border-sky-400/25 shadow-xs"
-                        : undefined
-                    )}
-                    style={active ? undefined : { color: "var(--text-2)" }}
-                  >
-                    <Icon className={cn("h-4 w-4 shrink-0 transition-colors", active && "text-sky-400")} style={active ? undefined : { color: "var(--text-3)" }} />
-                    <span className="flex-1 text-sm">{label}</span>
-                    {badge && badge > 0 ? (
-                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 text-white text-xs font-bold px-1">
-                        {badge > 9 ? "9+" : badge}
-                      </span>
-                    ) : active && <ChevronRight className="h-3.5 w-3.5 opacity-40 rtl:rotate-180" />}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+        {/* Nav — one even list. Settings sit alone at the bottom. */}
+        <nav className={`flex flex-1 flex-col gap-2 ${SCROLL_CONTAINER}`} style={{ padding: "16px 12px" }}>
+          {navItems.flatMap((group) => group.items).filter((item) => !item.href.endsWith("/settings") && !item.href.endsWith("/account")).map(({ href, icon, label, exact, ...rest }) => {
+            const badge = (rest as { badge?: number }).badge;
+            return (
+              <AppNavRow
+                key={href}
+                href={href}
+                icon={icon}
+                label={label}
+                active={isActive(href, exact)}
+                badge={badge}
+                onClick={onClose}
+              />
+            );
+          })}
           <ScrollSpacer variant="modal" />
         </nav>
 
-        <div className="px-5 py-4" style={{ borderTop: "1px solid var(--border)" }}>
-          <p className="text-xs font-mono" style={{ color: "var(--text-3)" }}>Tabibee · v1.0</p>
-        </div>
+        {navItems.flatMap((group) => group.items).filter((item) => item.href.endsWith("/settings") || item.href.endsWith("/account")).map(({ href, icon, label, exact }) => (
+          <div key={href} style={{ borderTop: "1px solid var(--border)", padding: "12px" }}>
+            <AppNavRow href={href} icon={icon} label={label} active={isActive(href, exact)} onClick={onClose} />
+          </div>
+        ))}
       </aside>
     </>
   );

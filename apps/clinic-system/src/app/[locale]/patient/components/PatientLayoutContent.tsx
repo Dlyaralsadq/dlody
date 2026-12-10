@@ -25,7 +25,7 @@ export default function PatientLayoutContent({ children }: { children: React.Rea
   return (
     <div
       className={cn(
-        !hideNav && "lg:ps-60 desktop-content-inset",
+        !hideNav && "lg:ps-[18rem] desktop-content-inset",
         !hideNav && !fixedViewport && PATIENT_NAV_SCROLL_PADDING
       )}
     >

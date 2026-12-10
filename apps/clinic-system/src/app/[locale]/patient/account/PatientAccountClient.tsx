@@ -22,6 +22,7 @@ import PatientFamilyCarePanel from "@/components/patient/PatientFamilyCarePanel"
 import PatientLabTrendsPanel from "@/components/patient/PatientLabTrendsPanel";
 import PatientEmergencyCardPanel from "@/components/patient/PatientEmergencyCardPanel";
 import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
+import AppNavRow from "@/components/layout/AppNavRow";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import type { DoctorMedicalFileDTO } from "@/lib/patientMedicalFiles";
 import type { LiveQueueRadarItem } from "@/app/actions/smartPatientSuite";
@@ -221,10 +222,10 @@ export default function PatientAccountClient({
       </div>
 
       {/* ══ SPLIT LAYOUT (dir always ltr so sidebar stays on the right visually) ══ */}
-      <div className="flex w-full items-start" dir="ltr">
+      <div className="flex w-full flex-col lg:flex-row lg:items-start" dir="ltr">
 
         {/* ── Main content ── */}
-        <main className="flex-1 min-w-0 px-5 lg:px-8 py-5 space-y-4" dir={ar ? "rtl" : "ltr"}>
+        <main className="order-2 min-w-0 flex-1 px-5 py-5 space-y-4 lg:order-1 lg:px-8" dir={ar ? "rtl" : "ltr"}>
 
           {/* Live Remote Queue Radar + Waitlist Drop-In Alerts + Incoming Doctor Referrals */}
           <LiveQueueRadarBanner
@@ -428,52 +429,32 @@ export default function PatientAccountClient({
           )}
         </main>
 
-        {/* ── Right sidebar nav (always on the right visually, dir="ltr" wrapper keeps it there) ── */}
+        {/* ── Account sections. Full rows on the phone, a right column on a wide screen. ── */}
         <aside
-          className="sticky top-0 self-start shrink-0 flex flex-col py-3 gap-0.5"
-          style={{
-            width: "52px",
-            borderLeft: "1px solid var(--border)",
-            height: "calc(100svh - 73px)", // 73 = hero height approx (svh = stable visible-viewport on iOS)
-            overflowY: "auto",
-          }}
+          className="order-1 flex w-full shrink-0 flex-col gap-2 border-b lg:sticky lg:top-0 lg:order-2 lg:h-[calc(100svh-7.5rem)] lg:w-[17.5rem] lg:overflow-y-auto lg:border-b-0 lg:border-s"
+          style={{ borderColor: "var(--border)", padding: "12px" }}
+          dir={ar ? "rtl" : "ltr"}
         >
-          {navItems.map(({ id, icon: Icon, label, badge }) => {
-            const active = tab === id;
-            return (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                title={label}
-                className="relative flex flex-col items-center justify-center gap-1 py-3 mx-1 rounded-xl transition-all"
-                style={{
-                  color: active ? "#818cf8" : "var(--text-3)",
-                  background: active ? "rgba(99,102,241,.12)" : "transparent",
-                }}
-              >
-                {/* Active indicator on the right edge */}
-                {active && (
-                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-[3px] h-7 rounded-l-full bg-indigo-500" />
-                )}
-
-                <div className="relative">
-                  <Icon size={19} strokeWidth={active ? 2.3 : 1.8} />
-                  {badge ? (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[14px] h-[14px] rounded-full bg-indigo-500 text-white text-[8px] font-bold flex items-center justify-center px-0.5">
-                      {badge}
-                    </span>
-                  ) : null}
-                </div>
-
-                <span
-                  className="text-[8px] font-semibold leading-tight text-center px-1"
-                  style={{ maxWidth: "44px", wordBreak: "keep-all" }}
-                >
-                  {label}
-                </span>
-              </button>
-            );
-          })}
+          {navItems.filter((item) => item.id !== "settings").map(({ id, icon, label, badge }) => (
+            <AppNavRow
+              key={id}
+              icon={icon}
+              label={label}
+              badge={badge}
+              active={tab === id}
+              onClick={() => setTab(id)}
+            />
+          ))}
+          <div className="my-1 h-px" style={{ background: "var(--border)" }} />
+          {navItems.filter((item) => item.id === "settings").map(({ id, icon, label }) => (
+            <AppNavRow
+              key={id}
+              icon={icon}
+              label={label}
+              active={tab === id}
+              onClick={() => setTab(id)}
+            />
+          ))}
         </aside>
       </div>
     </div>

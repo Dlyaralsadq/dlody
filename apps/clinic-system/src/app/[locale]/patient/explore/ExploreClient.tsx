@@ -158,7 +158,7 @@ function PostFeed({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col lg:ps-60 desktop-content-inset"
+      className="fixed inset-0 z-50 flex flex-col lg:ps-[18rem] desktop-content-inset"
       style={{ background: "var(--bg-root)" }}
     >
       {/* Sticky header — same bar as the home feed */}
