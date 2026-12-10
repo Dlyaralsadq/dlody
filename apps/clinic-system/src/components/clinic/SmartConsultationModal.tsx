@@ -38,6 +38,14 @@ import {
   type QuickRxTemplate,
 } from "@/lib/clinicalIntelligence";
 import { formatTime } from "@/lib/utils";
+import PrescriptionPrintStudio from "@/components/clinic/PrescriptionPrintStudio";
+import {
+  buildPrescriptionHtml,
+  DEFAULT_RX_PRINT,
+  loadRxPrintSettings,
+  saveRxPrintSettings,
+  type RxPrintSettings,
+} from "@/lib/prescriptionPrint";
 
 interface ConsultPatient {
   id: string;
@@ -75,6 +83,11 @@ export default function SmartConsultationModal({
     name: string;
     nameAr: string;
     specialty: { name: string; nameAr: string };
+    logoUrl?: string | null;
+    phone?: string | null;
+    clinicAddress?: string | null;
+    licenseNumber?: string | null;
+    qualificationAr?: string | null;
   };
   locale: string;
   onCompleted: () => void;
@@ -110,6 +123,8 @@ export default function SmartConsultationModal({
   const [casePostDraft, setCasePostDraft] = useState("");
   const [publishingPost, setPublishingPost] = useState(false);
   const [postPublished, setPostPublished] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
+  const [rxSettings, setRxSettings] = useState<RxPrintSettings>(DEFAULT_RX_PRINT);
 
   useEffect(() => {
     if (!isOpen || !appointment) return;
@@ -124,6 +139,8 @@ export default function SmartConsultationModal({
     setDrugQuery("");
     setCasePostStep(false);
     setPostPublished(false);
+    setPrintOpen(false);
+    setRxSettings(loadRxPrintSettings(doctor.id));
 
     let cancelled = false;
     getPatientSafetyContext(doctor.id, appointment.patient.id)
@@ -261,56 +278,48 @@ export default function SmartConsultationModal({
     }
   }
 
-  function handlePrintQrPrescription() {
-    if (!appointment) return;
-    const win = window.open("", "_blank", "width=720,height=860");
-    if (!win) return;
+  function prescriptionDocument(autoPrint: boolean) {
+    if (!appointment) return "";
     const qrPayload = encodeURIComponent(
-      `TABIBEE-RX|${appointment.appointmentNumber}|${doctor.nameAr}|${appointment.patient.name}|${new Date().toISOString().slice(0, 10)}`
+      `TABIBEE-RX|${appointment.appointmentNumber}|${doctor.nameAr}|${appointment.patient.name}|${new Date(appointment.date).toISOString().slice(0, 10)}`
     );
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${qrPayload}`;
-    win.document.write(`
-      <html dir="${ar ? "rtl" : "ltr"}">
-        <head>
-          <title>وصفة طبية رقمية — ${doctor.nameAr}</title>
-          <style>
-            body { font-family: Tahoma, Arial, sans-serif; padding: 32px; color: #0f172a; max-width: 680px; margin: auto; }
-            .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 20px; }
-            .doc { font-size: 20px; font-weight: bold; color: #0369a1; }
-            .spec { font-size: 13px; color: #475569; margin-top: 4px; }
-            .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; }
-            .lbl { font-size: 12px; color: #64748b; font-weight: bold; margin-bottom: 6px; }
-            .rx { white-space: pre-wrap; font-size: 15px; line-height: 1.8; font-weight: 600; }
-            .ftr { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 16px; border-top: 1px dashed #cbd5e1; font-size: 12px; color: #64748b; }
-          </style>
-        </head>
-        <body>
-          <div class="hdr">
-            <div>
-              <div class="doc">${doctor.nameAr}</div>
-              <div class="spec">${doctor.specialty.nameAr} · منصة طبيبي الرقمية</div>
-            </div>
-            <img src="${qrUrl}" width="92" height="92" alt="QR" />
-          </div>
-          <div class="box">
-            <strong>المراجع:</strong> ${appointment.patient.name} &nbsp;|&nbsp;
-            <strong>التاريخ:</strong> ${new Date().toLocaleDateString("ar-IQ")} &nbsp;|&nbsp;
-            <strong>رقم الزيارة:</strong> ${appointment.appointmentNumber}
-          </div>
-          ${diagnosis ? `<div class="box"><div class="lbl">التشخيص السريري</div><div>${diagnosis}</div></div>` : ""}
-          <div class="box">
-            <div class="lbl">℞ الوصفة الطبية والجرعات</div>
-            <div class="rx">${prescription || "—"}</div>
-          </div>
-          ${notes ? `<div class="box"><div class="lbl">توصيات وملاحظات الطبيب</div><div>${notes}</div></div>` : ""}
-          <div class="ftr">
-            <span>تم التوثيق رقمياً وإرسال نسخة لملف المريض على منصة طبيبي</span>
-            <span>توقيع وختم الطبيب</span>
-          </div>
-          <script>window.onload = () => { setTimeout(() => window.print(), 350); };</script>
-        </body>
-      </html>
-    `);
+    const visitDate = new Date(appointment.date).toLocaleDateString(ar ? "ar-IQ" : "en-GB", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    return buildPrescriptionHtml(
+      {
+        doctorName: ar ? doctor.nameAr : doctor.name,
+        specialty: ar ? doctor.specialty.nameAr : doctor.specialty.name,
+        qualification: doctor.qualificationAr,
+        licenseNumber: doctor.licenseNumber,
+        phone: doctor.phone,
+        address: doctor.clinicAddress,
+        clinicLogoUrl: doctor.logoUrl,
+        tabibeeLogoUrl: typeof window === "undefined" ? "" : `${window.location.origin}/branding/logo-opt1-cutout.png`,
+        patientName: appointment.patient.name,
+        patientPhone: appointment.patient.phone,
+        patientBlood: appointment.patient.bloodType,
+        visitNumber: appointment.appointmentNumber,
+        visitDate,
+        diagnosis,
+        prescription,
+        notes,
+        qrUrl: `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrPayload}`,
+      },
+      rxSettings,
+      autoPrint
+    );
+  }
+
+  function handlePrintQrPrescription() {
+    const html = prescriptionDocument(true);
+    if (!html) return;
+    const win = window.open("", "_blank", "width=820,height=980");
+    if (!win) return;
+    win.document.write(html);
     win.document.close();
   }
 
@@ -362,7 +371,11 @@ export default function SmartConsultationModal({
       isOpen={isOpen}
       onClose={onClose}
       title={
-        casePostStep
+        printOpen
+          ? ar
+            ? "تخصيص ورقة الوصفة"
+            : "Prescription sheet"
+          : casePostStep
           ? ar
             ? "استوديو تحويل الحالة لنصيحة طبية (مجهولة الهوية 100%)"
             : "Anonymized Case-to-Post Studio"
@@ -372,7 +385,24 @@ export default function SmartConsultationModal({
       }
       size="xl"
       footer={
-        casePostStep ? (
+        printOpen ? (
+          <div className="flex w-full flex-col gap-2">
+            <button
+              type="button"
+              onClick={handlePrintQrPrescription}
+              style={{ ...listRowStyle, background: "linear-gradient(180deg, #38bdf8, #0284c7)", color: "#fff", border: "none" }}
+            >
+              <span style={{ ...listTileStyle, background: "rgba(255,255,255,0.18)", color: "#fff", border: "none" }}>
+                <Printer className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold">{ar ? "طباعة الورقة الآن" : "Print this sheet"}</span>
+            </button>
+            <button type="button" onClick={() => setPrintOpen(false)} style={listRowStyle}>
+              <span style={listTileStyle}><X className="h-[18px] w-[18px]" /></span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "الرجوع للكشف" : "Back to the visit"}</span>
+            </button>
+          </div>
+        ) : casePostStep ? (
           <>
             <Button variant="secondary" onClick={onClose}>
               {ar ? "تخطي وإغلاق" : "Skip & Close"}
@@ -390,7 +420,7 @@ export default function SmartConsultationModal({
           </>
         ) : (
           <div className="flex w-full flex-col gap-2">
-            <button type="button" onClick={handlePrintQrPrescription} style={listRowStyle}>
+            <button type="button" onClick={() => setPrintOpen(true)} style={listRowStyle}>
               <span style={listTileStyle}><Printer className="h-[18px] w-[18px]" /></span>
               <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
                 {ar ? "طباعة الوصفة" : "Print prescription"}
@@ -427,7 +457,18 @@ export default function SmartConsultationModal({
         )
       }
     >
-      {casePostStep ? (
+      {printOpen ? (
+        <PrescriptionPrintStudio
+          ar={ar}
+          settings={rxSettings}
+          clinicLogoAvailable={Boolean(doctor.logoUrl)}
+          previewHtml={prescriptionDocument(false)}
+          onChange={(next) => {
+            setRxSettings(next);
+            saveRxPrintSettings(doctor.id, next);
+          }}
+        />
+      ) : casePostStep ? (
         <div className="space-y-4">
           <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300 flex items-center gap-2">
             <Check className="h-4 w-4 shrink-0" />
