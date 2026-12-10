@@ -21,6 +21,7 @@ import { callNextPatient, confirmPatientEntry, completeAppointment, holdPatientF
 import { formatTime } from "@/lib/utils";
 import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import ExamReviewBadge from "@/components/clinic/ExamReviewBadge";
+import SurgeryBadge from "@/components/clinic/SurgeryBadge";
 import { getSpecialtyConfig, type SpecialtyConfig } from "@/lib/specialtyConfig";
 
 interface Appointment {
@@ -41,6 +42,7 @@ const typeLabel = (type: string, ar: boolean) => ({
   followUp: ar ? "متابعة" : "Follow-up",
   emergency: ar ? "طارئ" : "Emergency",
   procedure: ar ? "إجراء" : "Procedure",
+  surgery: ar ? "عملية" : "Surgery",
 }[type] ?? type);
 
 export default function DoctorClinicClient({ doctor, queue, deletedBySecretary = [], secretaryNotices = [], locale, specialtyConfig }: {
@@ -214,6 +216,7 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold text-white truncate">{called.patient.name}</p>
                     <ExamReviewBadge holdReason={called.holdReason} arrivalStatus={called.arrivalStatus} ar={ar} />
+                    <SurgeryBadge type={called.type} reason={called.reason} ar={ar} />
                   </div>
                 </div>
                 <Button variant="success" size="sm" className="gap-1.5 shrink-0"
@@ -241,6 +244,7 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                     <div className="flex items-center gap-2 flex-wrap">
                       <h2 className="text-lg font-bold text-white">{current.patient.name}</h2>
                       <ExamReviewBadge holdReason={current.holdReason} arrivalStatus={current.arrivalStatus} ar={ar} />
+                      <SurgeryBadge type={current.type} reason={current.reason} ar={ar} />
                       {current.patient.bloodType && (
                         <span className="rounded-md bg-red-500/15 border border-red-500/25 px-2 py-0.5 text-xs font-bold text-red-400">{current.patient.bloodType}</span>
                       )}
@@ -353,6 +357,7 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-medium text-white truncate">{apt.patient.name}</p>
                         <ExamReviewBadge holdReason={apt.holdReason} arrivalStatus={apt.arrivalStatus} ar={ar} />
+                        <SurgeryBadge type={apt.type} reason={apt.reason} ar={ar} />
                         {((apt as any).backFromExam || (apt as any).returnedFromTest) && (
                           <span className={`shrink-0 flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${(apt as any).returnedFromTest ? "bg-emerald-500/15 border border-emerald-500/25 text-emerald-400" : "bg-slate-500/15 border border-slate-500/25 text-slate-300"}`}>
                             <FlaskConical className="h-3 w-3" />
@@ -476,6 +481,7 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{apt.patient.name}</p>
                     <ExamReviewBadge holdReason={apt.holdReason} arrivalStatus={apt.arrivalStatus} ar={ar} />
+                    <SurgeryBadge type={apt.type} reason={apt.reason} ar={ar} />
                   </div>
                   <span
                     className="shrink-0 rounded-md bg-indigo-500/10 border border-indigo-500/20 px-2 py-1 text-[11px] font-bold text-indigo-300"

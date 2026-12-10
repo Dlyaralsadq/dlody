@@ -13,11 +13,13 @@ export default function FilterBar({
   locale,
   initial,
   basePath,
+  showCompass = true,
 }: {
   specialties: Specialty[];
   locale: string;
   initial: { specialty: string; gov: string; district: string; q: string };
   basePath?: string;
+  showCompass?: boolean;
 }) {
   const ar = locale === "ar";
   const router = useRouter();
@@ -82,12 +84,13 @@ export default function FilterBar({
       )}
       <div className="flex items-center gap-2 px-3 py-2.5 overflow-x-auto">
 
-        {/* Smart Symptom-to-Specialty Compass */}
-        <SymptomCompassModal
-          locale={locale}
-          specialties={specialties}
-          onSelectSpecialty={(id) => applySpecialty(id)}
-        />
+        {showCompass && (
+          <SymptomCompassModal
+            locale={locale}
+            specialties={specialties}
+            onSelectSpecialty={(id) => applySpecialty(id)}
+          />
+        )}
 
         {/* Specialty */}
         <div className="relative shrink-0">

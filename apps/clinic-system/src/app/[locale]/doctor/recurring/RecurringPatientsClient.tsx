@@ -10,6 +10,7 @@ import Select from "@/components/ui/Select";
 import { formatDate, formatTime, calculateAge } from "@/lib/utils";
 import { getPatientHistoryForDoctor } from "@/app/actions/clinic";
 import PatientChartPanel from "@/components/clinic/PatientChartPanel";
+import PatientSurgeryPanel from "@/components/clinic/PatientSurgeryPanel";
 import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import { updateRecurringPatientData } from "@/app/actions/doctorPortal";
 
@@ -331,6 +332,7 @@ export default function RecurringPatientsClient({ patients, doctorId, locale, to
                     </div>
                   )}
 
+                  <PatientSurgeryPanel doctorId={doctorId} patientId={patientHistory.patient.id} locale={locale} />
                   <PatientChartPanel doctorId={doctorId} patientId={patientHistory.patient.id} locale={locale} />
 
                   {/* Visits */}

@@ -11,6 +11,7 @@ import { doctorEditAppointment } from "@/app/actions/doctorPortal";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
 import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import ExamReviewBadge from "@/components/clinic/ExamReviewBadge";
+import SurgeryBadge from "@/components/clinic/SurgeryBadge";
 
 interface PatientRow {
   id: string;
@@ -61,6 +62,7 @@ export default function DoctorAppointmentsArchiveClient({
     followUp: ar ? "متابعة" : "Follow-up",
     emergency: ar ? "طارئ" : "Emergency",
     procedure: ar ? "إجراء" : "Procedure",
+    surgery: ar ? "عملية" : "Surgery",
   };
 
   function openEdit(apt: AppointmentRow) {
@@ -121,6 +123,7 @@ export default function DoctorAppointmentsArchiveClient({
             <div className="flex items-center gap-3 flex-wrap">
               <h3 className="text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{apt.patient.name}</h3>
               <ExamReviewBadge holdReason={apt.holdReason} arrivalStatus={apt.arrivalStatus} ar={ar} />
+              <SurgeryBadge type={apt.type} reason={apt.reason} ar={ar} />
               {apt.queueNumber && (
                 <span className="text-xs text-slate-500 font-mono bg-slate-800/60 px-2 py-0.5 rounded">#{apt.queueNumber}</span>
               )}

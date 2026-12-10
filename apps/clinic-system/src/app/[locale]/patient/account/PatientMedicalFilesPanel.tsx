@@ -97,6 +97,7 @@ export default function PatientMedicalFilesPanel({
       followUp: ar ? "مراجعة" : "Follow-up",
       emergency: ar ? "حالة طارئة" : "Emergency",
       procedure: ar ? "إجراء طبي" : "Procedure",
+      surgery: ar ? "عملية" : "Surgery",
     })[type] ?? type;
 
   /* ════════════════════════════════════════════════════════════

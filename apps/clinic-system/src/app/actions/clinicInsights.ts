@@ -150,8 +150,8 @@ export async function sendTomorrowReminders(doctorId: string, locale: string) {
 
 export async function getMonthAppointments(doctorId: string, year: number, month: number) {
   if (!(await assertClinicAccess(doctorId))) return [];
-  const start = new Date(year, month - 1, 1);
-  const end = new Date(year, month, 1);
+  const start = new Date(Date.UTC(year, month - 1, 1));
+  const end = new Date(Date.UTC(year, month, 1));
   const rows = await prisma.appointment.findMany({
     where: { doctorId, deletedAt: null, date: { gte: start, lt: end } },
     orderBy: { date: "asc" },
@@ -159,12 +159,16 @@ export async function getMonthAppointments(doctorId: string, year: number, month
       id: true,
       date: true,
       status: true,
+      type: true,
+      reason: true,
       patient: { select: { name: true } },
     },
   });
   return rows.map((row) => ({
     id: row.id,
     status: row.status,
+    type: row.type,
+    reason: row.reason,
     patientName: row.patient.name,
     date: row.date.toISOString(),
   }));

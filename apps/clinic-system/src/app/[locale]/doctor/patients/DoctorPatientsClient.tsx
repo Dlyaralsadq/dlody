@@ -13,6 +13,7 @@ import { createPatientForDoctor, updatePatientForDoctor } from "@/app/actions/do
 import { getPatientHistoryForDoctor } from "@/app/actions/clinic";
 import { uploadPatientDocument } from "@/app/actions/patientChart";
 import PatientChartPanel, { preparePatientUploadFile } from "@/components/clinic/PatientChartPanel";
+import PatientSurgeryPanel from "@/components/clinic/PatientSurgeryPanel";
 import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import { formatDate, formatTime, calculateAge } from "@/lib/utils";
 
@@ -274,6 +275,7 @@ export default function DoctorPatientsClient({ patients, doctorId, locale, showR
                     </div>
                   )}
 
+                  <PatientSurgeryPanel doctorId={doctorId} patientId={patientHistory.patient.id} locale={locale} />
                   <PatientChartPanel doctorId={doctorId} patientId={patientHistory.patient.id} locale={locale} />
 
                   {/* Visit history */}

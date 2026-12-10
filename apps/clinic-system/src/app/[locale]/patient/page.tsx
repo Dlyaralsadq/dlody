@@ -112,6 +112,7 @@ export default async function PatientPage({
       <FilterBar
         specialties={specialties}
         locale={locale}
+        showCompass={false}
         initial={{ specialty: specialty ?? "", gov: gov ?? "", district: district ?? "", q: q ?? "" }}
       />
 

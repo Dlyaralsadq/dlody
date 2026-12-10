@@ -20,6 +20,11 @@ function keepTodayExamHolds<T extends { arrivalStatus: string; date: Date }>(row
   return rows.filter((row) => row.arrivalStatus !== "on_hold" || clinicDayKey(row.date) === today);
 }
 
+function keepLiveClinicBoard<T extends { arrivalStatus: string; date: Date; type: string }>(rows: T[]) {
+  const today = clinicDayKey(new Date());
+  return keepTodayExamHolds(rows).filter((row) => row.type !== "surgery" || clinicDayKey(row.date) === today);
+}
+
 function examReviewReason(reason: string | null | undefined, note: string) {
   const current = reason?.trim();
   return current ? `${current} · ${note}` : note;
@@ -276,7 +281,9 @@ export async function quickBookAppointment(doctorId: string, data: {
       status: "scheduled",
       isPaid: isFreeFollowUp,
       feeAmount: isFreeFollowUp ? 0 : null,
-      reason: examReview ? examReviewReason(data.reason, examReview.reasonNote) : data.reason,
+      reason: examReview
+        ? examReviewReason(data.reason, examReview.reasonNote)
+        : (effectiveType === "surgery" && data.notes?.trim() ? data.notes.trim() : data.reason),
       holdReason: examReview?.holdReason ?? null,
       notes: notesParts.join(" · "),
       patientNationalId: nationalId,
@@ -454,7 +461,7 @@ export async function getDoctorForDisplay(doctorId: string) {
 
 export async function getWaitingRoomData(doctorId: string) {
   // No date filter - show all active appointments to avoid timezone issues
-  const appointments = keepTodayExamHolds(await prisma.appointment.findMany({
+  const appointments = keepLiveClinicBoard(await prisma.appointment.findMany({
     where: { doctorId, status: { not: "completed" } },
     include: { patient: true },
     orderBy: [{ returnedFromTest: "desc" }, { queueNumber: "asc" }, { date: "asc" }],
@@ -547,7 +554,7 @@ export async function getCompletedAppointments(doctorId: string) {
 }
 
 export async function getTodaySyncedQueue(doctorId: string) {
-  return keepTodayExamHolds(await prisma.appointment.findMany({
+  return keepLiveClinicBoard(await prisma.appointment.findMany({
     where: { doctorId, status: { notIn: ["completed", "deleted"] } },
     include: { patient: true },
     orderBy: [{ returnedFromTest: "desc" }, { queueNumber: "asc" }, { date: "asc" }],
