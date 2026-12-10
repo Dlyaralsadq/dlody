@@ -123,9 +123,8 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
           </div>
         </div>
 
-        {/* Nav — one even list. Settings sit alone at the bottom. */}
         <nav className={`flex flex-1 flex-col gap-2 ${SCROLL_CONTAINER}`} style={{ padding: "16px 12px" }}>
-          {navItems.flatMap((group) => group.items).filter((item) => !item.href.endsWith("/settings") && !item.href.endsWith("/account")).map(({ href, icon, label, exact, ...rest }) => {
+          {navItems.flatMap((group) => group.items).map(({ href, icon, label, exact, ...rest }) => {
             const badge = (rest as { badge?: number }).badge;
             return (
               <AppNavRow
@@ -141,12 +140,6 @@ export default function Sidebar({ locale, isOpen, onClose, role="admin", doctorS
           })}
           <ScrollSpacer variant="modal" />
         </nav>
-
-        {navItems.flatMap((group) => group.items).filter((item) => item.href.endsWith("/settings") || item.href.endsWith("/account")).map(({ href, icon, label, exact }) => (
-          <div key={href} style={{ borderTop: "1px solid var(--border)", padding: "12px" }}>
-            <AppNavRow href={href} icon={icon} label={label} active={isActive(href, exact)} onClick={onClose} />
-          </div>
-        ))}
       </aside>
     </>
   );

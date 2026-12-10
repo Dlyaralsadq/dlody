@@ -3,9 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search, Pencil, User, CreditCard, Eye, Pill, FileText, Calendar, Stethoscope, Loader2, X, ImageIcon, Upload } from "lucide-react";
+import { Plus, Search, Pencil, User, Eye, Pill, FileText, Calendar, Stethoscope, Loader2, X, ImageIcon, Upload } from "lucide-react";
 import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
 import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
@@ -14,6 +13,7 @@ import { createPatientForDoctor, updatePatientForDoctor } from "@/app/actions/do
 import { getPatientHistoryForDoctor } from "@/app/actions/clinic";
 import { uploadPatientDocument } from "@/app/actions/patientChart";
 import PatientChartPanel, { preparePatientUploadFile } from "@/components/clinic/PatientChartPanel";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import { formatDate, formatTime, calculateAge } from "@/lib/utils";
 
 interface Patient {
@@ -152,98 +152,58 @@ export default function DoctorPatientsClient({ patients, doctorId, locale, showR
         </div>
       </div>
 
-      <div className="card overflow-hidden" style={{ background: "linear-gradient(135deg,rgba(99,102,241,.1) 0%,rgba(139,92,246,.06) 100%)", borderColor: "rgba(99,102,241,.28)" }}>
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>{t("patientId")}</th>
-                <th>{t("fullName")}</th>
-                <th>{tc("phone")}</th>
-                <th>
-                  <span className="flex items-center gap-1">
-                    <CreditCard className="h-3.5 w-3.5" />
-                    {locale === "ar" ? "رقم الهوية" : "National ID"}
-                  </span>
-                </th>
-                <th>{t("gender")}</th>
-                <th>{t("age")}</th>
-                <th>{t("bloodType")}</th>
-                <th>{t("totalVisits")}</th>
-                <th className="text-center">{tc("actions")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="py-12 text-center text-gray-400">
-                    <User className="h-10 w-10 mx-auto mb-3 opacity-20" />
-                    {tc("noData")}
-                  </td>
-                </tr>
-              ) : filtered.map(p => (
-                <tr key={p.id}>
-                  <td><span className="font-mono text-xs text-gray-500">{p.patientNumber}</span></td>
-                  <td>
-                    <button
-                      type="button"
-                      onClick={() => openHistory(p.id)}
-                      className="flex items-center gap-3 text-start hover:opacity-80 transition"
-                    >
-                      <div className="patient-avatar patient-avatar-sm">{p.name[0]}</div>
-                      <div>
-                        <p className="patient-name-primary">{p.name}</p>
-                        {p.nameAr && <p className="patient-name-secondary">{p.nameAr}</p>}
-                      </div>
-                    </button>
-                  </td>
-                  <td className="text-gray-600">{p.phone}</td>
-                  <td>
-                    {p.nationalId ? (
-                      <span className="font-mono text-xs font-semibold" style={{ color: "var(--text-1)" }}>
-                        {p.nationalId}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-amber-500/70 flex items-center gap-1">
-                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400/60 inline-block" />
-                        {locale === "ar" ? "غير مسجّل" : "Missing"}
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <Badge variant={p.gender === "male" ? "info" : "purple"}>
-                      {p.gender === "male" ? (locale === "ar" ? "ذكر" : "Male") : (locale === "ar" ? "أنثى" : "Female")}
-                    </Badge>
-                  </td>
-                  <td>{p.dateOfBirth ? `${calculateAge(p.dateOfBirth)} ${locale === "ar" ? "سنة" : "y"}` : "—"}</td>
-                  <td>{p.bloodType ? <span className="font-medium text-red-600">{p.bloodType}</span> : "—"}</td>
-                  <td><span className="font-semibold text-gray-700">{p._count.appointments}</span></td>
-                  <td>
-                    <div className="flex justify-center items-center gap-1.5">
-                      <Button variant="ghost" size="sm" className="h-8 px-2.5 gap-1 text-xs text-emerald-400 hover:bg-emerald-500/10 border border-emerald-500/25"
-                        title={locale === "ar" ? "الملف الطبي والصور والتحاليل" : "Medical File & Labs"}
-                        onClick={() => openHistory(p.id)}>
-                        <Eye className="h-3.5 w-3.5" />
-                        <span>{locale === "ar" ? "الملف / التحاليل" : "Chart / Labs"}</span>
-                      </Button>
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-gray-600 hover:bg-gray-100"
-                        title={locale === "ar" ? "تعديل" : "Edit"}
-                        onClick={() => { setStagedFiles([]); setEditPatient(p); setModalOpen(true); }}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-3 py-14 text-center" style={listRowStyle}>
+          <User className="h-10 w-10 opacity-30" />
+          <p style={{ color: "var(--text-3)" }}>{tc("noData")}</p>
         </div>
-        {filtered.length > 0 && (
-          <div className="border-t px-4 py-3 text-sm text-gray-500">
-            {locale === "ar" ? `${filtered.length} مريض` : `${filtered.length} patients`}
-          </div>
-        )}
-      </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {filtered.map((p) => {
+            const ar = locale === "ar";
+            const gender = p.gender === "male" ? (ar ? "ذكر" : "Male") : (ar ? "أنثى" : "Female");
+            const age = p.dateOfBirth ? `${calculateAge(p.dateOfBirth)} ${ar ? "سنة" : "y"}` : null;
+            const meta = [
+              p.patientNumber,
+              p.phone,
+              p.nationalId || (ar ? "بدون هوية" : "No ID"),
+              gender,
+              age,
+              p.bloodType,
+              `${p._count.appointments} ${ar ? "زيارة" : "visits"}`,
+            ].filter(Boolean).join(" · ");
+            return (
+              <div key={p.id} style={listRowStyle}>
+                <button type="button" onClick={() => openHistory(p.id)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
+                  <span style={listTileStyle}>{(p.nameAr || p.name)[0]}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+                      {ar ? (p.nameAr || p.name) : p.name}
+                    </span>
+                    {p.nameAr && p.nameAr !== p.name && (
+                      <span className="block truncate text-xs" style={{ color: "var(--text-3)" }}>{ar ? p.name : p.nameAr}</span>
+                    )}
+                    <span className="block truncate text-xs" style={{ color: "var(--text-3)" }}>{meta}</span>
+                  </span>
+                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <Button variant="ghost" size="sm" className="h-8 px-2.5 gap-1 text-xs text-emerald-400 hover:bg-emerald-500/10 border border-emerald-500/25"
+                    title={ar ? "الملف الطبي والصور والتحاليل" : "Medical File & Labs"}
+                    onClick={() => openHistory(p.id)}>
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>{ar ? "الملف" : "File"}</span>
+                  </Button>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0"
+                    title={ar ? "تعديل" : "Edit"}
+                    onClick={() => { setStagedFiles([]); setEditPatient(p); setModalOpen(true); }}>
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* ── Patient History Modal ── */}
       {historyOpen && (

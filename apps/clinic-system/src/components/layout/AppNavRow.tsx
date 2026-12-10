@@ -1,8 +1,36 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** Shared row surface. Inline padding survives the global padding reset. */
+export const listRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: 12,
+  width: "100%",
+  padding: "12px 14px",
+  borderRadius: 16,
+  border: "1px solid var(--border)",
+  background: "var(--bg-surface)",
+  textAlign: "start",
+};
+
+export const listTileStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  width: 40,
+  height: 40,
+  borderRadius: 12,
+  flexShrink: 0,
+  background: "var(--bg-card-raised)",
+  border: "1px solid var(--border)",
+  color: "var(--text-2)",
+  fontWeight: 700,
+};
 
 type Props = {
   icon: LucideIcon;

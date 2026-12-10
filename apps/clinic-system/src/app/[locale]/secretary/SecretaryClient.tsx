@@ -20,6 +20,7 @@ import { checkInPatient, quickBookAppointment, confirmPatientEntry, markPayment,
 import type { SpecialtyConfig } from "@/lib/specialtyConfig";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
 import SecretaryLabUpload from "@/components/clinic/SecretaryLabUpload";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 
 interface Appointment {
   id: string; appointmentNumber: string; date: Date; type: string;
@@ -506,39 +507,16 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
 
                 {/* Appointments table for this day */}
                 {!isCollapsed && (
-                  <div className="overflow-x-auto">
-                    <table className="data-table">
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>{ar ? "المريض" : "Patient"}</th>
-                          <th>{ar ? "الوقت" : "Time"}</th>
-                          <th>{ar ? "النوع" : "Type"}</th>
-                          <th>{ar ? "الحالة" : "Status"}</th>
-                          <th>{ar ? "الدفع" : "Payment"}</th>
-                          <th className="text-center">{ar ? "التحليل" : "Lab"}</th>
-                          {isToday && <th className="text-center">{ar ? "إجراء" : "Action"}</th>}
-                          <th className="text-center">{ar ? "تعديل" : "Edit"}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                  <div className="flex flex-col gap-2" style={{ padding: 12 }}>
                         {dayApts.map(apt => {
                           const cfg = STATUS_CFG[apt.arrivalStatus] ?? STATUS_CFG.pending;
                           const tl = TYPE_LABEL[apt.type];
                           return (
-                            <tr key={apt.id} className={(apt as any).returnedFromTest && apt.arrivalStatus === "arrived" ? "bg-emerald-500/4" : ""}>
-                              <td>
-                                {apt.queueNumber ? (
-                                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600/20 border border-indigo-500/20 text-indigo-300 font-bold text-xs">
-                                    {apt.queueNumber}
-                                  </span>
-                                ) : <span className="text-slate-600 text-xs">—</span>}
-                              </td>
-                              <td>
-                                <div className="flex items-center gap-2.5">
-                                  <div className="patient-avatar patient-avatar-sm">{apt.patient.name[0]}</div>
-                                  <div>
-                                    <p className="patient-name-primary">{apt.patient.name}</p>
+                            <div key={apt.id} style={{ ...listRowStyle, display: "block", background: (apt as any).returnedFromTest && apt.arrivalStatus === "arrived" ? "rgba(16,185,129,.08)" : "var(--bg-surface)" }}>
+                                <div className="flex items-center gap-3">
+                                  <span style={listTileStyle}>{apt.queueNumber ?? apt.patient.name[0]}</span>
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{apt.patient.name}</p>
                                     {(apt as any).returnedFromTest && apt.arrivalStatus === "arrived" && (
                                       <p className="text-[11px] font-semibold text-emerald-400">{ar ? "أولوية بعد الفحص" : "Priority after test"}</p>
                                     )}
@@ -556,23 +534,22 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                                     )}
                                   </div>
                                 </div>
-                              </td>
-                              <td className="font-medium text-slate-300 text-sm tabular-nums">
+                              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                                <span className="font-medium text-slate-300 tabular-nums">
                                 {formatTime(apt.date, ar)}
                                 {apt.source === "online" && (
                                   <span className="ms-1.5 inline-flex items-center rounded-full border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-400">
                                     {ar ? "أونلاين" : "Online"}
                                   </span>
                                 )}
-                              </td>
-                              <td className="text-xs text-slate-400">{ar ? tl?.ar : tl?.en}</td>
-                              <td>
+                                </span>
+                              <span className="text-xs text-slate-400">{ar ? tl?.ar : tl?.en}</span>
+                              <span>
                                 <span className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium ${cfg.bg} ${cfg.text}`}>
                                   <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
                                   {ar ? cfg.ar : cfg.en}
                                 </span>
-                              </td>
-                              <td>
+                              </span>
                                 <button
                                   onClick={() => act(() => markPayment(apt.id, doctorId, !apt.isPaid))}
                                   disabled={loading}
@@ -584,9 +561,7 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                                   <Banknote className="h-3 w-3" />
                                   {apt.isPaid ? (ar ? "مدفوع" : "Paid") : (ar ? "لم يدفع" : "Unpaid")}
                                 </button>
-                              </td>
-                              <td>
-                                <div className="flex justify-center">
+                                <div className="flex">
                                   <SecretaryLabUpload
                                     doctorId={doctorId}
                                     patientId={apt.patient.id}
@@ -594,10 +569,8 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                                     defaultTitle={apt.holdReason || (ar ? "تحليل" : "Lab")}
                                   />
                                 </div>
-                              </td>
                               {isToday && (
-                                <td>
-                                  <div className="flex justify-center">
+                                  <div className="flex">
                                     {apt.arrivalStatus === "pending" && (
                                       <Button variant="outline" size="sm" className="h-7 px-2 text-xs gap-1 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
                                         onClick={() => act(() => checkInPatient(apt.id, doctorId))} disabled={loading}>
@@ -626,10 +599,8 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                                       </span>
                                     )}
                                   </div>
-                                </td>
                               )}
-                              <td>
-                                <div className="flex items-center justify-center gap-1">
+                                <div className="flex items-center gap-1">
                                   <button
                                     onClick={() => openEditModal(apt)}
                                     className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition-colors"
@@ -645,12 +616,10 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
                                 </div>
-                              </td>
-                            </tr>
+                              </div>
+                            </div>
                           );
                         })}
-                      </tbody>
-                    </table>
                   </div>
                 )}
               </div>

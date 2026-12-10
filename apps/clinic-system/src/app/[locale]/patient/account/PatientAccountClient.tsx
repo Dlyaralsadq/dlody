@@ -22,7 +22,7 @@ import PatientFamilyCarePanel from "@/components/patient/PatientFamilyCarePanel"
 import PatientLabTrendsPanel from "@/components/patient/PatientLabTrendsPanel";
 import PatientEmergencyCardPanel from "@/components/patient/PatientEmergencyCardPanel";
 import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
-import AppNavRow from "@/components/layout/AppNavRow";
+import AppNavRow, { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import type { DoctorMedicalFileDTO } from "@/lib/patientMedicalFiles";
 import type { LiveQueueRadarItem } from "@/app/actions/smartPatientSuite";
@@ -291,15 +291,15 @@ export default function PatientAccountClient({
                   text={ar ? "لا توجد مواعيد قادمة" : "No upcoming appointments"}
                 />
               ) : (
-                <div className="space-y-3">
+                <div className="flex flex-col gap-2">
                   {upcoming.map((apt) => {
                     const st = statusMeta(apt.status);
                     return (
-                      <div key={apt.id} className="rounded-2xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
-                        <div className="px-4 pt-4 pb-3 flex items-start gap-3" style={{ background: "var(--bg-card-raised)" }}>
-                          <div className="shrink-0 h-9 w-9 rounded-xl bg-indigo-500/15 flex items-center justify-center text-sm font-bold text-indigo-400">
+                      <div key={apt.id} style={{ ...listRowStyle, display: "block" }}>
+                        <div className="flex items-center gap-3">
+                          <span style={listTileStyle}>
                             {(ar ? apt.doctor.nameAr : apt.doctor.name)[0]}
-                          </div>
+                          </span>
                           <div className="flex-1 min-w-0">
                             <p className="font-bold text-sm truncate" style={{ color: "var(--text-1)" }}>
                               {ar ? apt.doctor.nameAr : apt.doctor.name}
@@ -350,20 +350,17 @@ export default function PatientAccountClient({
                     title={ar ? "السجل السابق" : "Past"}
                     muted
                   />
-                  <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
-                    {past.slice(0, 15).map((apt, i) => {
+                  <div className="flex flex-col gap-2">
+                    {past.slice(0, 15).map((apt) => {
                       const st = statusMeta(apt.status);
                       return (
-                        <div
-                          key={apt.id}
-                          className="flex items-center justify-between gap-3 px-4 py-3.5"
-                          style={i > 0 ? { borderTop: "1px solid var(--border)" } : {}}
-                        >
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium truncate" style={{ color: "var(--text-2)" }}>
+                        <div key={apt.id} style={listRowStyle}>
+                          <span style={listTileStyle}>{(ar ? apt.doctor.nameAr : apt.doctor.name)[0]}</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
                               {ar ? apt.doctor.nameAr : apt.doctor.name}
                             </p>
-                            <p className="text-[11px] mt-0.5" style={{ color: "var(--text-3)" }}>
+                            <p className="text-xs" style={{ color: "var(--text-3)" }}>
                               {format(new Date(apt.date), "d MMM yyyy")}
                             </p>
                           </div>
@@ -435,22 +432,12 @@ export default function PatientAccountClient({
           style={{ borderColor: "var(--border)", padding: "12px" }}
           dir={ar ? "rtl" : "ltr"}
         >
-          {navItems.filter((item) => item.id !== "settings").map(({ id, icon, label, badge }) => (
+          {navItems.map(({ id, icon, label, badge }) => (
             <AppNavRow
               key={id}
               icon={icon}
               label={label}
               badge={badge}
-              active={tab === id}
-              onClick={() => setTab(id)}
-            />
-          ))}
-          <div className="my-1 h-px" style={{ background: "var(--border)" }} />
-          {navItems.filter((item) => item.id === "settings").map(({ id, icon, label }) => (
-            <AppNavRow
-              key={id}
-              icon={icon}
-              label={label}
               active={tab === id}
               onClick={() => setTab(id)}
             />

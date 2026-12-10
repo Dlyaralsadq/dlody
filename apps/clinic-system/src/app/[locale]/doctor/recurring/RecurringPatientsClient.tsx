@@ -10,6 +10,7 @@ import Select from "@/components/ui/Select";
 import { formatDate, formatTime, calculateAge } from "@/lib/utils";
 import { getPatientHistoryForDoctor } from "@/app/actions/clinic";
 import PatientChartPanel from "@/components/clinic/PatientChartPanel";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import { updateRecurringPatientData } from "@/app/actions/doctorPortal";
 
 interface RecurringPatient {
@@ -126,10 +127,10 @@ export default function RecurringPatientsClient({ patients, doctorId, locale, to
       : null;
 
     return (
-      <div className="card-premium p-4 hover:border-white/12 transition-colors">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex items-center gap-3">
-            <div className="patient-avatar patient-avatar-md">{p.name[0]}</div>
+      <div style={{ ...listRowStyle, display: "block" }}>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span style={listTileStyle}>{p.name[0]}</span>
             <div>
               <p className="text-sm font-semibold text-white">{p.name}</p>
               <p className="text-xs text-slate-500">{p.phone}</p>

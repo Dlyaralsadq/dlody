@@ -19,6 +19,7 @@ import SmartConsultationModal from "@/components/clinic/SmartConsultationModal";
 import DoctorSmartToolbar from "@/components/clinic/DoctorSmartToolbar";
 import { callNextPatient, confirmPatientEntry, completeAppointment, holdPatientForTest, setReturnQueuePriority } from "@/app/actions/clinic";
 import { formatTime } from "@/lib/utils";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import { getSpecialtyConfig, type SpecialtyConfig } from "@/lib/specialtyConfig";
 
 interface Appointment {
@@ -337,14 +338,10 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                   </Button>
                 )}
               </div>
-              <div className="divide-y divide-[#1e2536]">
+              <div className="flex flex-col gap-2" style={{ padding: 12 }}>
                 {waiting.map(apt => (
-                  <div key={apt.id} className={`flex items-center gap-4 px-5 py-3 transition-colors ${(apt as any).returnedFromTest ? "bg-emerald-500/6 border-b border-emerald-500/15" : "hover:bg-white/2"}`}>
-                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-black text-sm ${
-                      (apt as any).returnedFromTest
-                        ? "bg-emerald-500/20 border border-emerald-500/30 text-emerald-300"
-                        : "bg-amber-500/15 border border-amber-500/20 text-amber-400"
-                    }`}>
+                  <div key={apt.id} style={{ ...listRowStyle, background: (apt as any).returnedFromTest ? "rgba(16,185,129,.08)" : "var(--bg-surface)" }}>
+                    <div style={{ ...listTileStyle, color: (apt as any).returnedFromTest ? "#6ee7b7" : "#fbbf24" }}>
                       {apt.queueNumber}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -418,13 +415,13 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                 {onHold.length}
               </span>
             </div>
-            <div className="divide-y divide-[#1e2536]">
+            <div className="flex flex-col gap-2" style={{ padding: 12 }}>
               {onHold.length === 0 ? (
                 <p className="px-5 py-6 text-center text-xs text-slate-700">{ar ? "لا يوجد" : "None"}</p>
               ) : onHold.map(apt => (
-                <div key={apt.id} className="p-4 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <div className="patient-avatar patient-avatar-sm">{apt.patient.name[0]}</div>
+                <div key={apt.id} style={{ ...listRowStyle, display: "block" }}>
+                  <div className="flex items-center gap-3">
+                    <span style={listTileStyle}>{apt.patient.name[0]}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-white truncate">{apt.patient.name}</p>
                       <p className="text-xs text-orange-400/80 flex items-center gap-1">
@@ -461,18 +458,16 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
               <h2 className="text-sm font-semibold text-white">{ar ? "لم يصلوا بعد" : "Not Arrived"}</h2>
               <span className="ms-auto rounded-full bg-indigo-500/15 border border-indigo-500/20 px-2 py-0.5 text-xs text-indigo-300 font-bold">{pending.length}</span>
             </div>
-            <div className="divide-y divide-[#1e2536] max-h-64 overflow-y-auto">
+            <div className="flex max-h-80 flex-col gap-2 overflow-y-auto" style={{ padding: 12 }}>
               {pending.length === 0 ? (
                 <p className="px-5 py-5 text-center text-xs text-slate-700">{ar ? "الجميع وصل" : "All arrived"}</p>
               ) : pending
                   .slice()
                   .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
                   .map((apt, i) => (
-                <div key={apt.id} className="flex items-center gap-3 px-4 py-2.5 hover:bg-white/2 transition-colors">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800/70 text-[11px] font-bold text-slate-400" style={{ fontVariantNumeric: "tabular-nums" }}>
-                    {i + 1}
-                  </div>
-                  <p className="flex-1 text-xs font-medium text-slate-300 truncate">{apt.patient.name}</p>
+                <div key={apt.id} style={listRowStyle}>
+                  <span style={listTileStyle}>{i + 1}</span>
+                  <p className="flex-1 truncate text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{apt.patient.name}</p>
                   <span
                     className="shrink-0 rounded-md bg-indigo-500/10 border border-indigo-500/20 px-2 py-1 text-[11px] font-bold text-indigo-300"
                     style={{ fontVariantNumeric: "tabular-nums" }}

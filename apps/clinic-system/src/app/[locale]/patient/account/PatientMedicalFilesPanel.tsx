@@ -23,6 +23,7 @@ import {
   Calendar,
 } from "lucide-react";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
+import { listRowStyle } from "@/components/layout/AppNavRow";
 import { fetchLivePatientMedicalFiles } from "@/app/actions/patientMedicalFiles";
 import type { DoctorMedicalFileDTO } from "@/lib/patientMedicalFiles";
 
@@ -659,7 +660,7 @@ export default function PatientMedicalFilesPanel({
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="flex flex-col gap-2">
           {files.map((file) => {
             const docName = ar ? file.doctor.nameAr : file.doctor.name;
             const specName = ar ? file.doctor.specialty.nameAr : file.doctor.specialty.name;
@@ -671,19 +672,15 @@ export default function PatientMedicalFilesPanel({
                 key={file.doctorId}
                 type="button"
                 onClick={() => setSelectedDoctorId(file.doctorId)}
-                className="w-full text-start rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5"
-                style={{
-                  background: "var(--bg-surface)",
-                  border: "1px solid var(--border)",
-                  boxShadow: "var(--shadow-card)",
-                }}
+                className="w-full text-start"
+                style={{ ...listRowStyle, display: "block" }}
               >
-                <div className="p-4 flex items-start gap-3.5">
+                <div className="flex min-w-0 items-center gap-3">
                   <DoctorAvatar
                     logoUrl={file.doctor.logoUrl}
                     specialtyId={file.doctor.specialty.id}
-                    size="md"
-                    className="h-12 w-12 rounded-2xl shrink-0"
+                    size="sm"
+                    className="h-10 w-10 shrink-0 rounded-xl"
                   />
 
                   <div className="flex-1 min-w-0">
@@ -727,12 +724,8 @@ export default function PatientMedicalFilesPanel({
                 </div>
 
                 <div
-                  className="px-4 py-2.5 flex items-center justify-between text-[11px]"
-                  style={{
-                    background: "var(--bg-card-raised)",
-                    borderTop: "1px solid var(--border)",
-                    color: "var(--text-3)",
-                  }}
+                  className="mt-3 flex items-center justify-between text-[11px]"
+                  style={{ color: "var(--text-3)" }}
                 >
                   <span className="flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />

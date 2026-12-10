@@ -9,6 +9,7 @@ import TimeSlotSelect from "@/components/ui/TimeSlotSelect";
 import PatientChartPanel from "@/components/clinic/PatientChartPanel";
 import { doctorEditAppointment } from "@/app/actions/doctorPortal";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 
 interface PatientRow {
   id: string;
@@ -109,13 +110,13 @@ export default function DoctorAppointmentsArchiveClient({
   }
 
   const AppointmentCard = ({ apt, showComplete }: { apt: AppointmentRow; showComplete: boolean }) => (
-    <div className="card p-5 hover:border-[#3d4f70] transition-colors">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-start gap-4">
-          <div className="patient-avatar patient-avatar-lg">{apt.patient.name[0]}</div>
-          <div>
+    <div style={{ ...listRowStyle, display: "block" }}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span style={listTileStyle}>{apt.patient.name[0]}</span>
+          <div className="min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
-              <h3 className="font-semibold text-white">{apt.patient.name}</h3>
+              <h3 className="text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{apt.patient.name}</h3>
               {apt.queueNumber && (
                 <span className="text-xs text-slate-500 font-mono bg-slate-800/60 px-2 py-0.5 rounded">#{apt.queueNumber}</span>
               )}
@@ -218,7 +219,7 @@ export default function DoctorAppointmentsArchiveClient({
             <p className="text-slate-600 text-sm">{ar ? "لا توجد مواعيد قادمة" : "No upcoming appointments"}</p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="flex flex-col gap-2">
             {pending.map((apt) => <AppointmentCard key={apt.id} apt={apt} showComplete={false} />)}
           </div>
         )}
@@ -242,7 +243,7 @@ export default function DoctorAppointmentsArchiveClient({
             <p className="text-slate-600 text-sm">{ar ? "لا توجد مواعيد مكتملة بعد" : "No completed appointments yet"}</p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="flex flex-col gap-2">
             {completed.map((apt) => <AppointmentCard key={apt.id} apt={apt} showComplete={true} />)}
           </div>
         )}

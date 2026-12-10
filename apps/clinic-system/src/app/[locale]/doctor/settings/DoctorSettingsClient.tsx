@@ -714,23 +714,12 @@ export default function DoctorSettingsClient({
           )}
         </div>
 
-        {/* ── Settings sections: roomy rows, appearance pinned at the bottom ── */}
         <aside
           className="order-1 flex w-full shrink-0 flex-col gap-2 border-b lg:sticky lg:top-0 lg:order-2 lg:w-[16.5rem] lg:self-start lg:border-b-0 lg:border-s"
           style={{ borderColor: "var(--border)", padding: "12px" }}
           dir={ar ? "rtl" : "ltr"}
         >
-          {navItems.filter((item) => item.id !== "appearance").map(({ id, icon, label }) => (
-            <AppNavRow
-              key={id}
-              icon={icon}
-              label={label}
-              active={tab === id}
-              onClick={() => setTab(id)}
-            />
-          ))}
-          <div className="my-1 h-px" style={{ background: "var(--border)" }} />
-          {navItems.filter((item) => item.id === "appearance").map(({ id, icon, label }) => (
+          {navItems.map(({ id, icon, label }) => (
             <AppNavRow
               key={id}
               icon={icon}
