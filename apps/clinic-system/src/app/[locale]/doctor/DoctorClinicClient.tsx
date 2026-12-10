@@ -273,27 +273,40 @@ export default function DoctorClinicClient({ doctor, queue, deletedBySecretary =
                     )}
                   </div>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Button className="flex-1 gap-2 min-w-0" size="sm"
-                    onClick={() => { setActiveApt(current); setConsultOpen(true); }}>
-                    <NotebookPen className="h-4 w-4" />{ar ? "إنهاء الكشف وتسجيله" : "Complete Consultation"}
-                  </Button>
-                  <Button variant="outline" size="sm" className="gap-1.5 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 shrink-0"
+                <div className="mt-4 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => { setActiveApt(current); setConsultOpen(true); }}
+                    style={{ ...listRowStyle, background: "linear-gradient(180deg, #38bdf8, #0284c7)", color: "#fff", border: "none" }}
+                  >
+                    <span style={{ ...listTileStyle, background: "rgba(255,255,255,0.18)", color: "#fff", border: "none" }}>
+                      <NotebookPen className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1 text-[15px] font-semibold">{ar ? "إنهاء الكشف وتسجيله" : "Complete consultation"}</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => {
                       setHoldTargetId(current.id);
                       setSelectedHoldTests([]);
                       setCustomHoldNote("");
                       setHoldMenuOpen(true);
-                    }}>
-                    <FlaskConical className="h-4 w-4" />
-                    {ar ? "إرسال لفحص" : "Send for Test"}
-                    <ChevronDown className="h-3.5 w-3.5" />
-                  </Button>
+                    }}
+                    style={listRowStyle}
+                  >
+                    <span style={listTileStyle}><FlaskConical className="h-[18px] w-[18px]" /></span>
+                    <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "إرسال لفحص" : "Send for a test"}</span>
+                  </button>
                   {waiting.length > 0 && (
-                    <Button variant="outline" size="sm" className="gap-1.5 shrink-0"
-                      onClick={() => act(() => callNextPatient(doctor.id))} disabled={isPending}>
-                      <PlayCircle className="h-4 w-4" />{ar ? "التالي" : "Next"}
-                    </Button>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => act(() => callNextPatient(doctor.id))}
+                      style={listRowStyle}
+                    >
+                      <span style={listTileStyle}><PlayCircle className="h-[18px] w-[18px]" /></span>
+                      <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "التالي" : "Next"}</span>
+                    </button>
                   )}
                 </div>
 

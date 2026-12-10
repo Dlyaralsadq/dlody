@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Mic,
-  MicOff,
   Sparkles,
   ShieldAlert,
   AlertTriangle,
@@ -15,10 +14,15 @@ import {
   Printer,
   Check,
   AlertCircle,
+  Stethoscope,
+  FileText,
+  X,
 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import PatientChartPanel from "@/components/clinic/PatientChartPanel";
+import ClinicalBlock from "@/components/clinic/ClinicalBlock";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import { completeAppointment } from "@/app/actions/clinic";
 import {
   getPatientSafetyContext,
@@ -366,7 +370,7 @@ export default function SmartConsultationModal({
             ? "إنهاء الكشف والوصفة الذكية"
             : "Smart Consultation & Prescription"
       }
-      size="lg"
+      size="xl"
       footer={
         casePostStep ? (
           <>
@@ -385,39 +389,40 @@ export default function SmartConsultationModal({
             </Button>
           </>
         ) : (
-          <div className="flex flex-wrap items-center justify-between w-full gap-2">
+          <div className="flex w-full flex-col gap-2">
+            <button type="button" onClick={handlePrintQrPrescription} style={listRowStyle}>
+              <span style={listTileStyle}><Printer className="h-[18px] w-[18px]" /></span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+                {ar ? "طباعة الوصفة" : "Print prescription"}
+              </span>
+            </button>
+            {diagnosis.trim().length > 2 && (
+              <button type="button" disabled={saving} onClick={() => saveConsultation(true)} style={listRowStyle}>
+                <span style={listTileStyle}><Sparkles className="h-[18px] w-[18px]" /></span>
+                <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+                  {ar ? "إنهاء الكشف وتحويله لمنشور" : "Finish and create a tip"}
+                </span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={handlePrintQrPrescription}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition"
+              disabled={saving}
+              onClick={() => saveConsultation(false)}
+              style={{ ...listRowStyle, background: "linear-gradient(180deg, #38bdf8, #0284c7)", color: "#fff", border: "none" }}
             >
-              <Printer className="h-3.5 w-3.5 text-sky-400" />
-              {ar ? "طباعة وصفة QR" : "Print QR Rx"}
+              <span style={{ ...listTileStyle, background: "rgba(255,255,255,0.18)", color: "#fff", border: "none" }}>
+                <CheckCheck className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold">
+                {saving ? (ar ? "جارٍ الحفظ" : "Saving") : (ar ? "إنهاء الكشف وأرشفته" : "Complete and archive")}
+              </span>
             </button>
-            <div className="flex items-center gap-2 ms-auto">
-              <Button variant="secondary" onClick={onClose} disabled={saving}>
+            <button type="button" onClick={onClose} disabled={saving} style={listRowStyle}>
+              <span style={listTileStyle}><X className="h-[18px] w-[18px]" /></span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
                 {ar ? "إلغاء" : "Cancel"}
-              </Button>
-              {diagnosis.trim().length > 2 && (
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => saveConsultation(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/12 px-3 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/20 transition disabled:opacity-50"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {ar ? "إنهاء + تحويل لمنشور توعوي" : "Finish + Create Tip Post"}
-                </button>
-              )}
-              <Button
-                onClick={() => saveConsultation(false)}
-                loading={saving}
-                variant="success"
-              >
-                <CheckCheck className="h-4 w-4" />
-                {ar ? "إنهاء وأرشفة" : "Complete & Archive"}
-              </Button>
-            </div>
+              </span>
+            </button>
           </div>
         )
       }
@@ -440,15 +445,13 @@ export default function SmartConsultationModal({
       ) : (
         <div className="space-y-4">
           {/* Patient header + known allergies badge */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sky-500/8 border border-sky-500/20 p-3">
-            <div className="flex items-center gap-3">
-              <div className="patient-avatar patient-avatar-md">{appointment.patient.name[0]}</div>
-              <div>
-                <p className="font-semibold text-white text-sm">{appointment.patient.name}</p>
-                <p className="text-xs text-slate-400">
-                  {formatTime(appointment.date, locale)} · #{appointment.appointmentNumber}
-                </p>
-              </div>
+          <div style={listRowStyle}>
+            <span style={listTileStyle}>{appointment.patient.name[0]}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{appointment.patient.name}</p>
+              <p className="text-xs" style={{ color: "var(--text-3)" }}>
+                {formatTime(appointment.date, locale)} · #{appointment.appointmentNumber}
+              </p>
             </div>
             {allergiesText && (
               <span className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300">
@@ -458,36 +461,30 @@ export default function SmartConsultationModal({
             )}
           </div>
 
-          {/* ── 1. Voice-to-Rx & Smart Dictation Bar ── */}
-          <div className="rounded-2xl border border-sky-500/25 bg-sky-500/[0.06] p-3.5 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Mic className={`h-4 w-4 ${listening ? "text-rose-400 animate-pulse" : "text-sky-400"}`} />
-                <span className="text-xs font-bold text-white">
-                  {ar ? "الإملاء الصوتي السريري الذكي (Voice-to-Rx)" : "Smart Voice-to-Rx Dictation"}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setDictationLang((l) => (l === "ar-IQ" ? "en-US" : "ar-IQ"))}
-                  className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-semibold text-slate-300"
-                >
-                  {dictationLang === "ar-IQ" ? "عربي / مصطلحات" : "English"}
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleVoiceDictation}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                    listening
-                      ? "bg-rose-500 text-white animate-pulse"
-                      : "bg-sky-500/20 text-sky-300 border border-sky-400/30 hover:bg-sky-500/30"
-                  }`}
-                >
-                  {listening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
-                  {listening ? (ar ? "إيقاف التسجيل" : "Stop") : ar ? "تحدّث الآن" : "Dictate"}
-                </button>
-              </div>
+          <div className="flex flex-col gap-2">
+            <div style={listRowStyle}>
+              <span style={listTileStyle}>
+                <Mic className={`h-[18px] w-[18px] ${listening ? "text-rose-400" : ""}`} />
+              </span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+                {ar ? "الإملاء الصوتي" : "Voice dictation"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setDictationLang((l) => (l === "ar-IQ" ? "en-US" : "ar-IQ"))}
+                className="shrink-0 rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold"
+                style={{ color: "var(--text-2)" }}
+              >
+                {dictationLang === "ar-IQ" ? "عربي" : "English"}
+              </button>
+              <button
+                type="button"
+                onClick={toggleVoiceDictation}
+                className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-white"
+                style={{ background: listening ? "#e11d48" : "#0284c7" }}
+              >
+                {listening ? (ar ? "إيقاف" : "Stop") : ar ? "تحدّث" : "Dictate"}
+              </button>
             </div>
 
             {voiceError && <p className="text-[11px] text-amber-300">{voiceError}</p>}
@@ -515,48 +512,42 @@ export default function SmartConsultationModal({
             </div>
           </div>
 
-          {/* ── 2. Quick-Rx Templates Bar ── */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setShowTemplates((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/30 bg-teal-500/10 px-3 py-1.5 text-xs font-bold text-teal-300 hover:bg-teal-500/18 transition"
-              >
-                <Pill className="h-3.5 w-3.5" />
-                {ar ? `قوالب الوصفات الجاهزة (${templates.length})` : `Quick Rx Templates (${templates.length})`}
-              </button>
-              <button
-                type="button"
-                disabled={savingTpl || (!diagnosis.trim() && !prescription.trim())}
-                onClick={handleSaveAsTemplate}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white disabled:opacity-40 transition"
-              >
-                <BookmarkPlus className="h-3.5 w-3.5 text-amber-400" />
-                {tplSavedToast
-                  ? ar
-                    ? "✓ حُفظ القالب"
-                    : "Saved!"
-                  : ar
-                    ? "حفظ الوصفة الحالية كقالب"
-                    : "Save as Template"}
-              </button>
-            </div>
+          <div className="flex flex-col gap-2">
+            <button type="button" onClick={() => setShowTemplates((v) => !v)} style={listRowStyle}>
+              <span style={listTileStyle}><Pill className="h-[18px] w-[18px]" /></span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+                {ar ? `قوالب الوصفات (${templates.length})` : `Prescription templates (${templates.length})`}
+              </span>
+            </button>
+            <button
+              type="button"
+              disabled={savingTpl || (!diagnosis.trim() && !prescription.trim())}
+              onClick={handleSaveAsTemplate}
+              style={{ ...listRowStyle, opacity: savingTpl || (!diagnosis.trim() && !prescription.trim()) ? 0.45 : 1 }}
+            >
+              <span style={listTileStyle}><BookmarkPlus className="h-[18px] w-[18px]" /></span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+                {tplSavedToast ? (ar ? "حُفظ القالب" : "Template saved") : (ar ? "حفظ الوصفة الحالية كقالب" : "Save this prescription as a template")}
+              </span>
+            </button>
           </div>
 
           {showTemplates && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/25 p-3 max-h-44 overflow-y-auto">
+            <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
               {templates.map((tpl) => (
                 <button
                   key={tpl.id}
                   type="button"
                   onClick={() => applyTemplate(tpl)}
-                  className="text-start rounded-xl border border-white/8 bg-white/[0.03] hover:border-teal-500/40 hover:bg-teal-500/10 p-2.5 transition"
+                  style={listRowStyle}
                 >
-                  <p className="text-xs font-bold text-white truncate">
-                    {ar ? tpl.titleAr : tpl.titleEn}
-                  </p>
-                  <p className="text-[11px] text-slate-400 truncate mt-0.5">{tpl.prescription}</p>
+                  <span style={listTileStyle}><Pill className="h-[18px] w-[18px]" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+                      {ar ? tpl.titleAr : tpl.titleEn}
+                    </span>
+                    <span className="block truncate text-xs" style={{ color: "var(--text-3)" }}>{tpl.prescription}</span>
+                  </span>
                 </button>
               ))}
             </div>
@@ -598,63 +589,59 @@ export default function SmartConsultationModal({
           )}
 
           {/* ── 4. Diagnosis, Iraqi Drug Picker, Prescription, Notes ── */}
-          <div className="space-y-3">
-            <div>
-              <label className="form-label">{ar ? "التشخيص / الحالة المرضية" : "Diagnosis"}</label>
+          <div className="flex flex-col gap-2">
+            <ClinicalBlock icon={Stethoscope} title={ar ? "التشخيص" : "Diagnosis"}>
               <textarea
-                rows={2}
+                rows={3}
                 value={diagnosis}
                 onChange={(e) => setDiagnosis(e.target.value)}
                 placeholder={ar ? "التشخيص والحالة المرضية..." : "Diagnosis and condition..."}
                 className="form-input w-full resize-none"
               />
-            </div>
+            </ClinicalBlock>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <label className="form-label !mb-0">{ar ? "الوصفة الطبية (℞)" : "Prescription (℞)"}</label>
-                <input
-                  value={drugQuery}
-                  onChange={(e) => setDrugQuery(e.target.value)}
-                  dir="ltr"
-                  placeholder={ar ? "+ ابحث في قاموس الأدوية للإضافة السريعة..." : "+ Quick add medication..."}
-                  className="rounded-lg border border-white/12 bg-black/25 px-2.5 py-1 text-xs text-white placeholder:text-slate-500 w-64 max-w-full focus:outline-none focus:border-sky-500/50"
-                />
-              </div>
-
-              <div className="flex items-center gap-1.5 flex-wrap">
+            <ClinicalBlock icon={Pill} title={ar ? "الوصفة الطبية" : "Prescription"}>
+              <input
+                value={drugQuery}
+                onChange={(e) => setDrugQuery(e.target.value)}
+                dir="ltr"
+                placeholder={ar ? "ابحث عن دواء لإضافته" : "Search a medicine to add"}
+                className="form-input w-full text-sm"
+              />
+              <div className="mt-2 flex flex-col gap-2">
                 {filteredDrugs.map((drug) => (
                   <button
                     key={drug.name}
                     type="button"
                     onClick={() => appendDrug(drug)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] hover:border-sky-500/40 hover:bg-sky-500/12 px-2 py-1 text-[11px] text-slate-200 transition"
+                    style={listRowStyle}
                   >
-                    <Plus className="h-3 w-3 text-sky-400" />
-                    <span dir="ltr">{drug.name}</span>
+                    <span style={listTileStyle}><Plus className="h-[18px] w-[18px]" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold" style={{ color: "var(--text-1)" }} dir="ltr">{drug.name}</span>
+                      <span className="block truncate text-xs" style={{ color: "var(--text-3)" }}>{drug.generic}</span>
+                    </span>
                   </button>
                 ))}
               </div>
-
               <textarea
-                rows={4}
+                rows={5}
                 value={prescription}
                 onChange={(e) => setPrescription(e.target.value)}
                 placeholder={ar ? "الأدوية والجرعات..." : "Medications and dosages..."}
-                className="form-input w-full"
+                className="form-input mt-2 w-full"
               />
-            </div>
+            </ClinicalBlock>
 
-            <div>
-              <label className="form-label">{ar ? "توصيات المريض وملاحظات المراجعة" : "Instructions & Notes"}</label>
+            <ClinicalBlock icon={FileText} title={ar ? "توصيات المريض" : "Instructions"}>
               <textarea
-                rows={2}
+                rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={ar ? "تعليمات الغذاء، الفحوصات القادمة، وموعد المراجعة..." : "Follow-up notes..."}
                 className="form-input w-full resize-none"
               />
-            </div>
+            </ClinicalBlock>
 
             <p className="text-xs text-slate-500 flex items-center gap-1.5">
               <AlertCircle className="h-3.5 w-3.5 text-amber-500/70" />

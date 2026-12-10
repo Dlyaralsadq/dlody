@@ -11,6 +11,7 @@ import { doctorEditAppointment } from "@/app/actions/doctorPortal";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
 import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import ExamReviewBadge from "@/components/clinic/ExamReviewBadge";
+import ClinicalBlock from "@/components/clinic/ClinicalBlock";
 import SurgeryBadge from "@/components/clinic/SurgeryBadge";
 
 interface PatientRow {
@@ -164,33 +165,22 @@ export default function DoctorAppointmentsArchiveClient({
       </div>
 
       {(apt.diagnosis || apt.prescription || apt.notes) && (
-        <div className="mt-4 border-t border-[#1e2536] pt-4 space-y-3">
+        <div className="mt-3 flex flex-col gap-2">
           {apt.diagnosis && (
-            <div className="rounded-xl bg-blue-500/8 border border-blue-500/15 p-3">
-              <p className="text-xs font-semibold text-blue-400 mb-1.5 flex items-center gap-1.5">
-                <CheckCheck className="h-3 w-3" />{ar ? "التشخيص" : "Diagnosis"}
-              </p>
-              <p className="text-xs text-slate-300 leading-relaxed">{apt.diagnosis}</p>
-            </div>
+            <ClinicalBlock icon={CheckCheck} title={ar ? "التشخيص" : "Diagnosis"}>
+              <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--text-2)" }}>{apt.diagnosis}</p>
+            </ClinicalBlock>
           )}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {apt.prescription && (
-              <div className="rounded-xl bg-purple-500/8 border border-purple-500/15 p-3">
-                <p className="text-xs font-semibold text-purple-400 mb-1.5 flex items-center gap-1.5">
-                  <Pill className="h-3 w-3" />{ar ? "الوصفة الطبية" : "Prescription"}
-                </p>
-                <p className="text-xs text-slate-400 leading-relaxed">{apt.prescription}</p>
-              </div>
-            )}
-            {apt.notes && (
-              <div className="rounded-xl bg-slate-700/30 border border-[#2a3347] p-3">
-                <p className="text-xs font-semibold text-slate-400 mb-1.5 flex items-center gap-1.5">
-                  <FileText className="h-3 w-3" />{ar ? "ملاحظات" : "Notes"}
-                </p>
-                <p className="text-xs text-slate-500 leading-relaxed">{apt.notes}</p>
-              </div>
-            )}
-          </div>
+          {apt.prescription && (
+            <ClinicalBlock icon={Pill} title={ar ? "الوصفة الطبية" : "Prescription"}>
+              <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--text-2)" }}>{apt.prescription}</p>
+            </ClinicalBlock>
+          )}
+          {apt.notes && (
+            <ClinicalBlock icon={FileText} title={ar ? "توصيات المريض" : "Instructions"}>
+              <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--text-2)" }}>{apt.notes}</p>
+            </ClinicalBlock>
+          )}
         </div>
       )}
     </div>

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import { listRowStyle } from "@/components/layout/AppNavRow";
+import ClinicalBlock from "@/components/clinic/ClinicalBlock";
 import { fetchLivePatientMedicalFiles } from "@/app/actions/patientMedicalFiles";
 import type { DoctorMedicalFileDTO } from "@/lib/patientMedicalFiles";
 
@@ -469,42 +470,23 @@ export default function PatientMedicalFilesPanel({
                     </span>
                   </div>
 
-                  {visit.diagnosis && (
-                    <div className="space-y-1">
-                      <p className="text-[11px] font-bold" style={{ color: "var(--text-3)" }}>
-                        {ar ? "التشخيص:" : "Diagnosis:"}
-                      </p>
-                      <p className="text-xs sm:text-sm font-bold leading-relaxed" style={{ color: "var(--text-1)" }}>
-                        {visit.diagnosis}
-                      </p>
-                    </div>
-                  )}
-
-                  {visit.prescription && (
-                    <div className="rounded-xl p-3 border border-emerald-500/25 bg-emerald-500/[0.07] space-y-1">
-                      <p className="text-[11px] font-extrabold text-emerald-600 flex items-center gap-1.5">
-                        <Pill size={13} />
-                        {ar ? "الوصفة الطبية والعلاج:" : "Prescription & Medication:"}
-                      </p>
-                      <p
-                        className="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-medium"
-                        style={{ color: "var(--text-1)" }}
-                      >
-                        {visit.prescription}
-                      </p>
-                    </div>
-                  )}
-
-                  {visit.notes && (
-                    <div className="space-y-1">
-                      <p className="text-[11px] font-bold" style={{ color: "var(--text-3)" }}>
-                        {ar ? "توصيات وملاحظات الطبيب:" : "Doctor's Notes:"}
-                      </p>
-                      <p className="text-xs leading-relaxed whitespace-pre-wrap" style={{ color: "var(--text-2)" }}>
-                        {visit.notes}
-                      </p>
-                    </div>
-                  )}
+                  <div className="flex flex-col gap-2">
+                    {visit.diagnosis && (
+                      <ClinicalBlock icon={Stethoscope} title={ar ? "التشخيص" : "Diagnosis"}>
+                        <p className="text-sm font-semibold leading-relaxed whitespace-pre-line" style={{ color: "var(--text-1)" }}>{visit.diagnosis}</p>
+                      </ClinicalBlock>
+                    )}
+                    {visit.prescription && (
+                      <ClinicalBlock icon={Pill} title={ar ? "الوصفة الطبية" : "Prescription"}>
+                        <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--text-1)" }}>{visit.prescription}</p>
+                      </ClinicalBlock>
+                    )}
+                    {visit.notes && (
+                      <ClinicalBlock icon={FileText} title={ar ? "توصيات الطبيب" : "Doctor's notes"}>
+                        <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--text-2)" }}>{visit.notes}</p>
+                      </ClinicalBlock>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

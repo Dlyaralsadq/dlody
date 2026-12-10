@@ -11,6 +11,7 @@ import { formatDate, formatTime, calculateAge } from "@/lib/utils";
 import { getPatientHistoryForDoctor } from "@/app/actions/clinic";
 import PatientChartPanel from "@/components/clinic/PatientChartPanel";
 import PatientSurgeryPanel from "@/components/clinic/PatientSurgeryPanel";
+import ClinicalBlock from "@/components/clinic/ClinicalBlock";
 import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import { updateRecurringPatientData } from "@/app/actions/doctorPortal";
 
@@ -360,28 +361,21 @@ export default function RecurringPatientsClient({ patients, doctorId, locale, to
                               <span className="text-slate-600 font-medium">{ar ? "السبب: " : "Reason: "}</span>{apt.reason}
                             </p>
                           )}
-                          <div className="space-y-2">
+                          <div className="flex flex-col gap-2">
                             {apt.diagnosis && (
-                              <div className="rounded-lg bg-blue-500/8 border border-blue-500/15 px-3 py-2">
-                                <p className="text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-1">{ar ? "التشخيص / الحالة المرضية" : "Diagnosis"}</p>
-                                <p className="text-xs text-slate-300 leading-relaxed">{apt.diagnosis}</p>
-                              </div>
+                              <ClinicalBlock icon={Stethoscope} title={ar ? "التشخيص" : "Diagnosis"}>
+                                <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--text-2)" }}>{apt.diagnosis}</p>
+                              </ClinicalBlock>
                             )}
                             {apt.prescription && (
-                              <div className="rounded-lg bg-purple-500/8 border border-purple-500/15 px-3 py-2">
-                                <p className="text-[10px] font-bold text-purple-400 uppercase tracking-wider mb-1 flex items-center gap-1">
-                                  <Pill className="h-2.5 w-2.5" />{ar ? "الوصفة الطبية" : "Prescription"}
-                                </p>
-                                <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">{apt.prescription}</p>
-                              </div>
+                              <ClinicalBlock icon={Pill} title={ar ? "الوصفة الطبية" : "Prescription"}>
+                                <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--text-2)" }}>{apt.prescription}</p>
+                              </ClinicalBlock>
                             )}
                             {apt.notes && (
-                              <div className="rounded-lg bg-slate-700/30 border border-white/6 px-3 py-2">
-                                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
-                                  <FileText className="h-2.5 w-2.5" />{ar ? "ملاحظات" : "Notes"}
-                                </p>
-                                <p className="text-xs text-slate-500 leading-relaxed">{apt.notes}</p>
-                              </div>
+                              <ClinicalBlock icon={FileText} title={ar ? "توصيات المريض" : "Instructions"}>
+                                <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: "var(--text-2)" }}>{apt.notes}</p>
+                              </ClinicalBlock>
                             )}
                             {!apt.diagnosis && !apt.prescription && !apt.notes && (
                               <p className="text-xs text-slate-700 italic">{ar ? "لم تُسجَّل بيانات طبية لهذه الزيارة" : "No medical data recorded"}</p>
