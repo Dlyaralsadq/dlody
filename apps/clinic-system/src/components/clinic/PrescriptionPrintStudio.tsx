@@ -1,7 +1,7 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
-import type { RxLogo, RxPage, RxPaper, RxPrintSettings } from "@/lib/prescriptionPrint";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { saveRxTemplate, type RxLogo, type RxPage, type RxPaper, type RxPrintSettings } from "@/lib/prescriptionPrint";
 
 const PAPERS: { id: RxPaper; ar: string; en: string }[] = [
   { id: "royal", ar: "ليلية", en: "Night" },
@@ -57,12 +57,18 @@ export default function PrescriptionPrintStudio({
   onChange,
   previewHtml,
   clinicLogoAvailable,
+  doctorId,
+  templateUrl,
+  onTemplateChange,
 }: {
   ar: boolean;
   settings: RxPrintSettings;
   onChange: (next: RxPrintSettings) => void;
   previewHtml: string;
   clinicLogoAvailable: boolean;
+  doctorId: string;
+  templateUrl: string | null;
+  onTemplateChange: (url: string | null) => void;
 }) {
   function patch(partial: Partial<RxPrintSettings>) {
     onChange({ ...settings, ...partial });
@@ -77,7 +83,47 @@ export default function PrescriptionPrintStudio({
     { key: "showPatientExtra", ar: "بيانات المريض", en: "Patient" },
     { key: "showSignature", ar: "التوقيع", en: "Signature" },
     { key: "showWatermark", ar: "العلامة المائية", en: "Watermark" },
+    { key: "showDoctorName", ar: "اسم الطبيب", en: "Doctor name" },
   ];
+
+  const [templateNote, setTemplateNote] = useState("");
+
+  async function uploadTemplate(file: File) {
+    setTemplateNote("");
+    if (!file.type.startsWith("image/")) {
+      setTemplateNote(ar ? "ارفع صورة للورقة، مثل JPG أو PNG." : "Upload an image of the sheet, such as JPG or PNG.");
+      return;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxEdge = 1400;
+      const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("canvas");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      if (dataUrl.length > 1_800_000) {
+        setTemplateNote(ar ? "الصورة كبيرة. جرّب صورة أوضح وأصغر." : "That image is too large. Try a smaller one.");
+        return;
+      }
+      saveRxTemplate(doctorId, dataUrl);
+      onTemplateChange(dataUrl);
+      patch({ useOwnTemplate: true });
+    } catch {
+      setTemplateNote(ar ? "تعذر حفظ النموذج على هذا الجهاز." : "Could not save the template on this device.");
+    }
+  }
+
+  function clearTemplate() {
+    saveRxTemplate(doctorId, null);
+    onTemplateChange(null);
+    patch({ useOwnTemplate: false });
+    setTemplateNote("");
+  }
 
   return (
     <div
@@ -101,6 +147,36 @@ export default function PrescriptionPrintStudio({
           gap: 12,
         }}
       >
+        <Group title={ar ? "نموذج الورقة" : "Sheet template"}>
+          <label style={{ padding: "4px 8px", borderRadius: 999, border: "1px solid var(--border)", background: "var(--bg-card-raised)", color: "var(--text-1)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+            {ar ? "رفع نموذجي" : "Upload mine"}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void uploadTemplate(file);
+              }}
+            />
+          </label>
+          {templateUrl && (
+            <Chip
+              active={settings.useOwnTemplate}
+              label={ar ? "نموذجي" : "My sheet"}
+              onClick={() => patch({ useOwnTemplate: !settings.useOwnTemplate })}
+            />
+          )}
+          {templateUrl && (
+            <button type="button" onClick={clearTemplate} style={{ padding: "4px 8px", borderRadius: 999, border: "1px solid var(--border)", background: "transparent", color: "var(--text-3)", fontSize: 12, cursor: "pointer" }}>
+              {ar ? "حذف" : "Remove"}
+            </button>
+          )}
+        </Group>
+        {templateNote && (
+          <p style={{ fontSize: 11, color: "var(--text-3)", lineHeight: 1.5 }}>{templateNote}</p>
+        )}
         <Group title={ar ? "شكل الورقة" : "Paper"}>
           {PAPERS.map((paper) => (
             <Chip

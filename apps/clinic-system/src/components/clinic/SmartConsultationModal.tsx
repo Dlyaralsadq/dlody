@@ -43,6 +43,7 @@ import {
   buildPrescriptionHtml,
   DEFAULT_RX_PRINT,
   loadRxPrintSettings,
+  loadRxTemplate,
   saveRxPrintSettings,
   type RxPrintSettings,
 } from "@/lib/prescriptionPrint";
@@ -125,6 +126,7 @@ export default function SmartConsultationModal({
   const [postPublished, setPostPublished] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [rxSettings, setRxSettings] = useState<RxPrintSettings>(DEFAULT_RX_PRINT);
+  const [rxTemplate, setRxTemplate] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen || !appointment) return;
@@ -141,6 +143,7 @@ export default function SmartConsultationModal({
     setPostPublished(false);
     setPrintOpen(false);
     setRxSettings(loadRxPrintSettings(doctor.id));
+    setRxTemplate(loadRxTemplate(doctor.id));
 
     let cancelled = false;
     getPatientSafetyContext(doctor.id, appointment.patient.id)
@@ -308,6 +311,7 @@ export default function SmartConsultationModal({
         prescription,
         notes,
         qrUrl: `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrPayload}`,
+        templateUrl: rxTemplate,
       },
       rxSettings,
       autoPrint
@@ -462,6 +466,9 @@ export default function SmartConsultationModal({
           ar={ar}
           settings={rxSettings}
           clinicLogoAvailable={Boolean(doctor.logoUrl)}
+          doctorId={doctor.id}
+          templateUrl={rxTemplate}
+          onTemplateChange={setRxTemplate}
           previewHtml={prescriptionDocument(false)}
           onChange={(next) => {
             setRxSettings(next);

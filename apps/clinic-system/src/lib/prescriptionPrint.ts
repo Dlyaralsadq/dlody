@@ -14,6 +14,8 @@ export type RxPrintSettings = {
   showPatientExtra: boolean;
   showSignature: boolean;
   showWatermark: boolean;
+  showDoctorName: boolean;
+  useOwnTemplate: boolean;
   footerNote: string;
 };
 
@@ -29,6 +31,8 @@ export const DEFAULT_RX_PRINT: RxPrintSettings = {
   showPatientExtra: false,
   showSignature: true,
   showWatermark: true,
+  showDoctorName: true,
+  useOwnTemplate: false,
   footerNote: "تم التوثيق رقمياً على منصة طبيبي · tabibee.com",
 };
 
@@ -51,6 +55,23 @@ export function saveRxPrintSettings(doctorId: string, settings: RxPrintSettings)
   window.localStorage.setItem(STORAGE_PREFIX + doctorId, JSON.stringify(settings));
 }
 
+const TEMPLATE_PREFIX = "tabibee-rx-template:";
+
+export function loadRxTemplate(doctorId: string): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(TEMPLATE_PREFIX + doctorId);
+}
+
+export function saveRxTemplate(doctorId: string, dataUrl: string | null) {
+  if (typeof window === "undefined") return;
+  const key = TEMPLATE_PREFIX + doctorId;
+  if (!dataUrl) {
+    window.localStorage.removeItem(key);
+    return;
+  }
+  window.localStorage.setItem(key, dataUrl);
+}
+
 export type RxPrintData = {
   doctorName: string;
   specialty: string;
@@ -69,6 +90,7 @@ export type RxPrintData = {
   prescription: string;
   notes: string;
   qrUrl: string;
+  templateUrl?: string | null;
 };
 
 function esc(value: string) {
@@ -89,12 +111,15 @@ export function buildPrescriptionHtml(
   settings: RxPrintSettings,
   autoPrint: boolean
 ) {
-  const clinicLogo =
-    settings.logo === "clinic" || settings.logo === "both"
+  const usingOwn = Boolean(settings.useOwnTemplate && data.templateUrl);
+  const clinicLogo = usingOwn
+    ? ""
+    : settings.logo === "clinic" || settings.logo === "both"
       ? logoImg(data.clinicLogoUrl, data.doctorName)
       : "";
-  const brandLogo =
-    settings.logo === "tabibee" || settings.logo === "both"
+  const brandLogo = usingOwn
+    ? ""
+    : settings.logo === "tabibee" || settings.logo === "both"
       ? logoImg(data.tabibeeLogoUrl, "طبيبي")
       : "";
 
@@ -123,8 +148,19 @@ export function buildPrescriptionHtml(
   const signature = settings.showSignature
     ? `<div class="sign"><span class="sign-line"></span><span>توقيع الطبيب</span><strong>${esc(data.doctorName)}</strong></div>`
     : "";
-  const watermark = settings.showWatermark
+  const watermark = settings.showWatermark && !usingOwn
     ? `<div class="watermark">طبيبي</div>`
+    : "";
+  const doctorHead = settings.showDoctorName
+    ? `<header class="hdr">
+        <div class="logos">${clinicLogo}${brandLogo}</div>
+        <div class="who">
+          <div class="doc">${esc(data.doctorName)}</div>
+          <div class="spec">${esc(data.specialty)}${data.qualification ? ` · ${esc(data.qualification)}` : ""}</div>
+          ${meta.length ? `<div class="meta">${meta.join(" · ")}</div>` : ""}
+        </div>
+      </header>
+      ${usingOwn ? "" : `<div class="pulse"></div>`}`
     : "";
 
   return `<!DOCTYPE html>
@@ -164,14 +200,17 @@ export function buildPrescriptionHtml(
     .inner { position: relative; z-index: 1; padding: 0 0 22px; }
     .hdr {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 18px 22px;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      padding: 18px 22px 14px;
       background: var(--header);
       color: var(--header-ink);
       border-bottom: 3px solid var(--line);
     }
-    .logos { display: flex; align-items: center; gap: 8px; }
+    .logos { display: flex; align-items: center; justify-content: center; gap: 8px; }
     .logo {
       width: 58px;
       height: 58px;
@@ -180,14 +219,14 @@ export function buildPrescriptionHtml(
       border-radius: 14px;
       padding: 4px;
     }
-    .doc { font-size: 22px; font-weight: 800; line-height: 1.3; }
-    .spec { margin-top: 3px; font-size: 13px; opacity: 0.82; }
-    .meta { margin-top: 6px; font-size: 11px; opacity: 0.75; }
+    .who { width: 100%; text-align: center; padding: 0; }
+    .doc { font-size: 22px; font-weight: 800; line-height: 1.3; text-align: center; }
+    .spec { margin-top: 3px; font-size: 13px; opacity: 0.82; text-align: center; }
+    .meta { margin-top: 6px; font-size: 11px; opacity: 0.75; text-align: center; }
     .pulse {
       height: 3px;
       background: linear-gradient(90deg, transparent, var(--line), transparent);
     }
-    .who { padding: 16px 22px 0; }
     .patient {
       margin: 14px 22px 0;
       padding: 12px 14px;
@@ -248,6 +287,18 @@ export function buildPrescriptionHtml(
       --panel: #f8fafc; --logo-well: #fff; --mark: rgba(29,78,216,.05);
     }
     body.paper-framed .sheet { box-shadow: inset 0 0 0 10px #fff, inset 0 0 0 12px #1e293b, inset 0 0 0 16px #fff, inset 0 0 0 17px #94a3b8; }
+    body.paper-own .sheet {
+      background-color: #fff;
+      background-image: url("${(data.templateUrl ?? "").replace(/"/g, "")}");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 100% 100%;
+      box-shadow: none;
+      border: none;
+    }
+    body.paper-own .hdr { background: transparent; color: #0f172a; border: none; }
+    body.paper-own .pulse { display: none; }
+    body.paper-own .patient, body.paper-own .block { background: transparent; border-color: transparent; }
     body.page-a6 .doc { font-size: 16px; }
     body.page-a6 .spec, body.page-a6 .meta, body.page-a6 .patient, body.page-a6 .ftr { font-size: 11px; }
     body.page-a6 .hdr { gap: 8px; padding: 12px 14px; }
@@ -262,22 +313,15 @@ export function buildPrescriptionHtml(
       body.paper-cream .sheet { box-shadow: none; border: 2px solid #c4a574; }
       body.paper-framed .sheet { box-shadow: none; border: 3px double #1e293b; }
       body.paper-clinical .sheet { box-shadow: none; border-inline-start: 8px solid #0f766e; }
+      body.paper-own .sheet { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
-<body class="paper-${settings.paper} page-${settings.page}">
+<body class="${usingOwn ? "paper-own" : `paper-${settings.paper}`} page-${settings.page}">
   <div class="sheet">
     ${watermark}
     <div class="inner">
-      <header class="hdr">
-        <div class="logos">${clinicLogo}${brandLogo}</div>
-        <div>
-          <div class="doc">${esc(data.doctorName)}</div>
-          <div class="spec">${esc(data.specialty)}${data.qualification ? ` · ${esc(data.qualification)}` : ""}</div>
-          ${meta.length ? `<div class="meta">${meta.join(" · ")}</div>` : ""}
-        </div>
-      </header>
-      <div class="pulse"></div>
+      ${doctorHead}
       <section class="patient">
         <strong>المراجع</strong> ${esc(data.patientName)}
         &nbsp;·&nbsp; <strong>التاريخ</strong> ${esc(data.visitDate)}
