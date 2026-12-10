@@ -18,6 +18,7 @@ const LOGOS: { id: RxLogo; ar: string; en: string }[] = [
 ];
 
 const PAGES: { id: RxPage; ar: string; en: string }[] = [
+  { id: "a6", ar: "A6", en: "A6" },
   { id: "a5", ar: "A5", en: "A5" },
   { id: "a4", ar: "A4", en: "A4" },
 ];

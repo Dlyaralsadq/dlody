@@ -1,6 +1,6 @@
 export type RxPaper = "royal" | "cream" | "clinical" | "framed";
 export type RxLogo = "clinic" | "tabibee" | "both" | "none";
-export type RxPage = "a5" | "a4";
+export type RxPage = "a6" | "a5" | "a4";
 
 export type RxPrintSettings = {
   paper: RxPaper;
@@ -133,7 +133,7 @@ export function buildPrescriptionHtml(
   <meta charset="utf-8" />
   <title>وصفة طبية — ${esc(data.doctorName)}</title>
   <style>
-    @page { size: ${settings.page === "a4" ? "A4" : "A5"}; margin: 8mm; }
+    @page { size: ${settings.page === "a4" ? "A4" : settings.page === "a6" ? "A6" : "A5"}; margin: ${settings.page === "a6" ? "5mm" : "8mm"}; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -144,7 +144,7 @@ export function buildPrescriptionHtml(
     .sheet {
       position: relative;
       overflow: hidden;
-      min-height: ${settings.page === "a4" ? "270mm" : "190mm"};
+      min-height: ${settings.page === "a4" ? "270mm" : settings.page === "a6" ? "128mm" : "190mm"};
       background: var(--paper);
       color: var(--ink);
     }
@@ -248,6 +248,14 @@ export function buildPrescriptionHtml(
       --panel: #f8fafc; --logo-well: #fff; --mark: rgba(29,78,216,.05);
     }
     body.paper-framed .sheet { box-shadow: inset 0 0 0 10px #fff, inset 0 0 0 12px #1e293b, inset 0 0 0 16px #fff, inset 0 0 0 17px #94a3b8; }
+    body.page-a6 .doc { font-size: 16px; }
+    body.page-a6 .spec, body.page-a6 .meta, body.page-a6 .patient, body.page-a6 .ftr { font-size: 11px; }
+    body.page-a6 .hdr { gap: 8px; padding: 12px 14px; }
+    body.page-a6 .logo { width: 40px; height: 40px; border-radius: 10px; }
+    body.page-a6 .patient, body.page-a6 .block { margin-right: 14px; margin-left: 14px; }
+    body.page-a6 .rx { font-size: 12px; line-height: 1.65; }
+    body.page-a6 .qr { width: 62px; height: 62px; }
+    body.page-a6 .watermark { font-size: 40px; }
     @media print {
       body { background: white; }
       .sheet { min-height: auto; }
