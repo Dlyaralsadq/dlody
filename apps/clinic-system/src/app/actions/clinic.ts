@@ -6,13 +6,55 @@ import { generateId } from "@/lib/utils";
 import { isAppointmentSlotAvailable } from "@/app/actions/appointmentAvailability";
 import { resolveMatchingPatientUserId, syncPatientChartToPatientAccount } from "@/lib/patientMedicalFiles";
 import { recordSecretaryNotice } from "@/lib/secretaryNotices";
-import { clinicDateTime } from "@/lib/timeFormat";
+import { clinicDateTime, clinicDayKey } from "@/lib/timeFormat";
 
 function parseBookingDob(value?: string) {
   if (!value) return undefined;
   const [year, month, day] = value.split("-").map(Number);
   if (!year || !month || !day) return undefined;
   return new Date(Date.UTC(year, month - 1, day, 12));
+}
+
+function keepTodayExamHolds<T extends { arrivalStatus: string; date: Date }>(rows: T[]) {
+  const today = clinicDayKey(new Date());
+  return rows.filter((row) => row.arrivalStatus !== "on_hold" || clinicDayKey(row.date) === today);
+}
+
+function examReviewReason(reason: string | null | undefined, note: string) {
+  const current = reason?.trim();
+  return current ? `${current} · ${note}` : note;
+}
+
+/** A later booking for a patient who was sent out for a test becomes a result-review visit. */
+export async function examReviewForNewVisit(doctorId: string, patientId: string, newDate: Date) {
+  const open = await prisma.appointment.findMany({
+    where: {
+      doctorId,
+      patientId,
+      arrivalStatus: "on_hold",
+      status: { notIn: ["completed", "deleted", "cancelled"] },
+    },
+    orderBy: { date: "desc" },
+  });
+  const newDay = clinicDayKey(newDate);
+  const fromAnotherDay = open.filter((row) => clinicDayKey(row.date) !== newDay);
+  if (fromAnotherDay.length === 0) return null;
+
+  const examName = fromAnotherDay[0].holdReason?.trim() || "فحص";
+  await prisma.appointment.updateMany({
+    where: { id: { in: fromAnotherDay.map((row) => row.id) } },
+    data: { status: "completed", arrivalStatus: "done", completedAt: new Date(), holdReason: null },
+  });
+  const latest = fromAnotherDay[0];
+  await prisma.appointment.update({
+    where: { id: latest.id },
+    data: {
+      notes: [latest.notes, "أُغلق من لوحة الفحص الخارجي. النتيجة تُراجع في الموعد التالي."].filter(Boolean).join("\n"),
+      diagnosis: latest.diagnosis ?? "أُرسل للفحص، وتُراجع النتيجة في الموعد التالي",
+    },
+  });
+
+  return { holdReason: examName, reasonNote: `رؤية نتيجة الفحص (${examName})` };
 }
 
 function noticeWhen(date: Date) {
@@ -222,6 +264,7 @@ export async function quickBookAppointment(doctorId: string, data: {
   if (isFreeFollowUp) notesParts.push("مراجعة مجانية ضمن المهلة");
   notesParts.push(`رقم الهوية: ${nationalId}`);
 
+  const examReview = await examReviewForNewVisit(doctorId, patientId, dateTime);
   await prisma.appointment.create({
     data: {
       appointmentNumber,
@@ -233,7 +276,8 @@ export async function quickBookAppointment(doctorId: string, data: {
       status: "scheduled",
       isPaid: isFreeFollowUp,
       feeAmount: isFreeFollowUp ? 0 : null,
-      reason: data.reason,
+      reason: examReview ? examReviewReason(data.reason, examReview.reasonNote) : data.reason,
+      holdReason: examReview?.holdReason ?? null,
       notes: notesParts.join(" · "),
       patientNationalId: nationalId,
       patientGender: data.patientGender || null,
@@ -410,11 +454,11 @@ export async function getDoctorForDisplay(doctorId: string) {
 
 export async function getWaitingRoomData(doctorId: string) {
   // No date filter - show all active appointments to avoid timezone issues
-  const appointments = await prisma.appointment.findMany({
+  const appointments = keepTodayExamHolds(await prisma.appointment.findMany({
     where: { doctorId, status: { not: "completed" } },
     include: { patient: true },
     orderBy: [{ returnedFromTest: "desc" }, { queueNumber: "asc" }, { date: "asc" }],
-  });
+  }));
 
   const waiting    = appointments.filter(a => a.arrivalStatus === "arrived");
   const called     = appointments.find(a => a.arrivalStatus === "called");
@@ -490,7 +534,7 @@ export async function getAllAppointmentsForArchive(doctorId: string) {
       orderBy: { date: "asc" },
     }),
   ]);
-  return { completed, pending };
+  return { completed, pending: keepTodayExamHolds(pending) };
 }
 
 export async function getCompletedAppointments(doctorId: string) {
@@ -503,11 +547,11 @@ export async function getCompletedAppointments(doctorId: string) {
 }
 
 export async function getTodaySyncedQueue(doctorId: string) {
-  return prisma.appointment.findMany({
+  return keepTodayExamHolds(await prisma.appointment.findMany({
     where: { doctorId, status: { notIn: ["completed", "deleted"] } },
     include: { patient: true },
     orderBy: [{ returnedFromTest: "desc" }, { queueNumber: "asc" }, { date: "asc" }],
-  });
+  }));
 }
 
 export async function getAllUpcomingAppointments(doctorId: string) {

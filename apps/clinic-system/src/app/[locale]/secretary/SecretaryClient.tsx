@@ -21,6 +21,7 @@ import type { SpecialtyConfig } from "@/lib/specialtyConfig";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
 import SecretaryLabUpload from "@/components/clinic/SecretaryLabUpload";
 import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
+import ExamReviewBadge from "@/components/clinic/ExamReviewBadge";
 
 interface Appointment {
   id: string; appointmentNumber: string; date: Date; type: string;
@@ -512,11 +513,14 @@ export default function SecretaryClient({ appointments, todayQueue, doctor, pati
                           const cfg = STATUS_CFG[apt.arrivalStatus] ?? STATUS_CFG.pending;
                           const tl = TYPE_LABEL[apt.type];
                           return (
-                            <div key={apt.id} style={{ ...listRowStyle, display: "block", background: (apt as any).returnedFromTest && apt.arrivalStatus === "arrived" ? "rgba(16,185,129,.08)" : "var(--bg-surface)" }}>
+                            <div key={apt.id} style={{ ...listRowStyle, display: "block", background: apt.holdReason && apt.arrivalStatus !== "on_hold" ? "rgba(34,211,238,.1)" : (apt as any).returnedFromTest && apt.arrivalStatus === "arrived" ? "rgba(16,185,129,.08)" : "var(--bg-surface)" }}>
                                 <div className="flex items-center gap-3">
                                   <span style={listTileStyle}>{apt.queueNumber ?? apt.patient.name[0]}</span>
                                   <div className="min-w-0 flex-1">
-                                    <p className="truncate text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{apt.patient.name}</p>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <p className="truncate text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{apt.patient.name}</p>
+                                      <ExamReviewBadge holdReason={apt.holdReason} arrivalStatus={apt.arrivalStatus} ar={ar} />
+                                    </div>
                                     {(apt as any).returnedFromTest && apt.arrivalStatus === "arrived" && (
                                       <p className="text-[11px] font-semibold text-emerald-400">{ar ? "أولوية بعد الفحص" : "Priority after test"}</p>
                                     )}

@@ -10,6 +10,7 @@ import PatientChartPanel from "@/components/clinic/PatientChartPanel";
 import { doctorEditAppointment } from "@/app/actions/doctorPortal";
 import { SCROLL_CONTAINER } from "@/lib/scrollUi";
 import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
+import ExamReviewBadge from "@/components/clinic/ExamReviewBadge";
 
 interface PatientRow {
   id: string;
@@ -29,6 +30,8 @@ interface AppointmentRow {
   notes: string | null;
   prescription: string | null;
   isPaid: boolean;
+  arrivalStatus?: string;
+  holdReason?: string | null;
   queueNumber: number | null;
   completedAt: string | Date | null;
   patient: PatientRow;
@@ -117,6 +120,7 @@ export default function DoctorAppointmentsArchiveClient({
           <div className="min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
               <h3 className="text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{apt.patient.name}</h3>
+              <ExamReviewBadge holdReason={apt.holdReason} arrivalStatus={apt.arrivalStatus} ar={ar} />
               {apt.queueNumber && (
                 <span className="text-xs text-slate-500 font-mono bg-slate-800/60 px-2 py-0.5 rounded">#{apt.queueNumber}</span>
               )}

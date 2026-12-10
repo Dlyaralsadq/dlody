@@ -156,6 +156,8 @@ export async function createOnlineBooking(data: {
   const isFreeFollowUp = followUpCheck.eligible;
   if (isFreeFollowUp) notesParts.push("مراجعة مجانية ضمن المهلة");
 
+  const { examReviewForNewVisit } = await import("@/app/actions/clinic");
+  const examReview = await examReviewForNewVisit(data.doctorId, patient.id, appointmentDate);
   const aptNum = generateAppointmentNumber();
   await prisma.appointment.create({
     data: {
@@ -169,7 +171,10 @@ export async function createOnlineBooking(data: {
       arrivalStatus: "pending",
       isPaid: isFreeFollowUp,
       feeAmount: isFreeFollowUp ? 0 : null,
-      reason: data.reason,
+      reason: examReview
+        ? (data.reason?.trim() ? `${data.reason.trim()} · ${examReview.reasonNote}` : examReview.reasonNote)
+        : data.reason,
+      holdReason: examReview?.holdReason ?? null,
       notes: notesParts.length ? notesParts.join(" · ") : null,
       source: "online",
       patientPhone: phone,

@@ -72,6 +72,8 @@ export async function POST(req: NextRequest) {
     });
 
     const appointmentNumber = generateId("A");
+    const { examReviewForNewVisit } = await import("@/app/actions/clinic");
+    const examReview = await examReviewForNewVisit(doctor.id, patient.id, appointmentDate);
 
     const appointment = await prisma.appointment.create({
       data: {
@@ -84,7 +86,10 @@ export async function POST(req: NextRequest) {
         status: "scheduled",
         arrivalStatus: "pending",
         queueNumber: todayCount + 1,
-        reason: reason ?? null,
+        reason: examReview
+          ? (reason?.trim() ? `${reason.trim()} · ${examReview.reasonNote}` : examReview.reasonNote)
+          : (reason ?? null),
+        holdReason: examReview?.holdReason ?? null,
         source: "manual",
         patientPhone: patientPhone.trim(),
       },

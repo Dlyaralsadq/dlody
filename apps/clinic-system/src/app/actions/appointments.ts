@@ -77,15 +77,24 @@ export async function createAppointment(data: {
   notes?: string;
 }) {
   const appointmentNumber = generateId("APT");
+  const date = new Date(data.date);
+  const { examReviewForNewVisit } = await import("@/app/actions/clinic");
+  const examReview = await examReviewForNewVisit(data.doctorId, data.patientId, date);
 
   await prisma.appointment.create({
     data: {
       ...data,
       appointmentNumber,
-      date: new Date(data.date),
+      date,
       duration: data.duration ?? 30,
       type: data.type ?? "consultation",
       status: data.status ?? "scheduled",
+      ...(examReview
+        ? {
+            holdReason: examReview.holdReason,
+            reason: data.reason?.trim() ? `${data.reason.trim()} · ${examReview.reasonNote}` : examReview.reasonNote,
+          }
+        : {}),
     },
   });
 

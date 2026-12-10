@@ -22,6 +22,7 @@ interface Appointment {
   queueNumber: number | null;
   arrivalStatus: string;
   returnedFromTest?: boolean;
+  holdReason?: string | null;
   patient: { name: string; nameAr: string | null };
   type: string;
 }
@@ -594,6 +595,11 @@ export default function WaitingRoomDisplay({
                 >
                   {currentActive.patient.name}
                 </h2>
+                {currentActive.holdReason && currentActive.arrivalStatus !== "on_hold" && (
+                  <p className="mt-2 text-base sm:text-lg font-extrabold text-cyan-500">
+                    {ar ? `رؤية الفحص · ${currentActive.holdReason}` : `Exam result · ${currentActive.holdReason}`}
+                  </p>
+                )}
 
                 {currentActive.patient.nameAr &&
                   currentActive.patient.nameAr !== currentActive.patient.name && (
@@ -736,19 +742,24 @@ export default function WaitingRoomDisplay({
               {roomData.waiting.slice(0, 12).map((apt, idx) => {
                 const isNext = idx === 0;
                 const isReturning = Boolean(apt.returnedFromTest);
+                const examReview = Boolean(apt.holdReason) && apt.arrivalStatus !== "on_hold";
                 return (
                   <div
                     key={apt.id}
                     className="flex items-center gap-3 rounded-2xl px-3.5 py-3 transition"
                     style={{
-                      background: isReturning
+                      background: examReview
+                        ? "rgba(34, 211, 238, 0.14)"
+                        : isReturning
                         ? "rgba(16, 185, 129, 0.13)"
                         : isNext
                           ? isLight
                             ? "rgba(2, 132, 199, 0.08)"
                             : "rgba(14, 165, 233, 0.14)"
                           : glassSubtle,
-                      border: isReturning
+                      border: examReview
+                        ? "1px solid rgba(34, 211, 238, 0.45)"
+                        : isReturning
                         ? "1px solid rgba(16, 185, 129, 0.36)"
                         : isNext
                           ? "1px solid rgba(14, 165, 233, 0.36)"
@@ -781,15 +792,21 @@ export default function WaitingRoomDisplay({
                       </p>
                       <p
                         className={`text-[10px] font-bold truncate ${
-                          isReturning
+                          examReview
+                            ? "text-cyan-500"
+                            : isReturning
                             ? "text-emerald-500"
                             : isNext
                               ? "text-sky-500"
                               : ""
                         }`}
-                        style={!isReturning && !isNext ? { color: textSecondary } : undefined}
+                        style={!examReview && !isReturning && !isNext ? { color: textSecondary } : undefined}
                       >
-                        {isReturning
+                        {examReview
+                          ? ar
+                            ? `رؤية الفحص · ${apt.holdReason}`
+                            : `Exam result · ${apt.holdReason}`
+                          : isReturning
                           ? ar
                             ? "أولوية بعد الفحص"
                             : "Priority After Test"
