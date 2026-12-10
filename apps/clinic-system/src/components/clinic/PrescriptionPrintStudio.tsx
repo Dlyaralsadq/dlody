@@ -222,17 +222,6 @@ export default function PrescriptionPrintStudio({
             />
           ))}
         </Group>
-        <label>
-          <p style={{ fontSize: 11, fontWeight: 700, color: "var(--text-3)", marginBottom: 6 }}>
-            {ar ? "سطر الأسفل" : "Footer"}
-          </p>
-          <input
-            value={settings.footerNote}
-            onChange={(e) => patch({ footerNote: e.target.value.slice(0, 140) })}
-            className="form-input"
-            style={{ fontSize: 12, padding: "6px 8px" }}
-          />
-        </label>
       </div>
 
       <div

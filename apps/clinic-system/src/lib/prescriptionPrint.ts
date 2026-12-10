@@ -16,7 +16,6 @@ export type RxPrintSettings = {
   showWatermark: boolean;
   showDoctorName: boolean;
   useOwnTemplate: boolean;
-  footerNote: string;
 };
 
 export const DEFAULT_RX_PRINT: RxPrintSettings = {
@@ -33,7 +32,6 @@ export const DEFAULT_RX_PRINT: RxPrintSettings = {
   showWatermark: true,
   showDoctorName: true,
   useOwnTemplate: false,
-  footerNote: "تم التوثيق رقمياً على منصة طبيبي · tabibee.com",
 };
 
 const STORAGE_PREFIX = "tabibee-rx-print:";
@@ -335,10 +333,7 @@ export function buildPrescriptionHtml(
       </section>
       ${notes}
       <footer class="ftr">
-        <div>
-          <div>${esc(settings.footerNote || DEFAULT_RX_PRINT.footerNote)}</div>
-          ${signature}
-        </div>
+        <div>${signature}</div>
         ${qr}
       </footer>
     </div>
