@@ -383,23 +383,23 @@ export default function SmartConsultationModal({
             ? "إنهاء الكشف والوصفة الذكية"
             : "Smart Consultation & Prescription"
       }
-      size="xl"
+      size={printOpen ? "2xl" : "xl"}
       footer={
         printOpen ? (
-          <div className="flex w-full flex-col gap-2">
+          <div className="flex w-full items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setPrintOpen(false)}
+              style={{ padding: "8px 14px", borderRadius: 12, border: "1px solid var(--border)", background: "var(--bg-surface)", color: "var(--text-1)", fontSize: 13, fontWeight: 600 }}
+            >
+              {ar ? "رجوع" : "Back"}
+            </button>
             <button
               type="button"
               onClick={handlePrintQrPrescription}
-              style={{ ...listRowStyle, background: "linear-gradient(180deg, #38bdf8, #0284c7)", color: "#fff", border: "none" }}
+              style={{ padding: "8px 16px", borderRadius: 12, border: "none", background: "linear-gradient(180deg, #38bdf8, #0284c7)", color: "#fff", fontSize: 13, fontWeight: 700 }}
             >
-              <span style={{ ...listTileStyle, background: "rgba(255,255,255,0.18)", color: "#fff", border: "none" }}>
-                <Printer className="h-[18px] w-[18px]" />
-              </span>
-              <span className="min-w-0 flex-1 text-[15px] font-semibold">{ar ? "طباعة الورقة الآن" : "Print this sheet"}</span>
-            </button>
-            <button type="button" onClick={() => setPrintOpen(false)} style={listRowStyle}>
-              <span style={listTileStyle}><X className="h-[18px] w-[18px]" /></span>
-              <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "الرجوع للكشف" : "Back to the visit"}</span>
+              {ar ? "طباعة الورقة" : "Print sheet"}
             </button>
           </div>
         ) : casePostStep ? (

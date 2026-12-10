@@ -1,59 +1,52 @@
 "use client";
 
-import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
+import type { CSSProperties, ReactNode } from "react";
 import type { RxLogo, RxPage, RxPaper, RxPrintSettings } from "@/lib/prescriptionPrint";
 
 const PAPERS: { id: RxPaper; ar: string; en: string }[] = [
-  { id: "royal", ar: "عيادة ليلية أنيقة", en: "Night clinic" },
-  { id: "cream", ar: "ورقة كريمية فاخرة", en: "Cream stationery" },
-  { id: "clinical", ar: "عيادة حديثة هادئة", en: "Quiet clinic" },
-  { id: "framed", ar: "إطار رسمي مزدوج", en: "Formal frame" },
+  { id: "royal", ar: "ليلية", en: "Night" },
+  { id: "cream", ar: "كريمية", en: "Cream" },
+  { id: "clinical", ar: "حديثة", en: "Modern" },
+  { id: "framed", ar: "رسمية", en: "Formal" },
 ];
 
 const LOGOS: { id: RxLogo; ar: string; en: string }[] = [
-  { id: "both", ar: "شعار العيادة وطبيبي", en: "Clinic and Tabibee" },
-  { id: "clinic", ar: "شعار العيادة فقط", en: "Clinic logo" },
-  { id: "tabibee", ar: "شعار طبيبي فقط", en: "Tabibee logo" },
-  { id: "none", ar: "بدون شعار", en: "No logo" },
+  { id: "both", ar: "العيادة وطبيبي", en: "Both" },
+  { id: "clinic", ar: "العيادة", en: "Clinic" },
+  { id: "tabibee", ar: "طبيبي", en: "Tabibee" },
+  { id: "none", ar: "بدون", en: "None" },
 ];
 
 const PAGES: { id: RxPage; ar: string; en: string }[] = [
-  { id: "a5", ar: "ورقة A5", en: "A5" },
-  { id: "a4", ar: "ورقة A4", en: "A4" },
+  { id: "a5", ar: "A5", en: "A5" },
+  { id: "a4", ar: "A4", en: "A4" },
 ];
 
-function Choice({
-  active,
-  label,
-  onClick,
-}: {
-  active: boolean;
-  label: string;
-  onClick: () => void;
-}) {
+function Chip({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
+  const style: CSSProperties = {
+    padding: "4px 8px",
+    borderRadius: 999,
+    border: active ? "none" : "1px solid var(--border)",
+    background: active ? "linear-gradient(180deg, #38bdf8, #0284c7)" : "var(--bg-card-raised)",
+    color: active ? "#fff" : "var(--text-1)",
+    fontSize: 12,
+    fontWeight: 600,
+    lineHeight: 1.4,
+    cursor: "pointer",
+  };
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      style={
-        active
-          ? { ...listRowStyle, background: "linear-gradient(180deg, #38bdf8, #0284c7)", color: "#fff", border: "none" }
-          : listRowStyle
-      }
-    >
-      <span
-        style={
-          active
-            ? { ...listTileStyle, background: "rgba(255,255,255,0.18)", color: "#fff", border: "none" }
-            : listTileStyle
-        }
-      >
-        {active ? "✓" : ""}
-      </span>
-      <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: active ? "#fff" : "var(--text-1)" }}>
-        {label}
-      </span>
+    <button type="button" onClick={onClick} style={style}>
+      {label}
     </button>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <p style={{ fontSize: 11, fontWeight: 700, color: "var(--text-3)", marginBottom: 6 }}>{title}</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{children}</div>
+    </div>
   );
 }
 
@@ -75,85 +68,111 @@ export default function PrescriptionPrintStudio({
   }
 
   const toggles: { key: keyof RxPrintSettings; ar: string; en: string }[] = [
-    { key: "showDiagnosis", ar: "إظهار التشخيص", en: "Show diagnosis" },
-    { key: "showQr", ar: "رمز التحقق", en: "Verification code" },
-    { key: "showLicense", ar: "رقم الإجازة", en: "License number" },
-    { key: "showPhone", ar: "هاتف العيادة", en: "Clinic phone" },
-    { key: "showAddress", ar: "عنوان العيادة", en: "Clinic address" },
-    { key: "showPatientExtra", ar: "هاتف المريض وفصيلة الدم", en: "Patient phone and blood type" },
-    { key: "showSignature", ar: "خانة التوقيع", en: "Signature line" },
-    { key: "showWatermark", ar: "علامة مائية خفيفة", en: "Light watermark" },
+    { key: "showDiagnosis", ar: "التشخيص", en: "Diagnosis" },
+    { key: "showQr", ar: "رمز التحقق", en: "Code" },
+    { key: "showLicense", ar: "الإجازة", en: "License" },
+    { key: "showPhone", ar: "هاتف العيادة", en: "Phone" },
+    { key: "showAddress", ar: "العنوان", en: "Address" },
+    { key: "showPatientExtra", ar: "بيانات المريض", en: "Patient" },
+    { key: "showSignature", ar: "التوقيع", en: "Signature" },
+    { key: "showWatermark", ar: "العلامة المائية", en: "Watermark" },
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <p className="text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "شكل الورقة" : "Paper"}</p>
-        {PAPERS.map((paper) => (
-          <Choice
-            key={paper.id}
-            active={settings.paper === paper.id}
-            label={ar ? paper.ar : paper.en}
-            onClick={() => patch({ paper: paper.id })}
-          />
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <p className="text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "مقاس الورقة" : "Size"}</p>
-        {PAGES.map((page) => (
-          <Choice
-            key={page.id}
-            active={settings.page === page.id}
-            label={ar ? page.ar : page.en}
-            onClick={() => patch({ page: page.id })}
-          />
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <p className="text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "الشعار" : "Logo"}</p>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "minmax(210px, 250px) minmax(0, 1fr)",
+        gap: 12,
+        height: "calc(90vh - 210px)",
+        minHeight: 360,
+      }}
+    >
+      <div
+        style={{
+          overflow: "auto",
+          border: "1px solid var(--border)",
+          borderRadius: 16,
+          background: "var(--bg-surface)",
+          padding: 12,
+          display: "flex",
+          flexDirection: "column",
+          gap: 12,
+        }}
+      >
+        <Group title={ar ? "شكل الورقة" : "Paper"}>
+          {PAPERS.map((paper) => (
+            <Chip
+              key={paper.id}
+              active={settings.paper === paper.id}
+              label={ar ? paper.ar : paper.en}
+              onClick={() => patch({ paper: paper.id })}
+            />
+          ))}
+        </Group>
+        <Group title={ar ? "المقاس" : "Size"}>
+          {PAGES.map((page) => (
+            <Chip
+              key={page.id}
+              active={settings.page === page.id}
+              label={ar ? page.ar : page.en}
+              onClick={() => patch({ page: page.id })}
+            />
+          ))}
+        </Group>
+        <Group title={ar ? "الشعار" : "Logo"}>
+          {LOGOS.map((logo) => (
+            <Chip
+              key={logo.id}
+              active={settings.logo === logo.id}
+              label={ar ? logo.ar : logo.en}
+              onClick={() => patch({ logo: logo.id })}
+            />
+          ))}
+        </Group>
         {!clinicLogoAvailable && (
-          <p className="text-xs" style={{ color: "var(--text-3)" }}>
-            {ar ? "أضف شعار العيادة من الإعدادات ليظهر على الورقة." : "Add the clinic logo in settings to place it on the sheet."}
+          <p style={{ fontSize: 11, color: "var(--text-3)", lineHeight: 1.5 }}>
+            {ar ? "أضف شعار العيادة من الإعدادات ليظهر هنا." : "Add the clinic logo in settings."}
           </p>
         )}
-        {LOGOS.map((logo) => (
-          <Choice
-            key={logo.id}
-            active={settings.logo === logo.id}
-            label={ar ? logo.ar : logo.en}
-            onClick={() => patch({ logo: logo.id })}
+        <Group title={ar ? "يظهر على الورقة" : "Shown on the sheet"}>
+          {toggles.map((item) => (
+            <Chip
+              key={item.key}
+              active={Boolean(settings[item.key])}
+              label={ar ? item.ar : item.en}
+              onClick={() => patch({ [item.key]: !settings[item.key] })}
+            />
+          ))}
+        </Group>
+        <label>
+          <p style={{ fontSize: 11, fontWeight: 700, color: "var(--text-3)", marginBottom: 6 }}>
+            {ar ? "سطر الأسفل" : "Footer"}
+          </p>
+          <input
+            value={settings.footerNote}
+            onChange={(e) => patch({ footerNote: e.target.value.slice(0, 140) })}
+            className="form-input"
+            style={{ fontSize: 12, padding: "6px 8px" }}
           />
-        ))}
+        </label>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <p className="text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "ما يظهر على الورقة" : "On the sheet"}</p>
-        {toggles.map((item) => (
-          <Choice
-            key={item.key}
-            active={Boolean(settings[item.key])}
-            label={ar ? item.ar : item.en}
-            onClick={() => patch({ [item.key]: !settings[item.key] })}
-          />
-        ))}
-      </div>
-
-      <label className="flex flex-col gap-2">
-        <span className="text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "سطر أسفل الورقة" : "Footer line"}</span>
-        <input
-          value={settings.footerNote}
-          onChange={(e) => patch({ footerNote: e.target.value.slice(0, 140) })}
-          className="form-input"
-        />
-      </label>
-
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-200">
+      <div
+        style={{
+          minWidth: 0,
+          minHeight: 0,
+          overflow: "hidden",
+          borderRadius: 16,
+          background: "#e8edf3",
+          border: "1px solid var(--border)",
+        }}
+      >
         <iframe
+          key={previewHtml}
           title={ar ? "معاينة الوصفة" : "Prescription preview"}
           srcDoc={previewHtml}
-          className="h-[540px] w-full bg-white"
+          style={{ width: "100%", height: "100%", border: 0, background: "#e8edf3" }}
         />
       </div>
     </div>

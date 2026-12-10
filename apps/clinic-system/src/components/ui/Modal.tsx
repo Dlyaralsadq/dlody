@@ -8,7 +8,7 @@ import { SCROLL_CONTAINER } from "@/lib/scrollUi";
 
 interface ModalProps {
   isOpen: boolean; onClose: () => void; title?: string;
-  children: React.ReactNode; size?: "sm"|"md"|"lg"|"xl"; footer?: React.ReactNode;
+  children: React.ReactNode; size?: "sm"|"md"|"lg"|"xl"|"2xl"; footer?: React.ReactNode;
 }
 
 export default function Modal({ isOpen, onClose, title, children, size="md", footer }: ModalProps) {
@@ -20,7 +20,7 @@ export default function Modal({ isOpen, onClose, title, children, size="md", foo
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
-  const sizes = { sm:"max-w-md", md:"max-w-lg", lg:"max-w-2xl", xl:"max-w-4xl" };
+  const sizes = { sm:"max-w-md", md:"max-w-lg", lg:"max-w-2xl", xl:"max-w-4xl", "2xl":"max-w-6xl" };
 
   return (
     <div ref={ref} className="fixed inset-0 z-50 flex items-center justify-center p-4"
