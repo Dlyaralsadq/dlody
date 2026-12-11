@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   Mic,
   Sparkles,
@@ -47,6 +47,20 @@ import {
   saveRxPrintSettings,
   type RxPrintSettings,
 } from "@/lib/prescriptionPrint";
+
+const consultFootBtn: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+  padding: "7px 12px",
+  borderRadius: 10,
+  border: "1px solid var(--border)",
+  background: "var(--bg-surface)",
+  color: "var(--text-1)",
+  fontSize: 13,
+  fontWeight: 700,
+  lineHeight: 1.2,
+};
 
 interface ConsultPatient {
   id: string;
@@ -423,39 +437,29 @@ export default function SmartConsultationModal({
             </Button>
           </>
         ) : (
-          <div className="flex w-full flex-col gap-2">
-            <button type="button" onClick={() => setPrintOpen(true)} style={listRowStyle}>
-              <span style={listTileStyle}><Printer className="h-[18px] w-[18px]" /></span>
-              <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
-                {ar ? "طباعة الوصفة" : "Print prescription"}
-              </span>
+          <div className="flex w-full flex-wrap items-center justify-end" style={{ gap: 8 }}>
+            <button type="button" onClick={() => setPrintOpen(true)} style={consultFootBtn}>
+              <Printer className="h-3.5 w-3.5" />
+              {ar ? "طباعة الوصفة" : "Print prescription"}
             </button>
             {diagnosis.trim().length > 2 && (
-              <button type="button" disabled={saving} onClick={() => saveConsultation(true)} style={listRowStyle}>
-                <span style={listTileStyle}><Sparkles className="h-[18px] w-[18px]" /></span>
-                <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
-                  {ar ? "إنهاء الكشف وتحويله لمنشور" : "Finish and create a tip"}
-                </span>
+              <button type="button" disabled={saving} onClick={() => saveConsultation(true)} style={consultFootBtn}>
+                <Sparkles className="h-3.5 w-3.5" />
+                {ar ? "إنهاء الكشف وتحويله لمنشور" : "Finish and create a tip"}
               </button>
             )}
             <button
               type="button"
               disabled={saving}
               onClick={() => saveConsultation(false)}
-              style={{ ...listRowStyle, background: "linear-gradient(180deg, #38bdf8, #0284c7)", color: "#fff", border: "none" }}
+              style={{ ...consultFootBtn, background: "linear-gradient(180deg, #38bdf8, #0284c7)", color: "#fff", border: "none" }}
             >
-              <span style={{ ...listTileStyle, background: "rgba(255,255,255,0.18)", color: "#fff", border: "none" }}>
-                <CheckCheck className="h-[18px] w-[18px]" />
-              </span>
-              <span className="min-w-0 flex-1 text-[15px] font-semibold">
-                {saving ? (ar ? "جارٍ الحفظ" : "Saving") : (ar ? "إنهاء الكشف وأرشفته" : "Complete and archive")}
-              </span>
+              <CheckCheck className="h-3.5 w-3.5" />
+              {saving ? (ar ? "جارٍ الحفظ" : "Saving") : (ar ? "إنهاء الكشف وتسجيله" : "Complete and archive")}
             </button>
-            <button type="button" onClick={onClose} disabled={saving} style={listRowStyle}>
-              <span style={listTileStyle}><X className="h-[18px] w-[18px]" /></span>
-              <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
-                {ar ? "إلغاء" : "Cancel"}
-              </span>
+            <button type="button" onClick={onClose} disabled={saving} style={consultFootBtn}>
+              <X className="h-3.5 w-3.5" />
+              {ar ? "إلغاء" : "Cancel"}
             </button>
           </div>
         )
