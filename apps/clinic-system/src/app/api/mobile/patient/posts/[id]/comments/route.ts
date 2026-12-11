@@ -40,7 +40,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = getMobileSession(req);
-  if (!session || session.role !== "patient") return unauthorized();
+  if (!session?.userId) return unauthorized();
 
   try {
     const { id: postId } = await params;

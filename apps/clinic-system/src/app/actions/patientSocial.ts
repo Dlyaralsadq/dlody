@@ -538,7 +538,7 @@ export async function getPostComments(postId: string): Promise<{
   viewerId: string;
 }> {
   const session = await getAppSession();
-  if (!session || (session.role !== "patient" && session.role !== "doctor")) {
+  if (!session?.userId || session.isActive === false) {
     return { success: false, comments: [], viewerId: "" };
   }
 
@@ -553,9 +553,6 @@ export async function getPostComments(postId: string): Promise<{
     },
   });
   if (!post) return { success: false, comments: [], viewerId: "" };
-  if (session.role === "doctor" && post.doctor.userId !== session.userId) {
-    return { success: false, comments: [], viewerId: "" };
-  }
 
   return {
     success: true,
@@ -570,22 +567,15 @@ export async function addComment(
   parentId?: string
 ): Promise<{ success: boolean; error?: string }> {
   const session = await getAppSession();
-  if (!session || (session.role !== "patient" && session.role !== "doctor")) {
+  if (!session?.userId || session.isActive === false) {
     return { success: false, error: "unauthorized" };
   }
 
   const text = content.trim();
   if (!text) return { success: false, error: "empty_content" };
 
-  const post = await prisma.post.findUnique({
-    where: { id: postId },
-    include: { doctor: { select: { userId: true } } },
-  });
+  const post = await prisma.post.findUnique({ where: { id: postId } });
   if (!post) return { success: false, error: "not_found" };
-
-  const isPatient = session.role === "patient";
-  const isOwner = session.role === "doctor" && post.doctor.userId === session.userId;
-  if (!isPatient && !isOwner) return { success: false, error: "unauthorized" };
 
   let resolvedParent: string | null = null;
   if (parentId) {

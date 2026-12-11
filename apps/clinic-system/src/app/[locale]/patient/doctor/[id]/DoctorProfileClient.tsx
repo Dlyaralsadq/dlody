@@ -67,6 +67,8 @@ export default function DoctorProfileClient({
   ratingStats,
   initialTab = "posts",
   viewerMode = "patient",
+  viewerName,
+  ownDoctorId,
 }: {
   locale: string;
   doctor: DoctorInfo;
@@ -77,6 +79,8 @@ export default function DoctorProfileClient({
   ratingStats: DoctorRatingStats;
   initialTab?: "posts" | "info";
   viewerMode?: "patient" | "public";
+  viewerName?: string;
+  ownDoctorId?: string;
 }) {
   const ar = locale === "ar";
   const isPublic = viewerMode === "public";
@@ -246,6 +250,8 @@ export default function DoctorProfileClient({
                 patientId={patientId}
                 showFollowButton={false}
                 viewer={isPublic ? "doctor" : "patient"}
+                viewerName={viewerName}
+                ownDoctorId={ownDoctorId}
                 profileBase={isPublic ? `/${locale}/d/` : undefined}
               />
             ))

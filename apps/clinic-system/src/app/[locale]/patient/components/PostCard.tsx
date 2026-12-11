@@ -38,10 +38,12 @@ interface PostCardProps {
   patientId: string;
   showFollowButton?: boolean;
   isFollowingDoctor?: boolean;
-  /** "doctor" = read-only browsing from a doctor account (likes/saves are patient-only). */
+  /** "doctor" keeps likes and saves off. Comments stay open for any signed-in account. */
   viewer?: "patient" | "doctor";
-  /** When set, this doctor can comment and reply on their own posts. */
+  /** Doctor record id of the signed-in viewer, so their own replies show as the doctor. */
   ownDoctorId?: string;
+  /** Display name for a reply written by someone other than the post's doctor. */
+  viewerName?: string;
   /** Prefix for doctor profile links; the doctor id is appended. */
   profileBase?: string;
 }
@@ -56,11 +58,12 @@ export default function PostCard({
   isFollowingDoctor: initialFollowing,
   viewer = "patient",
   ownDoctorId,
+  viewerName,
   profileBase,
 }: PostCardProps) {
   const ar = locale === "ar";
   const readOnly = viewer === "doctor";
-  const canWrite = !readOnly || (!!ownDoctorId && initial.doctor.id === ownDoctorId);
+  const canWrite = Boolean(patientId);
   const base = profileBase ?? `/${locale}/patient/doctor/`;
   if (readOnly) showFollowButton = false;
   const router = useRouter();
@@ -146,13 +149,16 @@ export default function PostCard({
     const parentId = replyTo?.id;
     const r = await addComment(post.id, text, parentId);
     if (r.success) {
+      const asPostDoctor = !!ownDoctorId && post.doctor.id === ownDoctorId;
       const mine = {
         id: `temp-${Date.now()}`,
         content: text,
         createdAt: new Date(),
         patientId,
-        patientName: viewer === "doctor" ? (ar ? post.doctor.nameAr : post.doctor.name) : (ar ? "أنت" : "You"),
-        isDoctor: viewer === "doctor",
+        patientName: asPostDoctor
+          ? (ar ? post.doctor.nameAr : post.doctor.name)
+          : (viewerName || (ar ? "أنت" : "You")),
+        isDoctor: asPostDoctor,
         replies: [],
       };
       setPost((p) => ({
@@ -518,7 +524,7 @@ export default function PostCard({
             post.comments.map((c) => renderComment(c, c.id))
           )}
 
-          {canWrite && (
+          {canWrite ? (
             <form onSubmit={handleAddComment} className="flex flex-col gap-2 pt-1">
               {replyTo && (
                 <div className="flex items-center justify-between gap-2" style={{ padding: "6px 10px", borderRadius: 10, background: "var(--bg-hover)" }}>
@@ -547,6 +553,14 @@ export default function PostCard({
                 </button>
               </div>
             </form>
+          ) : (
+            <Link
+              href={`/${locale}/patient/login`}
+              className="text-xs font-bold"
+              style={{ color: "#7ad4ff", padding: "8px 4px" }}
+            >
+              {ar ? "سجّل الدخول للرد على التعليقات" : "Sign in to reply"}
+            </Link>
           )}
         </div>
       )}

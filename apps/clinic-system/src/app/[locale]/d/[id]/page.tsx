@@ -67,15 +67,18 @@ export default async function PublicDoctorSharePage({
   const doctor = await getPublicDoctorById(id);
   if (!doctor) notFound();
 
-  const [secretary, posts, followerCount, ratingStats, activeStoryIds] = await Promise.all([
+  const [secretary, posts, followerCount, ratingStats, activeStoryIds, viewerDoctor] = await Promise.all([
     prisma.user.findFirst({
       where: { linkedDoctorId: doctor.id, role: "secretary", isActive: true },
       select: { name: true },
     }),
-    getDoctorProfilePosts(doctor.id, ""),
+    getDoctorProfilePosts(doctor.id, session?.userId ?? ""),
     getDoctorFollowerCount(doctor.id),
     getDoctorRatingStats(doctor.id),
     getActiveStoryDoctorIds([doctor.id]),
+    session?.role === "doctor"
+      ? prisma.doctor.findUnique({ where: { userId: session.userId }, select: { id: true } })
+      : Promise.resolve(null),
   ]);
 
   await recordDoctorPageView(doctor.id, tab === "info" ? "clinic" : "profile");
@@ -127,7 +130,9 @@ export default async function PublicDoctorSharePage({
       <div className="mx-auto w-full min-w-0 max-w-lg pb-12">
         <DoctorProfileClient
           locale={locale}
-          patientId=""
+          patientId={session?.userId ?? ""}
+          viewerName={session?.name}
+          ownDoctorId={viewerDoctor?.id}
           following={false}
           followerCount={followerCount}
           ratingStats={ratingStats}
