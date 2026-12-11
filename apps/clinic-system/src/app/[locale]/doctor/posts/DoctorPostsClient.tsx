@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, forwardRef, useImperativeHandle, useEffect, type ReactNode } from "react";
+import { useState, useRef, forwardRef, useImperativeHandle, useEffect, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import {
   Pencil, Trash2, X, Camera, Film, Loader2, Star, Settings,
@@ -26,6 +26,23 @@ import DoctorTagPicker, { type PickedTag } from "@/components/doctor/DoctorTagPi
 import ShareDoctorProfileButton from "@/components/doctor/ShareDoctorProfileButton";
 import StoryAvatarButton from "@/components/doctor/StoryAvatarButton";
 import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
+
+const mediaPickBtn: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 6,
+  flex: "1 1 0",
+  minWidth: 0,
+  padding: "7px 12px",
+  borderRadius: 10,
+  border: "1px solid var(--border)",
+  background: "var(--bg-surface)",
+  color: "var(--text-1)",
+  fontSize: 13,
+  fontWeight: 700,
+  lineHeight: 1.2,
+};
 
 /* ─── types ─────────────────────────────────────────────────────── */
 interface PostRow {
@@ -648,8 +665,8 @@ const DoctorPostsClient = forwardRef<
             {/* ── Scrollable body ── */}
             <div className="flex-1 overflow-y-auto min-h-0">
 
-              {/* Category chips */}
-              <div className="flex flex-col gap-2 px-4 pt-4">
+              {/* Category chips — two opposite two */}
+              <div className="grid grid-cols-2 gap-2 px-4 pt-4">
                 {POST_CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
                   const isActive = category === cat.id;
@@ -660,11 +677,15 @@ const DoctorPostsClient = forwardRef<
                       onClick={() => setCategory(cat.id as CategoryId)}
                       style={{
                         ...listRowStyle,
+                        gap: 8,
+                        padding: "8px 10px",
                         ...(isActive ? { borderColor: "rgba(56,189,248,.7)", background: "rgba(2,132,199,.16)" } : {}),
                       }}
                     >
-                      <span style={listTileStyle}><Icon className="h-[18px] w-[18px]" /></span>
-                      <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+                      <span style={{ ...listTileStyle, width: 32, height: 32, borderRadius: 10 }}>
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1 text-[13px] font-semibold" style={{ color: "var(--text-1)" }}>
                         {ar ? cat.labelAr : cat.labelEn}
                       </span>
                     </button>
@@ -741,34 +762,36 @@ const DoctorPostsClient = forwardRef<
 
             {/* ── Footer toolbar ── */}
             <div className="flex flex-col gap-2 px-4 py-3 border-t border-white/8 shrink-0 bg-black/20">
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={() => {
-                  if (fileRef.current) {
-                    fileRef.current.accept = "image/jpeg,image/png,image/webp,image/gif";
-                    fileRef.current.click();
-                  }
-                }}
-                style={{ ...listRowStyle, opacity: uploading ? 0.5 : 1 }}
-              >
-                <span style={listTileStyle}>{uploading ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <ImageIcon className="h-[18px] w-[18px]" />}</span>
-                <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "إضافة صورة" : "Add a photo"}</span>
-              </button>
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={() => {
-                  if (fileRef.current) {
-                    fileRef.current.accept = "video/mp4,video/webm,video/quicktime";
-                    fileRef.current.click();
-                  }
-                }}
-                style={{ ...listRowStyle, opacity: uploading ? 0.5 : 1 }}
-              >
-                <span style={listTileStyle}><Video className="h-[18px] w-[18px]" /></span>
-                <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "إضافة فيديو" : "Add a video"}</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => {
+                    if (fileRef.current) {
+                      fileRef.current.accept = "image/jpeg,image/png,image/webp,image/gif";
+                      fileRef.current.click();
+                    }
+                  }}
+                  style={{ ...mediaPickBtn, opacity: uploading ? 0.5 : 1 }}
+                >
+                  {uploading ? <Loader2 size={15} className="animate-spin" /> : <ImageIcon size={15} />}
+                  {ar ? "إضافة صورة" : "Add a photo"}
+                </button>
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => {
+                    if (fileRef.current) {
+                      fileRef.current.accept = "video/mp4,video/webm,video/quicktime";
+                      fileRef.current.click();
+                    }
+                  }}
+                  style={{ ...mediaPickBtn, opacity: uploading ? 0.5 : 1 }}
+                >
+                  <Video size={15} />
+                  {ar ? "إضافة فيديو" : "Add a video"}
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={handleSubmit}
