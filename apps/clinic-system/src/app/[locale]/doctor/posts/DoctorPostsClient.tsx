@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useRef, forwardRef, useImperativeHandle, useEffect } from "react";
+import { useState, useRef, forwardRef, useImperativeHandle, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import {
   Pencil, Trash2, X, Camera, Film, Loader2, Star, Settings,
-  Heart, MessageCircle, Bookmark, ChevronRight, Lightbulb,
+  Heart, MessageCircle, Bookmark, Lightbulb,
   Megaphone, RefreshCw, Stethoscope, Image as ImageIcon, Video,
-  CheckCircle2, AlertCircle, MoreHorizontal,
+  CheckCircle2, AlertCircle, MoreHorizontal, PenLine, Sparkles,
 } from "lucide-react";
 import {
   createDoctorPost,
@@ -25,6 +25,7 @@ import MediaEditor from "@/components/media/MediaEditor";
 import DoctorTagPicker, { type PickedTag } from "@/components/doctor/DoctorTagPicker";
 import ShareDoctorProfileButton from "@/components/doctor/ShareDoctorProfileButton";
 import StoryAvatarButton from "@/components/doctor/StoryAvatarButton";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 
 /* ─── types ─────────────────────────────────────────────────────── */
 interface PostRow {
@@ -140,9 +141,10 @@ const DoctorPostsClient = forwardRef<
     followerCount: number;
     ratingStats: DoctorRatingStats;
     hasActiveStory?: boolean;
-    hideTrigger?: boolean;
+    onNewStory?: () => void;
+    afterProfile?: ReactNode;
   }
->(function DoctorPostsClient({ locale, posts: initial, doctor, followerCount, ratingStats, hasActiveStory = false, hideTrigger }, ref) {
+>(function DoctorPostsClient({ locale, posts: initial, doctor, followerCount, ratingStats, hasActiveStory = false, onNewStory, afterProfile }, ref) {
   const ar = locale === "ar";
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -423,23 +425,26 @@ const DoctorPostsClient = forwardRef<
         />
       </div>
 
-      {/* ── Compose trigger card ── */}
-      {!hideTrigger && (
-        <button
-          type="button"
-          onClick={() => openComposer()}
-          className="w-full flex items-center gap-3 rounded-2xl border border-white/8 bg-white/3 hover:bg-white/5 transition px-4 py-3 text-start"
-        >
-          <DoctorAvatar logoUrl={doctor.logoUrl} specialtyId={doctor.specialtyId} size="sm" round />
-          <span className="flex-1 text-sm text-white/30">
-            {ar ? "شارك نصيحة أو إعلاناً مع مرضاك..." : "Share a tip or update with your patients..."}
-          </span>
-          <span className="shrink-0 flex items-center gap-1.5 rounded-xl bg-indigo-600/20 border border-indigo-500/30 px-3 py-1.5 text-xs font-semibold text-indigo-300">
-            <ImageIcon size={12} />
-            {ar ? "نشر" : "Post"}
+      <div className="flex flex-col gap-2">
+        <button type="button" onClick={() => openComposer()} style={listRowStyle}>
+          <span style={listTileStyle}><PenLine className="h-[18px] w-[18px]" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "منشور جديد" : "New post"}</span>
+            <span className="block text-xs" style={{ color: "var(--text-3)" }}>{ar ? "نصيحة، إعلان، أو تحديث" : "A tip, announcement, or update"}</span>
           </span>
         </button>
-      )}
+        {onNewStory && (
+          <button type="button" onClick={onNewStory} style={listRowStyle}>
+            <span style={listTileStyle}><Sparkles className="h-[18px] w-[18px]" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "قصة جديدة" : "New story"}</span>
+              <span className="block text-xs" style={{ color: "var(--text-3)" }}>{ar ? "تختفي بعد 24 ساعة" : "Disappears after 24 hours"}</span>
+            </span>
+          </button>
+        )}
+      </div>
+
+      {afterProfile}
 
       {/* ── Posts section header ── */}
       <div className="flex items-center justify-between">
@@ -464,12 +469,11 @@ const DoctorPostsClient = forwardRef<
           <p className="text-sm text-white/30">
             {ar ? "لا منشورات بعد — شارك أول نصيحة طبية" : "No posts yet — share your first medical tip"}
           </p>
-          <button
-            onClick={() => openComposer()}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/30 px-4 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/25 transition"
-          >
-            {ar ? "أنشئ منشوراً الآن" : "Create a post now"}
-            <ChevronRight size={12} />
+          <button type="button" onClick={() => openComposer()} style={{ ...listRowStyle, maxWidth: 360, margin: "0 auto" }}>
+            <span style={listTileStyle}><PenLine className="h-[18px] w-[18px]" /></span>
+            <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+              {ar ? "أنشئ منشوراً الآن" : "Create a post now"}
+            </span>
           </button>
         </div>
       ) : (
@@ -605,54 +609,33 @@ const DoctorPostsClient = forwardRef<
                   ? (ar ? "تعديل المنشور" : "Edit post")
                   : (ar ? "منشور جديد" : "New post")}
               </h2>
-              <button
-                type="button"
-                onClick={handleSubmit}
-                disabled={!canPublish}
-                className={`flex items-center gap-2 rounded-xl px-4 py-1.5 text-sm font-bold transition ${
-                  canPublish
-                    ? "bg-indigo-600 hover:bg-indigo-500 text-white"
-                    : "bg-white/8 text-white/25 cursor-not-allowed"
-                }`}
-              >
-                {busy ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  <CheckCircle2 size={14} />
-                )}
-                {ar ? "نشر" : "Publish"}
-              </button>
             </div>
 
             {/* ── Scrollable body ── */}
             <div className="flex-1 overflow-y-auto min-h-0">
 
               {/* Category chips */}
-              <div className="px-4 pt-4 pb-2">
-                <p className="text-[11px] text-white/35 mb-2.5">
-                  {ar ? "نوع المنشور" : "Post type"}
-                </p>
-                <div className="flex gap-2 flex-wrap">
-                  {POST_CATEGORIES.map((cat) => {
-                    const Icon = cat.icon;
-                    const isActive = category === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => setCategory(cat.id as CategoryId)}
-                        className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                          isActive
-                            ? `${cat.activeBg} ${cat.border} ${cat.color}`
-                            : "border-white/8 bg-white/3 text-white/40 hover:border-white/15 hover:text-white/60"
-                        }`}
-                      >
-                        <Icon size={12} />
+              <div className="flex flex-col gap-2 px-4 pt-4">
+                {POST_CATEGORIES.map((cat) => {
+                  const Icon = cat.icon;
+                  const isActive = category === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCategory(cat.id as CategoryId)}
+                      style={{
+                        ...listRowStyle,
+                        ...(isActive ? { borderColor: "rgba(56,189,248,.7)", background: "rgba(2,132,199,.16)" } : {}),
+                      }}
+                    >
+                      <span style={listTileStyle}><Icon className="h-[18px] w-[18px]" /></span>
+                      <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
                         {ar ? cat.labelAr : cat.labelEn}
-                      </button>
-                    );
-                  })}
-                </div>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Doctor identity row */}
@@ -723,8 +706,7 @@ const DoctorPostsClient = forwardRef<
             </div>
 
             {/* ── Footer toolbar ── */}
-            <div className="flex items-center gap-2 px-4 py-3 border-t border-white/8 shrink-0 bg-black/20">
-              {/* Photo */}
+            <div className="flex flex-col gap-2 px-4 py-3 border-t border-white/8 shrink-0 bg-black/20">
               <button
                 type="button"
                 disabled={uploading}
@@ -734,13 +716,11 @@ const DoctorPostsClient = forwardRef<
                     fileRef.current.click();
                   }
                 }}
-                className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/50 hover:text-white hover:bg-white/10 hover:border-white/20 transition disabled:opacity-40"
+                style={{ ...listRowStyle, opacity: uploading ? 0.5 : 1 }}
               >
-                {uploading ? <Loader2 size={14} className="animate-spin text-indigo-400" /> : <ImageIcon size={14} />}
-                {ar ? "صورة" : "Photo"}
+                <span style={listTileStyle}>{uploading ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <ImageIcon className="h-[18px] w-[18px]" />}</span>
+                <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "إضافة صورة" : "Add a photo"}</span>
               </button>
-
-              {/* Video */}
               <button
                 type="button"
                 disabled={uploading}
@@ -750,19 +730,28 @@ const DoctorPostsClient = forwardRef<
                     fileRef.current.click();
                   }
                 }}
-                className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/50 hover:text-white hover:bg-white/10 hover:border-white/20 transition disabled:opacity-40"
+                style={{ ...listRowStyle, opacity: uploading ? 0.5 : 1 }}
               >
-                <Video size={14} />
-                {ar ? "فيديو" : "Video"}
+                <span style={listTileStyle}><Video className="h-[18px] w-[18px]" /></span>
+                <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "إضافة فيديو" : "Add a video"}</span>
               </button>
-
-              {/* Upload status */}
-              {uploading && (
-                <span className="ms-auto text-xs text-indigo-300 flex items-center gap-1.5">
-                  <Loader2 size={12} className="animate-spin" />
-                  {ar ? "جاري الرفع..." : "Uploading..."}
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!canPublish}
+                style={{
+                  ...listRowStyle,
+                  background: canPublish ? "linear-gradient(180deg, #38bdf8, #0284c7)" : "var(--bg-surface)",
+                  color: canPublish ? "#fff" : "var(--text-3)",
+                  border: "none",
+                  opacity: canPublish ? 1 : 0.55,
+                }}
+              >
+                <span style={{ ...listTileStyle, background: "rgba(255,255,255,0.18)", color: "inherit", border: "none" }}>
+                  {busy ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <CheckCircle2 className="h-[18px] w-[18px]" />}
                 </span>
-              )}
+                <span className="min-w-0 flex-1 text-[15px] font-semibold">{ar ? "نشر المنشور" : "Publish post"}</span>
+              </button>
 
               {/* Hidden file input */}
               <input

@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import DoctorPostsClient, { type DoctorPostsClientHandle } from "./DoctorPostsClient";
 import DoctorStoryManager, { type DoctorStoryManagerHandle } from "@/components/doctor/DoctorStoryManager";
-import PublishMenu from "./PublishMenu";
 import type { DoctorRatingStats } from "@/app/actions/doctorRatings";
 import type { DoctorStoryItem } from "@/app/actions/doctorStories";
 
@@ -52,17 +51,13 @@ export default function DoctorPublishHub({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-black text-white">{ar ? "المحتوى" : "Content"}</h1>
-          <p className="text-xs text-white/40 mt-0.5">
-            {ar ? "شارك منشوراً أو قصة مع مرضاك" : "Share a post or story with your patients"}
-          </p>
-        </div>
-        <PublishMenu locale={locale} postsRef={postsRef} storyRef={storyRef} />
+      <div>
+        <h1 className="text-lg font-black text-white">{ar ? "المحتوى" : "Content"}</h1>
+        <p className="text-xs text-white/40 mt-0.5">
+          {ar ? "ملفك، ثم منشوراتك وقصصك" : "Your profile, then your posts and stories"}
+        </p>
       </div>
 
-      <DoctorStoryManager ref={storyRef} locale={locale} initialStories={stories} hideTrigger />
       <DoctorPostsClient
         ref={postsRef}
         locale={locale}
@@ -71,7 +66,8 @@ export default function DoctorPublishHub({
         followerCount={followerCount}
         ratingStats={ratingStats}
         hasActiveStory={stories.length > 0}
-        hideTrigger
+        onNewStory={() => storyRef.current?.openNewStory()}
+        afterProfile={<DoctorStoryManager ref={storyRef} locale={locale} initialStories={stories} hideTrigger />}
       />
     </div>
   );

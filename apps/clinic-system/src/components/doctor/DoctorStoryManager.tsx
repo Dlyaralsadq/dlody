@@ -18,6 +18,7 @@ import {
   DEFAULT_STORY_STYLE, STORY_GRADIENTS, STORY_TEXT_COLORS, captionBoxStyle, parseStoryStyle,
   type StoryStyle,
 } from "@/lib/storyStyle";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 
 export interface DoctorStoryManagerHandle {
   openNewStory: () => void;
@@ -32,7 +33,7 @@ const DoctorStoryManager = forwardRef<
     initialStories: DoctorStoryItem[];
     hideTrigger?: boolean;
   }
->(function DoctorStoryManager({ locale, initialStories }, ref) {
+>(function DoctorStoryManager({ locale, initialStories, hideTrigger = false }, ref) {
   const ar = locale === "ar";
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -163,13 +164,15 @@ const DoctorStoryManager = forwardRef<
         </div>
       </div>
       <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
-        <button type="button" onClick={() => openStudio()}
-          className="group relative flex h-40 w-[92px] shrink-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-white/15 bg-white/[.03] transition hover:border-violet-400/50 hover:bg-violet-500/5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-900/40 transition group-hover:scale-110">
-            <Plus size={20} />
-          </span>
-          <span className="text-[11px] font-semibold text-white/60">{ar ? "قصة جديدة" : "New story"}</span>
-        </button>
+        {!hideTrigger && (
+          <button type="button" onClick={() => openStudio()}
+            className="group relative flex h-40 w-[92px] shrink-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-white/15 bg-white/[.03] transition hover:border-violet-400/50 hover:bg-violet-500/5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-900/40 transition group-hover:scale-110">
+              <Plus size={20} />
+            </span>
+            <span className="text-[11px] font-semibold text-white/60">{ar ? "قصة جديدة" : "New story"}</span>
+          </button>
+        )}
         {stories.map((story) => {
           const st = parseStoryStyle(story.style);
           const hoursLeft = Math.max(0, Math.ceil((new Date(story.expiresAt).getTime() - Date.now()) / 3_600_000));
@@ -232,20 +235,18 @@ const DoctorStoryManager = forwardRef<
                 ) : (
                   <>
                     <p className="mb-2 text-lg font-black text-white">{ar ? "أنشئ قصة" : "Create a story"}</p>
-                    <button type="button" onClick={() => fileRef.current?.click()}
-                      className="flex w-full max-w-[260px] items-center gap-3 rounded-2xl bg-white px-5 py-4 text-start text-slate-900 shadow-xl transition active:scale-95">
-                      <ImageIcon size={22} className="text-violet-600" />
-                      <span>
-                        <span className="block text-sm font-bold">{ar ? "صورة أو فيديو" : "Photo or video"}</span>
-                        <span className="block text-[11px] text-slate-500">{ar ? "من المعرض أو الكاميرا" : "From gallery or camera"}</span>
+                    <button type="button" onClick={() => fileRef.current?.click()} style={{ ...listRowStyle, maxWidth: 320 }}>
+                      <span style={listTileStyle}><ImageIcon className="h-[18px] w-[18px]" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "صورة أو فيديو" : "Photo or video"}</span>
+                        <span className="block text-xs" style={{ color: "var(--text-3)" }}>{ar ? "من المعرض أو الكاميرا" : "From gallery or camera"}</span>
                       </span>
                     </button>
-                    <button type="button" onClick={() => setMode("text")}
-                      className="flex w-full max-w-[260px] items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-start text-white backdrop-blur transition active:scale-95">
-                      <Type size={22} className="text-fuchsia-300" />
-                      <span>
-                        <span className="block text-sm font-bold">{ar ? "قصة نصية" : "Text story"}</span>
-                        <span className="block text-[11px] text-white/50">{ar ? "نصيحة أو إعلان على خلفية ملونة" : "A tip or note on a colored background"}</span>
+                    <button type="button" onClick={() => setMode("text")} style={{ ...listRowStyle, maxWidth: 320 }}>
+                      <span style={listTileStyle}><Type className="h-[18px] w-[18px]" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "قصة نصية" : "Text story"}</span>
+                        <span className="block text-xs" style={{ color: "var(--text-3)" }}>{ar ? "نصيحة أو إعلان على خلفية ملونة" : "A tip or note on a colored background"}</span>
                       </span>
                     </button>
                   </>
@@ -354,9 +355,19 @@ const DoctorStoryManager = forwardRef<
                     </button>
                   )}
                   <button type="button" onClick={publish} disabled={!canPublish || busy}
-                    className={`flex h-12 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-bold transition ${mode === "text" ? "ms-auto" : ""} ${canPublish ? "bg-white text-slate-900 active:scale-95" : "bg-white/25 text-white/50"}`}>
-                    {busy ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} className={ar ? "-scale-x-100" : ""} />}
-                    {ar ? "نشر القصة" : "Share"}
+                    style={{
+                      ...listRowStyle,
+                      width: "auto",
+                      flex: "0 0 auto",
+                      background: canPublish ? "linear-gradient(180deg, #38bdf8, #0284c7)" : "rgba(255,255,255,.12)",
+                      color: "#fff",
+                      border: "none",
+                      opacity: canPublish ? 1 : 0.5,
+                    }}>
+                    <span style={{ ...listTileStyle, background: "rgba(255,255,255,0.18)", color: "#fff", border: "none" }}>
+                      {busy ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Send className="h-[18px] w-[18px]" />}
+                    </span>
+                    <span className="text-[15px] font-semibold">{ar ? "نشر القصة" : "Share"}</span>
                   </button>
                 </div>
               </div>

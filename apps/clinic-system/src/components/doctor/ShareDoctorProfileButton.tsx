@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Share2, Copy, Check, ExternalLink, X, Send, MessageCircle } from "lucide-react";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 
 export default function ShareDoctorProfileButton({
   doctorId,
@@ -66,42 +67,17 @@ export default function ShareDoctorProfileButton({
         <Share2 size={16} />
       </button>
     ) : variant === "card" ? (
-      <div
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
-        style={{
-          background: "linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.06))",
-          border: "1px solid rgba(99,102,241,0.28)",
-        }}
-      >
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold" style={{ color: "var(--text-1)" }}>
-            {ar ? "رابط ملفك الشخصي لمنصات التواصل" : "Your public link for social media"}
-          </p>
-          <p className="text-[11px] mt-0.5 truncate" style={{ color: "var(--text-3)" }}>
-            {ar
-              ? "ضعه في البايو على إنستغرام أو تيك توك أو فيسبوك أو واتساب"
-              : "Paste in your Instagram, TikTok, Facebook, or WhatsApp bio"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={copyUrl}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-500 transition"
-          >
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? (ar ? "تم النسخ" : "Copied") : (ar ? "نسخ الرابط" : "Copy link")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="inline-flex items-center justify-center h-8 w-8 rounded-xl border border-indigo-400/30 text-indigo-300 hover:bg-indigo-500/15 transition"
-            title={ar ? "خيارات المشاركة" : "Share options"}
-          >
-            <Share2 size={14} />
-          </button>
-        </div>
-      </div>
+      <button type="button" onClick={() => setOpen(true)} style={listRowStyle}>
+        <span style={listTileStyle}><Share2 className="h-[18px] w-[18px]" /></span>
+        <span className="min-w-0 flex-1 text-start">
+          <span className="block text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+            {ar ? "مشاركة ملفك" : "Share your profile"}
+          </span>
+          <span className="block text-xs" style={{ color: "var(--text-3)" }}>
+            {ar ? "رابط الحجز لمنصات التواصل" : "Booking link for social media"}
+          </span>
+        </span>
+      </button>
     ) : (
       <button
         type="button"

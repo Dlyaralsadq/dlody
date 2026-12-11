@@ -28,6 +28,7 @@ import {
   deleteComment,
 } from "@/app/actions/patientSocial";
 import DoctorAvatar from "@/components/ui/DoctorAvatar";
+import { listRowStyle, listTileStyle } from "@/components/layout/AppNavRow";
 import PostMedia from "@/components/ui/PostMedia";
 import StoryViewer from "./StoryViewer";
 
@@ -235,23 +236,32 @@ export default function PostCard({
             {timeAgo}
           </p>
         </div>
-        {showFollowButton !== false && !following && (
+      </div>
+      {showFollowButton !== false && !following && (
+        <div className="px-4 pb-3">
           <button
+            type="button"
             onClick={handleFollow}
             disabled={busy === "follow"}
-            className="shrink-0 flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-1.5 text-[12px] font-bold text-white shadow-lg shadow-indigo-950/30 transition hover:opacity-90 active:scale-95 disabled:opacity-60"
+            style={{ ...listRowStyle, opacity: busy === "follow" ? 0.6 : 1 }}
           >
-            <UserPlus size={12} />
-            {ar ? "متابعة" : "Follow"}
+            <span style={listTileStyle}><UserPlus className="h-[18px] w-[18px]" /></span>
+            <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+              {ar ? "متابعة" : "Follow"}
+            </span>
           </button>
-        )}
-        {following && showFollowButton !== false && (
-          <span className="shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
-            <UserCheck size={11} />
-            {ar ? "متابَع" : "Following"}
-          </span>
-        )}
-      </div>
+        </div>
+      )}
+      {following && showFollowButton !== false && (
+        <div className="px-4 pb-3">
+          <div style={listRowStyle}>
+            <span style={listTileStyle}><UserCheck className="h-[18px] w-[18px]" /></span>
+            <span className="min-w-0 flex-1 text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>
+              {ar ? "متابَع" : "Following"}
+            </span>
+          </div>
+        </div>
+      )}
 
       {post.tags.length > 0 && (
         <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-4 pb-2.5 text-[12.5px]" style={{ color: "var(--text-3)" }}>
