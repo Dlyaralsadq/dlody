@@ -25,6 +25,7 @@ export async function GET(
         id: c.id,
         content: c.content,
         createdAt: c.createdAt,
+        parentId: c.parentId,
         patient: { name: c.patient.name },
       })),
     });
@@ -51,8 +52,16 @@ export async function POST(
     const content = body?.content?.trim();
     if (!content) return badRequest("content is required");
 
+    let resolvedParent: string | null = null;
+    const parentId = typeof body?.parentId === "string" ? body.parentId : "";
+    if (parentId) {
+      const parent = await prisma.postComment.findUnique({ where: { id: parentId } });
+      if (!parent || parent.postId !== postId) return notFound("Comment not found");
+      resolvedParent = parent.parentId ?? parent.id;
+    }
+
     const comment = await prisma.postComment.create({
-      data: { postId, patientId: session.userId, content },
+      data: { postId, patientId: session.userId, content, parentId: resolvedParent },
     });
 
     return ok(

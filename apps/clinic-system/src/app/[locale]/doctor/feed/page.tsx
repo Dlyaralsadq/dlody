@@ -105,7 +105,7 @@ export default async function DoctorPlatformFeedPage({
             </p>
           ) : (
             posts.map((post) => (
-              <PostCard key={post.id} post={post} locale={locale} patientId="" viewer="doctor" profileBase={profileBase} />
+              <PostCard key={post.id} post={post} locale={locale} patientId={session.userId} viewer="doctor" ownDoctorId={doctor.id} profileBase={profileBase} />
             ))
           )}
         </div>

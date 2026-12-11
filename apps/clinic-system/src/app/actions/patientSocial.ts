@@ -35,13 +35,17 @@ export type FeedPost = {
     specialty: { name: string; nameAr: string };
     hasActiveStory?: boolean;
   };
-  comments: {
-    id: string;
-    content: string;
-    createdAt: Date;
-    patientId: string;
-    patientName: string;
-  }[];
+  comments: FeedComment[];
+};
+
+export type FeedComment = {
+  id: string;
+  content: string;
+  createdAt: Date;
+  patientId: string;
+  patientName: string;
+  isDoctor: boolean;
+  replies: FeedComment[];
 };
 
 function mapPost(
@@ -60,6 +64,7 @@ function mapPost(
       logoUrl: string | null;
       specialtyId: string;
       specialty: { name: string; nameAr: string };
+      userId?: string | null;
     };
     _count: { likes: number; comments: number };
     likes: { id: string }[];
@@ -69,6 +74,7 @@ function mapPost(
       content: string;
       createdAt: Date;
       patientId: string;
+      parentId: string | null;
       patient: { name: string };
     }[];
   },
@@ -91,15 +97,52 @@ function mapPost(
     isFollowingDoctor: followingDoctorIds?.has(post.doctor.id) ?? false,
     isSuggested,
     tags: parseTags(post.taggedDoctors),
-    doctor: { ...post.doctor, hasActiveStory: activeStoryIds?.has(post.doctor.id) ?? false },
-    comments: post.comments.map((c) => ({
-      id: c.id,
-      content: c.content,
-      createdAt: c.createdAt,
-      patientId: c.patientId,
-      patientName: c.patient.name,
-    })),
+    doctor: {
+      id: post.doctor.id,
+      name: post.doctor.name,
+      nameAr: post.doctor.nameAr,
+      logoUrl: post.doctor.logoUrl,
+      specialtyId: post.doctor.specialtyId,
+      specialty: post.doctor.specialty,
+      hasActiveStory: activeStoryIds?.has(post.doctor.id) ?? false,
+    },
+    comments: nestComments(post.comments, post.doctor.userId, post.doctor.nameAr),
   };
+}
+
+function nestComments(
+  rows: {
+    id: string;
+    content: string;
+    createdAt: Date;
+    patientId: string;
+    parentId: string | null;
+    patient: { name: string };
+  }[],
+  doctorUserId: string | null | undefined,
+  doctorNameAr: string
+): FeedComment[] {
+  const nodes = new Map<string, FeedComment>();
+  for (const row of rows) {
+    const isDoctor = !!doctorUserId && row.patientId === doctorUserId;
+    nodes.set(row.id, {
+      id: row.id,
+      content: row.content,
+      createdAt: row.createdAt,
+      patientId: row.patientId,
+      patientName: isDoctor ? doctorNameAr : row.patient.name,
+      isDoctor,
+      replies: [],
+    });
+  }
+  const roots: FeedComment[] = [];
+  for (const row of rows) {
+    const node = nodes.get(row.id)!;
+    const parent = row.parentId ? nodes.get(row.parentId) : undefined;
+    if (parent) parent.replies.push(node);
+    else roots.push(node);
+  }
+  return roots;
 }
 
 async function getFollowingSet(patientId: string, doctorIds: string[]) {
@@ -489,38 +532,90 @@ export async function toggleSavePost(
   return { success: true, saved: true };
 }
 
+export async function getPostComments(postId: string): Promise<{
+  success: boolean;
+  comments: FeedComment[];
+  viewerId: string;
+}> {
+  const session = await getAppSession();
+  if (!session || (session.role !== "patient" && session.role !== "doctor")) {
+    return { success: false, comments: [], viewerId: "" };
+  }
+
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    include: {
+      doctor: { select: { userId: true, nameAr: true } },
+      comments: {
+        orderBy: { createdAt: "asc" },
+        include: { patient: { select: { name: true } } },
+      },
+    },
+  });
+  if (!post) return { success: false, comments: [], viewerId: "" };
+  if (session.role === "doctor" && post.doctor.userId !== session.userId) {
+    return { success: false, comments: [], viewerId: "" };
+  }
+
+  return {
+    success: true,
+    comments: nestComments(post.comments, post.doctor.userId, post.doctor.nameAr),
+    viewerId: session.userId,
+  };
+}
+
 export async function addComment(
   postId: string,
-  content: string
+  content: string,
+  parentId?: string
 ): Promise<{ success: boolean; error?: string }> {
-  const session = await requirePatientUser();
-  if (!session) return { success: false, error: "unauthorized" };
+  const session = await getAppSession();
+  if (!session || (session.role !== "patient" && session.role !== "doctor")) {
+    return { success: false, error: "unauthorized" };
+  }
 
   const text = content.trim();
   if (!text) return { success: false, error: "empty_content" };
 
-  const post = await prisma.post.findUnique({ where: { id: postId } });
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    include: { doctor: { select: { userId: true } } },
+  });
   if (!post) return { success: false, error: "not_found" };
 
+  const isPatient = session.role === "patient";
+  const isOwner = session.role === "doctor" && post.doctor.userId === session.userId;
+  if (!isPatient && !isOwner) return { success: false, error: "unauthorized" };
+
+  let resolvedParent: string | null = null;
+  if (parentId) {
+    const parent = await prisma.postComment.findUnique({ where: { id: parentId } });
+    if (!parent || parent.postId !== postId) return { success: false, error: "not_found" };
+    resolvedParent = parent.parentId ?? parent.id;
+  }
+
   await prisma.postComment.create({
-    data: { postId, patientId: session.userId, content: text },
+    data: { postId, patientId: session.userId, content: text, parentId: resolvedParent },
   });
 
   revalidateSocialPaths();
   return { success: true };
 }
 
+async function ownComment(commentId: string) {
+  const session = await getAppSession();
+  if (!session || (session.role !== "patient" && session.role !== "doctor")) return null;
+  const comment = await prisma.postComment.findUnique({ where: { id: commentId } });
+  if (!comment || comment.patientId !== session.userId) return null;
+  return comment;
+}
+
 export async function updateComment(
   commentId: string,
   content: string
 ): Promise<{ success: boolean; error?: string }> {
-  const session = await requirePatientUser();
-  if (!session) return { success: false, error: "unauthorized" };
-
-  const comment = await prisma.postComment.findUnique({ where: { id: commentId } });
-  if (!comment || comment.patientId !== session.userId) {
-    return { success: false, error: "not_found" };
-  }
+  const comment = await ownComment(commentId);
+  if (!comment) return { success: false, error: "not_found" };
 
   const text = content.trim();
   if (!text) return { success: false, error: "empty_content" };
@@ -535,13 +630,8 @@ export async function updateComment(
 }
 
 export async function deleteComment(commentId: string): Promise<{ success: boolean; error?: string }> {
-  const session = await requirePatientUser();
-  if (!session) return { success: false, error: "unauthorized" };
-
-  const comment = await prisma.postComment.findUnique({ where: { id: commentId } });
-  if (!comment || comment.patientId !== session.userId) {
-    return { success: false, error: "not_found" };
-  }
+  const comment = await ownComment(commentId);
+  if (!comment) return { success: false, error: "not_found" };
 
   await prisma.postComment.delete({ where: { id: commentId } });
   revalidateSocialPaths();
@@ -553,4 +643,5 @@ function revalidateSocialPaths() {
   revalidatePath("/[locale]/patient/explore", "page");
   revalidatePath("/[locale]/patient/saved", "page");
   revalidatePath("/[locale]/patient/doctor/[id]", "page");
+  revalidatePath("/[locale]/doctor/feed", "page");
 }

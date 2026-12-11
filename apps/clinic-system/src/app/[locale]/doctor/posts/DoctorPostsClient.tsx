@@ -6,7 +6,7 @@ import {
   Pencil, Trash2, X, Camera, Film, Loader2, Star, Settings,
   Heart, MessageCircle, Bookmark, Lightbulb,
   Megaphone, RefreshCw, Stethoscope, Image as ImageIcon, Video,
-  CheckCircle2, AlertCircle, MoreHorizontal, PenLine, Sparkles, Plus,
+  CheckCircle2, AlertCircle, MoreHorizontal, PenLine, Sparkles, Plus, Send,
 } from "lucide-react";
 import {
   createDoctorPost,
@@ -14,6 +14,7 @@ import {
   deleteDoctorPost,
   uploadDoctorPostMedia,
 } from "@/app/actions/doctorPosts";
+import { addComment, getPostComments, type FeedComment } from "@/app/actions/patientSocial";
 import { useRouter } from "next/navigation";
 import { format, formatDistanceToNow } from "date-fns";
 import { ar as arLocale } from "date-fns/locale";
@@ -181,6 +182,12 @@ const DoctorPostsClient = forwardRef<
   const [editorFile, setEditorFile] = useState<File | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [tags, setTags] = useState<PickedTag[]>([]);
+  const [threadPostId, setThreadPostId] = useState<string | null>(null);
+  const [thread, setThread] = useState<FeedComment[]>([]);
+  const [threadViewerId, setThreadViewerId] = useState("");
+  const [threadReply, setThreadReply] = useState<{ id: string; name: string } | null>(null);
+  const [threadText, setThreadText] = useState("");
+  const [threadBusy, setThreadBusy] = useState(false);
 
   useImperativeHandle(ref, () => ({
     openNewPost: () => openComposer(),
@@ -359,6 +366,88 @@ const DoctorPostsClient = forwardRef<
       router.refresh();
     }
     setBusy(false);
+  }
+
+  async function toggleThread(postId: string) {
+    if (threadPostId === postId) {
+      setThreadPostId(null);
+      setThreadReply(null);
+      return;
+    }
+    setThreadPostId(postId);
+    setThread([]);
+    setThreadReply(null);
+    setThreadText("");
+    setThreadBusy(true);
+    const r = await getPostComments(postId);
+    if (r.success) {
+      setThread(r.comments);
+      setThreadViewerId(r.viewerId);
+    } else {
+      setThread([]);
+    }
+    setThreadBusy(false);
+  }
+
+  async function sendThreadReply(e: React.FormEvent) {
+    e.preventDefault();
+    if (!threadPostId || !threadText.trim()) return;
+    const text = threadText.trim();
+    const parentId = threadReply?.id;
+    setThreadBusy(true);
+    const r = await addComment(threadPostId, text, parentId);
+    if (r.success) {
+      const mine: FeedComment = {
+        id: `temp-${Date.now()}`,
+        content: text,
+        createdAt: new Date(),
+        patientId: threadViewerId,
+        patientName: ar ? doctor.nameAr : doctor.name,
+        isDoctor: true,
+        replies: [],
+      };
+      setThread((rows) => (
+        parentId
+          ? rows.map((c) => (c.id === parentId ? { ...c, replies: [...c.replies, mine] } : c))
+          : [...rows, mine]
+      ));
+      setPosts((rows) => rows.map((p) => (
+        p.id === threadPostId
+          ? { ...p, _count: { ...p._count, comments: p._count.comments + 1 } }
+          : p
+      )));
+      setThreadText("");
+      setThreadReply(null);
+    }
+    setThreadBusy(false);
+  }
+
+  function renderThreadComment(c: FeedComment, rootId: string, nested = false) {
+    const name = c.isDoctor ? (ar ? doctor.nameAr : doctor.name) : c.patientName;
+    return (
+      <div key={c.id} style={nested ? { marginInlineStart: 22 } : undefined}>
+        <div style={{ background: "var(--bg-hover)", borderRadius: 14, padding: "8px 12px" }}>
+          <p className="text-xs font-bold" style={{ color: "var(--text-1)" }}>
+            {name}
+            {c.isDoctor && <span className="ms-1.5 text-[10px] font-semibold" style={{ color: "#7ad4ff" }}>{ar ? "الطبيب" : "Doctor"}</span>}
+          </p>
+          <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-2)" }}>{c.content}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setThreadReply({ id: rootId, name })}
+          className="text-xs font-bold"
+          style={{ color: "var(--text-3)", padding: "4px 8px" }}
+        >
+          {ar ? "رد" : "Reply"}
+        </button>
+        {c.replies.length > 0 && (
+          <div className="flex flex-col gap-2">
+            {c.replies.map((reply) => renderThreadComment(reply, rootId, true))}
+          </div>
+        )}
+      </div>
+    );
   }
 
   const charCount = content.length;
@@ -603,10 +692,14 @@ const DoctorPostsClient = forwardRef<
                     <Heart size={13} />
                     <span>{post._count.likes}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs text-white/35">
+                  <button
+                    type="button"
+                    onClick={() => toggleThread(post.id)}
+                    className="flex items-center gap-1.5 text-xs text-white/35 hover:text-white"
+                  >
                     <MessageCircle size={13} />
                     <span>{post._count.comments}</span>
-                  </div>
+                  </button>
                   <div className="flex items-center gap-1.5 text-xs text-white/35">
                     <Bookmark size={13} />
                     <span>{post._count.savedBy}</span>
@@ -615,6 +708,41 @@ const DoctorPostsClient = forwardRef<
                     {format(new Date(post.createdAt), "d MMM yyyy", { locale: ar ? arLocale : undefined })}
                   </span>
                 </div>
+                {threadPostId === post.id && (
+                  <div className="flex flex-col gap-2" style={{ borderTop: "1px solid var(--border)", padding: "12px 16px" }}>
+                    {threadBusy && thread.length === 0 ? (
+                      <p className="text-xs" style={{ color: "var(--text-3)" }}>{ar ? "جارٍ فتح التعليقات..." : "Opening comments..."}</p>
+                    ) : thread.length === 0 ? (
+                      <p className="text-xs" style={{ color: "var(--text-3)" }}>{ar ? "لا تعليقات بعد" : "No comments yet"}</p>
+                    ) : (
+                      thread.map((c) => renderThreadComment(c, c.id))
+                    )}
+                    <form onSubmit={sendThreadReply} className="flex flex-col gap-2">
+                      {threadReply && (
+                        <div className="flex items-center justify-between" style={{ padding: "6px 10px", borderRadius: 10, background: "var(--bg-hover)" }}>
+                          <span className="text-xs" style={{ color: "var(--text-2)" }}>{ar ? `الرد على ${threadReply.name}` : `Replying to ${threadReply.name}`}</span>
+                          <button type="button" onClick={() => setThreadReply(null)} className="text-xs font-semibold" style={{ color: "var(--text-3)", padding: "2px 6px" }}>{ar ? "إلغاء" : "Cancel"}</button>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-2">
+                        <input
+                          value={threadText}
+                          onChange={(e) => setThreadText(e.target.value)}
+                          placeholder={threadReply ? (ar ? `اكتب ردك على ${threadReply.name}...` : `Reply to ${threadReply.name}...`) : (ar ? "اكتب تعليقاً..." : "Write a comment...")}
+                          className="flex-1 rounded-full text-sm outline-none"
+                          style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-1)", padding: "8px 14px" }}
+                        />
+                        <button
+                          type="submit"
+                          disabled={threadBusy || !threadText.trim()}
+                          className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500 text-white disabled:opacity-35"
+                        >
+                          <Send size={14} className={ar ? "-scale-x-100" : ""} />
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                )}
               </div>
             );
           })}

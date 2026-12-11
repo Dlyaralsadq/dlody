@@ -38,8 +38,10 @@ interface PostCardProps {
   patientId: string;
   showFollowButton?: boolean;
   isFollowingDoctor?: boolean;
-  /** "doctor" = read-only browsing from a doctor account (likes/saves/comments are patient-only). */
+  /** "doctor" = read-only browsing from a doctor account (likes/saves are patient-only). */
   viewer?: "patient" | "doctor";
+  /** When set, this doctor can comment and reply on their own posts. */
+  ownDoctorId?: string;
   /** Prefix for doctor profile links; the doctor id is appended. */
   profileBase?: string;
 }
@@ -53,10 +55,12 @@ export default function PostCard({
   showFollowButton,
   isFollowingDoctor: initialFollowing,
   viewer = "patient",
+  ownDoctorId,
   profileBase,
 }: PostCardProps) {
   const ar = locale === "ar";
   const readOnly = viewer === "doctor";
+  const canWrite = !readOnly || (!!ownDoctorId && initial.doctor.id === ownDoctorId);
   const base = profileBase ?? `/${locale}/patient/doctor/`;
   if (readOnly) showFollowButton = false;
   const router = useRouter();
@@ -65,6 +69,7 @@ export default function PostCard({
     initialFollowing ?? initial.isFollowingDoctor ?? false
   );
   const [commentText, setCommentText] = useState("");
+  const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const [showComments, setShowComments] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
@@ -138,23 +143,27 @@ export default function PostCard({
     if (!commentText.trim()) return;
     setBusy("comment");
     const text = commentText.trim();
-    const r = await addComment(post.id, text);
+    const parentId = replyTo?.id;
+    const r = await addComment(post.id, text, parentId);
     if (r.success) {
+      const mine = {
+        id: `temp-${Date.now()}`,
+        content: text,
+        createdAt: new Date(),
+        patientId,
+        patientName: viewer === "doctor" ? (ar ? post.doctor.nameAr : post.doctor.name) : (ar ? "أنت" : "You"),
+        isDoctor: viewer === "doctor",
+        replies: [],
+      };
       setPost((p) => ({
         ...p,
         commentCount: p.commentCount + 1,
-        comments: [
-          ...p.comments,
-          {
-            id: `temp-${Date.now()}`,
-            content: text,
-            createdAt: new Date(),
-            patientId,
-            patientName: ar ? "أنت" : "You",
-          },
-        ],
+        comments: parentId
+          ? p.comments.map((c) => (c.id === parentId ? { ...c, replies: [...c.replies, mine] } : c))
+          : [...p.comments, mine],
       }));
       setCommentText("");
+      setReplyTo(null);
       router.refresh();
     }
     setBusy(null);
@@ -168,7 +177,11 @@ export default function PostCard({
     if (r.success) {
       setPost((p) => ({
         ...p,
-        comments: p.comments.map((c) => (c.id === commentId ? { ...c, content: text } : c)),
+        comments: p.comments.map((c) =>
+          c.id === commentId
+            ? { ...c, content: text }
+            : { ...c, replies: c.replies.map((reply) => (reply.id === commentId ? { ...reply, content: text } : reply)) }
+        ),
       }));
       setEditingId(null);
       router.refresh();
@@ -182,14 +195,121 @@ export default function PostCard({
     setBusy(`del-${commentId}`);
     const r = await deleteComment(commentId);
     if (r.success) {
-      setPost((p) => ({
-        ...p,
-        commentCount: Math.max(0, p.commentCount - 1),
-        comments: p.comments.filter((c) => c.id !== commentId),
-      }));
+      setPost((p) => {
+        const root = p.comments.find((c) => c.id === commentId);
+        const removed = root ? 1 + root.replies.length : 1;
+        return {
+          ...p,
+          commentCount: Math.max(0, p.commentCount - removed),
+          comments: p.comments
+            .filter((c) => c.id !== commentId)
+            .map((c) => ({ ...c, replies: c.replies.filter((reply) => reply.id !== commentId) })),
+        };
+      });
       router.refresh();
     }
     setBusy(null);
+  }
+
+  function renderComment(c: (typeof post.comments)[number], rootId: string, nested = false) {
+    const isOwn = c.patientId === patientId;
+    const name = c.isDoctor ? (ar ? post.doctor.nameAr : post.doctor.name) : c.patientName;
+    return (
+      <div key={c.id} style={nested ? { marginInlineStart: 28 } : undefined}>
+        <div className="relative flex gap-2.5">
+          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-slate-600 to-slate-700 text-[11px] font-bold text-white">
+            {name?.[0] ?? "؟"}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="rounded-2xl" style={{ background: "var(--bg-hover)", padding: "8px 12px" }}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-bold" style={{ color: "var(--text-1)" }}>
+                  {name}
+                  {c.isDoctor && (
+                    <span className="ms-1.5 text-[10px] font-semibold" style={{ color: "#7ad4ff" }}>{ar ? "الطبيب" : "Doctor"}</span>
+                  )}
+                </span>
+                {isOwn && editingId !== c.id && (
+                  <button
+                    type="button"
+                    onClick={() => setOpenMenuId((id) => (id === c.id ? null : c.id))}
+                    className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full transition hover:bg-white/10"
+                    style={{ color: "var(--text-3)" }}
+                    aria-label={ar ? "خيارات" : "Options"}
+                  >
+                    <MoreHorizontal size={14} />
+                  </button>
+                )}
+              </div>
+              {editingId === c.id ? (
+                <div className="flex gap-2 mt-1">
+                  <input
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value)}
+                    className="form-input flex-1 text-xs"
+                  />
+                  <button
+                    onClick={() => handleUpdateComment(c.id)}
+                    disabled={busy === `edit-${c.id}`}
+                    className="text-xs font-semibold text-indigo-400"
+                    style={{ padding: "4px 8px" }}
+                  >
+                    {ar ? "حفظ" : "Save"}
+                  </button>
+                </div>
+              ) : (
+                <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-2)" }}>{c.content}</p>
+              )}
+            </div>
+            {canWrite && editingId !== c.id && (
+              <button
+                type="button"
+                onClick={() => setReplyTo({ id: rootId, name })}
+                className="text-xs font-bold"
+                style={{ color: replyTo?.id === rootId && replyTo.name === name ? "#7ad4ff" : "var(--text-3)", padding: "4px 8px" }}
+              >
+                {ar ? "رد" : "Reply"}
+              </button>
+            )}
+          </div>
+
+          {openMenuId === c.id && (
+            <>
+              <div className="fixed inset-0 z-10" onClick={() => setOpenMenuId(null)} />
+              <div
+                className="absolute end-2 top-8 z-20 w-32 overflow-hidden rounded-xl shadow-xl"
+                style={{ border: "1px solid var(--border)", background: "var(--bg-card-raised)" }}
+              >
+                <button
+                  type="button"
+                  onClick={() => { setEditingId(c.id); setEditText(c.content); setOpenMenuId(null); }}
+                  className="flex w-full items-center gap-2 text-xs transition hover:bg-white/5"
+                  style={{ color: "var(--text-2)", padding: "8px 12px" }}
+                >
+                  <Pencil size={12} />
+                  {ar ? "تعديل" : "Edit"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteComment(c.id)}
+                  disabled={busy === `del-${c.id}`}
+                  className="flex w-full items-center gap-2 text-xs text-rose-400 hover:bg-rose-500/10 transition"
+                  style={{ padding: "8px 12px" }}
+                >
+                  <Trash2 size={12} />
+                  {ar ? "حذف" : "Delete"}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+        {c.replies.length > 0 && (
+          <div className="mt-2 flex flex-col gap-2">
+            {c.replies.map((reply) => renderComment(reply, rootId, true))}
+          </div>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -395,97 +515,39 @@ export default function PostCard({
               {ar ? "لا تعليقات بعد — كن أول من يعلّق" : "No comments yet — be the first"}
             </p>
           ) : (
-            post.comments.map((c) => {
-              const isOwn = c.patientId === patientId;
-              return (
-                <div key={c.id} className="relative flex gap-2.5">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-slate-600 to-slate-700 text-[11px] font-bold text-white">
-                    {c.patientName?.[0] ?? "؟"}
-                  </div>
-                  <div className="flex-1 min-w-0 rounded-2xl px-3 py-2" style={{ background: "var(--bg-hover)" }}>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs font-bold" style={{ color: "var(--text-1)" }}>{c.patientName}</span>
-                      {isOwn && editingId !== c.id && (
-                        <button
-                          type="button"
-                          onClick={() => setOpenMenuId((id) => (id === c.id ? null : c.id))}
-                          className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full transition hover:bg-white/10"
-                          style={{ color: "var(--text-3)" }}
-                          aria-label={ar ? "خيارات" : "Options"}
-                        >
-                          <MoreHorizontal size={14} />
-                        </button>
-                      )}
-                    </div>
-                    {editingId === c.id ? (
-                      <div className="flex gap-2 mt-1">
-                        <input
-                          value={editText}
-                          onChange={(e) => setEditText(e.target.value)}
-                          className="form-input flex-1 text-xs py-1.5"
-                        />
-                        <button
-                          onClick={() => handleUpdateComment(c.id)}
-                          disabled={busy === `edit-${c.id}`}
-                          className="text-xs font-semibold text-indigo-400 px-2"
-                        >
-                          {ar ? "حفظ" : "Save"}
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-2)" }}>{c.content}</p>
-                    )}
-                  </div>
-
-                  {openMenuId === c.id && (
-                    <>
-                      <div className="fixed inset-0 z-10" onClick={() => setOpenMenuId(null)} />
-                      <div
-                        className="absolute end-2 top-8 z-20 w-32 overflow-hidden rounded-xl shadow-xl"
-                        style={{ border: "1px solid var(--border)", background: "var(--bg-card-raised)" }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => { setEditingId(c.id); setEditText(c.content); setOpenMenuId(null); }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-xs transition hover:bg-white/5"
-                          style={{ color: "var(--text-2)" }}
-                        >
-                          <Pencil size={12} />
-                          {ar ? "تعديل" : "Edit"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteComment(c.id)}
-                          disabled={busy === `del-${c.id}`}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10 transition"
-                        >
-                          <Trash2 size={12} />
-                          {ar ? "حذف" : "Delete"}
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              );
-            })
+            post.comments.map((c) => renderComment(c, c.id))
           )}
 
-          {!readOnly && <form onSubmit={handleAddComment} className="flex items-center gap-2 pt-1">
-            <input
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder={ar ? "أضف تعليقاً..." : "Add a comment..."}
-              className="flex-1 rounded-full px-4 py-2.5 text-sm outline-none transition focus:ring-1 focus:ring-indigo-500/40"
-              style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-1)" }}
-            />
-            <button
-              type="submit"
-              disabled={busy === "comment" || !commentText.trim()}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white transition hover:opacity-90 active:scale-95 disabled:opacity-35 shrink-0"
-            >
-              <Send size={15} className={ar ? "-scale-x-100" : ""} />
-            </button>
-          </form>}
+          {canWrite && (
+            <form onSubmit={handleAddComment} className="flex flex-col gap-2 pt-1">
+              {replyTo && (
+                <div className="flex items-center justify-between gap-2" style={{ padding: "6px 10px", borderRadius: 10, background: "var(--bg-hover)" }}>
+                  <span className="text-xs" style={{ color: "var(--text-2)" }}>
+                    {ar ? `الرد على ${replyTo.name}` : `Replying to ${replyTo.name}`}
+                  </span>
+                  <button type="button" onClick={() => setReplyTo(null)} className="text-xs font-semibold" style={{ color: "var(--text-3)", padding: "2px 6px" }}>
+                    {ar ? "إلغاء" : "Cancel"}
+                  </button>
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <input
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder={replyTo ? (ar ? `اكتب ردك على ${replyTo.name}...` : `Reply to ${replyTo.name}...`) : (ar ? "أضف تعليقاً..." : "Add a comment...")}
+                  className="flex-1 rounded-full text-sm outline-none transition focus:ring-1 focus:ring-indigo-500/40"
+                  style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-1)", padding: "8px 14px" }}
+                />
+                <button
+                  type="submit"
+                  disabled={busy === "comment" || !commentText.trim()}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white transition hover:opacity-90 active:scale-95 disabled:opacity-35 shrink-0"
+                >
+                  <Send size={15} className={ar ? "-scale-x-100" : ""} />
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       )}
       {storyOpen && (
