@@ -6,7 +6,7 @@ import {
   Pencil, Trash2, X, Camera, Film, Loader2, Star, Settings,
   Heart, MessageCircle, Bookmark, Lightbulb,
   Megaphone, RefreshCw, Stethoscope, Image as ImageIcon, Video,
-  CheckCircle2, AlertCircle, MoreHorizontal, PenLine, Sparkles,
+  CheckCircle2, AlertCircle, MoreHorizontal, PenLine, Sparkles, Plus,
 } from "lucide-react";
 import {
   createDoctorPost,
@@ -151,6 +151,8 @@ const DoctorPostsClient = forwardRef<
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [posts, setPosts] = useState(initial);
+  const [publishMenu, setPublishMenu] = useState(false);
+  const publishMenuRef = useRef<HTMLDivElement>(null);
   const [showComposer, setShowComposer] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [content, setContent] = useState("");
@@ -184,6 +186,15 @@ const DoctorPostsClient = forwardRef<
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, [openMenuId]);
+
+  useEffect(() => {
+    if (!publishMenu) return;
+    const handler = (e: MouseEvent) => {
+      if (publishMenuRef.current && !publishMenuRef.current.contains(e.target as Node)) setPublishMenu(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [publishMenu]);
 
   /* ── lock body scroll when composer is open ── */
   useEffect(() => {
@@ -384,6 +395,48 @@ const DoctorPostsClient = forwardRef<
             >
               <Settings size={16} />
             </Link>
+            <div ref={publishMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setPublishMenu((open) => !open)}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-white/70 hover:text-white hover:bg-white/5 transition"
+                title={ar ? "منشور أو قصة" : "Post or story"}
+                aria-label={ar ? "منشور أو قصة" : "Post or story"}
+              >
+                <Plus size={16} className={publishMenu ? "rotate-45 transition-transform" : "transition-transform"} />
+              </button>
+              {publishMenu && (
+                <div
+                  className="absolute top-full z-30 mt-2 w-64"
+                  style={{ insetInlineEnd: 0, display: "flex", flexDirection: "column", gap: 8 }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => { setPublishMenu(false); openComposer(); }}
+                    style={listRowStyle}
+                  >
+                    <span style={listTileStyle}><PenLine className="h-[18px] w-[18px]" /></span>
+                    <span className="min-w-0 flex-1 text-start">
+                      <span className="block text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "منشور جديد" : "New post"}</span>
+                      <span className="block text-xs" style={{ color: "var(--text-3)" }}>{ar ? "نصيحة، إعلان، أو تحديث" : "A tip, announcement, or update"}</span>
+                    </span>
+                  </button>
+                  {onNewStory && (
+                    <button
+                      type="button"
+                      onClick={() => { setPublishMenu(false); onNewStory(); }}
+                      style={listRowStyle}
+                    >
+                      <span style={listTileStyle}><Sparkles className="h-[18px] w-[18px]" /></span>
+                      <span className="min-w-0 flex-1 text-start">
+                        <span className="block text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "قصة جديدة" : "New story"}</span>
+                        <span className="block text-xs" style={{ color: "var(--text-3)" }}>{ar ? "تختفي بعد 24 ساعة" : "Disappears after 24 hours"}</span>
+                      </span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -423,25 +476,6 @@ const DoctorPostsClient = forwardRef<
           locale={locale}
           variant="card"
         />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <button type="button" onClick={() => openComposer()} style={listRowStyle}>
-          <span style={listTileStyle}><PenLine className="h-[18px] w-[18px]" /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "منشور جديد" : "New post"}</span>
-            <span className="block text-xs" style={{ color: "var(--text-3)" }}>{ar ? "نصيحة، إعلان، أو تحديث" : "A tip, announcement, or update"}</span>
-          </span>
-        </button>
-        {onNewStory && (
-          <button type="button" onClick={onNewStory} style={listRowStyle}>
-            <span style={listTileStyle}><Sparkles className="h-[18px] w-[18px]" /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-semibold" style={{ color: "var(--text-1)" }}>{ar ? "قصة جديدة" : "New story"}</span>
-              <span className="block text-xs" style={{ color: "var(--text-3)" }}>{ar ? "تختفي بعد 24 ساعة" : "Disappears after 24 hours"}</span>
-            </span>
-          </button>
-        )}
       </div>
 
       {afterProfile}
