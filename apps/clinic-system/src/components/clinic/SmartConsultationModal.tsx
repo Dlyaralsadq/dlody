@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
 import {
   Mic,
   Sparkles,
@@ -12,6 +13,7 @@ import {
   Pill,
   Share2,
   Printer,
+  Scissors,
   Check,
   AlertCircle,
   Stethoscope,
@@ -39,6 +41,8 @@ import {
 } from "@/lib/clinicalIntelligence";
 import { formatTime } from "@/lib/utils";
 import PrescriptionPrintStudio from "@/components/clinic/PrescriptionPrintStudio";
+import TimeSlotSelect from "@/components/ui/TimeSlotSelect";
+import { bookSurgery } from "@/app/actions/surgery";
 import {
   buildPrescriptionHtml,
   DEFAULT_RX_PRINT,
@@ -108,6 +112,7 @@ export default function SmartConsultationModal({
   onCompleted: () => void;
 }) {
   const ar = locale === "ar";
+  const router = useRouter();
   const [diagnosis, setDiagnosis] = useState("");
   const [prescription, setPrescription] = useState("");
   const [notes, setNotes] = useState("");
@@ -139,6 +144,15 @@ export default function SmartConsultationModal({
   const [publishingPost, setPublishingPost] = useState(false);
   const [postPublished, setPostPublished] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const [surgeryOpen, setSurgeryOpen] = useState(false);
+  const [surgeryName, setSurgeryName] = useState("");
+  const [surgeryDate, setSurgeryDate] = useState("");
+  const [surgeryTime, setSurgeryTime] = useState("");
+  const [surgeryDuration, setSurgeryDuration] = useState(60);
+  const [surgeryPrep, setSurgeryPrep] = useState("");
+  const [surgeryBusy, setSurgeryBusy] = useState(false);
+  const [surgeryError, setSurgeryError] = useState("");
+  const [surgerySaved, setSurgerySaved] = useState(false);
   const [rxSettings, setRxSettings] = useState<RxPrintSettings>(DEFAULT_RX_PRINT);
   const [rxTemplate, setRxTemplate] = useState<string | null>(null);
 
@@ -156,6 +170,14 @@ export default function SmartConsultationModal({
     setCasePostStep(false);
     setPostPublished(false);
     setPrintOpen(false);
+    setSurgeryOpen(false);
+    setSurgeryName("");
+    setSurgeryDate("");
+    setSurgeryTime("");
+    setSurgeryDuration(60);
+    setSurgeryPrep("");
+    setSurgeryError("");
+    setSurgerySaved(false);
     setRxSettings(loadRxPrintSettings(doctor.id));
     setRxTemplate(loadRxTemplate(doctor.id));
 
@@ -382,6 +404,39 @@ export default function SmartConsultationModal({
     }
   }
 
+  async function bookSurgeryFromVisit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!appointment) return;
+    setSurgeryBusy(true);
+    setSurgeryError("");
+    setSurgerySaved(false);
+    const result = await bookSurgery(doctor.id, appointment.patient.id, {
+      name: surgeryName,
+      date: surgeryDate,
+      time: surgeryTime,
+      duration: surgeryDuration,
+      prep: surgeryPrep,
+    });
+    setSurgeryBusy(false);
+    if (!result.success) {
+      setSurgeryError(
+        result.error === "slot_taken"
+          ? ar
+            ? "هذا الوقت محجوز. اختر وقتاً آخر."
+            : "That time is already booked."
+          : ar
+            ? "تعذر حجز العملية."
+            : "Could not book the surgery."
+      );
+      return;
+    }
+    setSurgeryName("");
+    setSurgeryTime("");
+    setSurgeryPrep("");
+    setSurgerySaved(true);
+    router.refresh();
+  }
+
   if (!appointment) return null;
 
   return (
@@ -437,7 +492,78 @@ export default function SmartConsultationModal({
             </Button>
           </>
         ) : (
-          <div className="flex w-full flex-wrap items-center justify-end" style={{ gap: 8 }}>
+          <div className="flex w-full flex-col" style={{ gap: 8 }}>
+            {surgeryOpen && (
+              <form onSubmit={bookSurgeryFromVisit} style={{ display: "flex", flexWrap: "wrap", gap: 8, width: "100%" }}>
+                <input
+                  value={surgeryName}
+                  onChange={(e) => setSurgeryName(e.target.value)}
+                  required
+                  minLength={2}
+                  placeholder={ar ? "اسم العملية" : "Surgery name"}
+                  className="form-input text-sm"
+                  style={{ flex: "1 1 180px" }}
+                />
+                <input
+                  type="date"
+                  value={surgeryDate}
+                  onChange={(e) => {
+                    setSurgeryDate(e.target.value);
+                    setSurgeryTime("");
+                  }}
+                  required
+                  className="form-input text-sm [color-scheme:dark]"
+                  style={{ flex: "1 1 140px" }}
+                  dir="ltr"
+                />
+                <div style={{ flex: "1 1 140px" }}>
+                  <TimeSlotSelect
+                    doctorId={doctor.id}
+                    date={surgeryDate}
+                    locale={locale}
+                    value={surgeryTime}
+                    onChange={setSurgeryTime}
+                    required
+                    className="form-input text-sm"
+                  />
+                </div>
+                <select
+                  value={surgeryDuration}
+                  onChange={(e) => setSurgeryDuration(Number(e.target.value))}
+                  className="form-input text-sm"
+                  style={{ flex: "0 1 120px" }}
+                >
+                  {[30, 60, 90, 120, 180].map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {ar ? `${minutes} دقيقة` : `${minutes} min`}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  value={surgeryPrep}
+                  onChange={(e) => setSurgeryPrep(e.target.value)}
+                  placeholder={ar ? "تحضير: صيام، مرافق..." : "Prep note"}
+                  className="form-input text-sm"
+                  style={{ flex: "1 1 160px" }}
+                />
+                <button
+                  type="submit"
+                  disabled={surgeryBusy}
+                  style={{ ...consultFootBtn, background: "#f59e0b", color: "#1c1405", border: "none" }}
+                >
+                  {surgeryBusy ? (ar ? "جارٍ الحجز" : "Booking") : ar ? "تأكيد الحجز" : "Book"}
+                </button>
+                {surgeryError && (
+                  <p style={{ flex: "1 1 100%", fontSize: 12, color: "#fecdd3" }}>{surgeryError}</p>
+                )}
+                {surgerySaved && (
+                  <p style={{ flex: "1 1 100%", fontSize: 12, color: "#fde68a" }}>
+                    {ar ? "حُجزت العملية في التقويم." : "The surgery is on the calendar."}
+                  </p>
+                )}
+              </form>
+            )}
+            <div className="flex w-full flex-wrap items-center justify-end" style={{ gap: 8 }}>
             <button type="button" onClick={() => setPrintOpen(true)} style={consultFootBtn}>
               <Printer className="h-3.5 w-3.5" />
               {ar ? "طباعة الوصفة" : "Print prescription"}
@@ -457,10 +583,22 @@ export default function SmartConsultationModal({
               <CheckCheck className="h-3.5 w-3.5" />
               {saving ? (ar ? "جارٍ الحفظ" : "Saving") : (ar ? "إنهاء الكشف وتسجيله" : "Complete and archive")}
             </button>
+            <button
+              type="button"
+              onClick={() => setSurgeryOpen((open) => !open)}
+              style={{
+                ...consultFootBtn,
+                ...(surgeryOpen ? { background: "#f59e0b", color: "#1c1405", border: "none" } : {}),
+              }}
+            >
+              <Scissors className="h-3.5 w-3.5" />
+              {ar ? "حجز عملية" : "Book surgery"}
+            </button>
             <button type="button" onClick={onClose} disabled={saving} style={consultFootBtn}>
               <X className="h-3.5 w-3.5" />
               {ar ? "إلغاء" : "Cancel"}
             </button>
+            </div>
           </div>
         )
       }
