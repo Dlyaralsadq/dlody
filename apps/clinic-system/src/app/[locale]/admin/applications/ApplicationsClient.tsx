@@ -75,7 +75,7 @@ export default function ApplicationsClient({
         <div>
           <h1 className="text-2xl font-black text-white">طلبات الأطباء</h1>
           <p className="mt-1 text-sm text-white/50">
-            الهوية والترخيص يظهران هنا فقط. {launched ? "المنصة مفتوحة للأطباء المقبولين." : "المنصة لم تُطلق بعد. القبول لا يفتح العيادة."}
+            {launched ? "المنصة مفتوحة للأطباء المقبولين." : "المنصة لم تُطلق بعد. القبول لا يفتح العيادة."}
           </p>
         </div>
         {!launched && (

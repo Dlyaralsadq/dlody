@@ -586,8 +586,8 @@ export default async function LocaleRootPage({
               </h3>
               <p className="text-sm sm:text-base text-slate-300 leading-8">
                 {ar
-                  ? "احجز مكان عيادتك الآن. المنصة ستُطلق قريباً، وبعد المراجعة نرسل إلى بريدك ولك 90 يوماً مجاناً على الخريطة. الهوية والترخيص يراهما مدير النظام فقط."
-                  : "Reserve your clinic now. The platform launches soon. After review we email you, with 90 free days on the map. Only the system admin sees your ID and license."}
+                  ? "احجز مكان عيادتك الآن. المنصة ستُطلق قريباً، وبعد المراجعة نرسل إلى بريدك ولك 90 يوماً مجاناً على الخريطة."
+                  : "Reserve your clinic now. The platform launches soon. After review we email you, with 90 free days on the map."}
               </p>
               <ul className="welcome-stack" style={{ gap: "1.15rem" }}>
                 {[
