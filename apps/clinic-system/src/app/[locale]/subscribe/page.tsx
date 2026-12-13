@@ -1,4 +1,5 @@
 import { accountIsOpen, getAuthenticatedRedirectPath, getSession } from "@/lib/auth";
+import { logoutAction } from "@/app/actions/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
@@ -142,9 +143,20 @@ export default async function SubscribePage({
         </Link>
 
         <div className="mt-4 text-center">
-          <Link href={`/${locale}/login`} className="text-xs text-white/20 hover:text-white/40 transition">
-            {ar ? "تسجيل الخروج" : "Sign out"}
-          </Link>
+          <form
+            action={async () => {
+              "use server";
+              await logoutAction();
+              redirect(`/${locale}/login`);
+            }}
+          >
+            <button
+              type="submit"
+              className="cursor-pointer bg-transparent p-0 text-xs text-white/20 transition hover:text-white/40"
+            >
+              {ar ? "تسجيل الخروج" : "Sign out"}
+            </button>
+          </form>
         </div>
       </div>
     </div>
