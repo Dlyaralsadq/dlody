@@ -24,7 +24,8 @@ export default function TotpPanel({ locale }: { locale: string }) {
     const result = await beginTotp(password);
     setBusy(false);
     if (!result.success) {
-      setError(result.error === "bad_password" ? (ar ? "كلمة السر الحالية غير صحيحة" : "Current password is incorrect") : (ar ? "تعذر البدء" : "Could not start"));
+      const code = "error" in result ? result.error : "";
+      setError(code === "bad_password" ? (ar ? "كلمة السر الحالية غير صحيحة" : "Current password is incorrect") : (ar ? "تعذر البدء" : "Could not start"));
       return;
     }
     setSecret(result.secret);
