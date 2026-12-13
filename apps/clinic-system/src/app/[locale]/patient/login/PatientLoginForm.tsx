@@ -25,7 +25,6 @@ export default function PatientLoginForm({ locale }: { locale: string }) {
 
       if (result && result.success && "redirectTo" in result && result.redirectTo) {
         router.push(result.redirectTo);
-        router.refresh();
         return;
       }
 

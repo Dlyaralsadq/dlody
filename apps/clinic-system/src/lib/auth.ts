@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { isSystemRls, rememberRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "./prisma";
 import { needsChosenUsername } from "./usernamePolicy";
-import { doctorIntakeForUser, intakeBlocksAccess, patientMayEnter } from "./doctorLaunch";
+import { doctorIntakeForUser, intakeBlocksAccess, platformHasLaunched } from "./doctorLaunch";
 import { sessionSecret } from "./sessionSecret";
 
 export { signSessionValue } from "./sessionSecret";
@@ -98,13 +98,8 @@ export async function clearSession(): Promise<void> {
 /** Non-admin accounts open the clinic immediately — email verification is optional. */
 export async function accountIsOpen(session: Session): Promise<boolean> {
   if (session.role === "admin") return true;
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { username: true },
-  });
-  if (!user) return false;
-  if (needsChosenUsername(user.username)) return false;
-  return true;
+  // The cookie is signed, so the username does not need another database read on every page.
+  return !needsChosenUsername(session.username);
 }
 
 /** Session that may use the clinic. Pending email or username returns null. */
@@ -117,35 +112,46 @@ export async function getAppSession(): Promise<Session | null> {
 
 /** Returns redirect path for a valid session, or null if cookie is stale/invalid. */
 export async function getAuthenticatedRedirectPath(session: Session, locale: string): Promise<string | null> {
-  if (session.role === "patient" && !(await patientMayEnter(session.userId))) {
-    return `/${locale}/launch-wait`;
-  }
+  if (session.role === "admin") return `/${locale}/admin`;
+
   if (session.role === "doctor") {
-    const intake = await doctorIntakeForUser(session.userId);
-    if (intakeBlocksAccess(intake)) return `/${locale}/early-access`;
+    const doctor = await prisma.doctor.findUnique({
+      where: { userId: session.userId },
+      select: { id: true, intakeStatus: true, user: { select: { username: true } } },
+    });
+    if (intakeBlocksAccess(doctor?.intakeStatus)) return `/${locale}/early-access`;
+    if (!doctor?.id || !doctor.user) return null;
+    if (needsChosenUsername(doctor.user.username)) return `/${locale}/choose-username`;
+    return `/${locale}/doctor`;
   }
-  if (session.role !== "admin") {
+
+  if (session.role === "secretary") {
     const user = await prisma.user.findUnique({
       where: { id: session.userId },
-      select: { username: true },
+      select: { username: true, linkedDoctorId: true },
     });
     if (!user) return null;
     if (needsChosenUsername(user.username)) return `/${locale}/choose-username`;
-  }
-  if (session.role === "admin") return `/${locale}/admin`;
-  if (session.role === "secretary") {
-    const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { linkedDoctorId: true } });
-    if (!user?.linkedDoctorId) return null;
+    if (!user.linkedDoctorId) return null;
     return `/${locale}/secretary`;
   }
-  if (session.role === "doctor") {
-    const doctor = await prisma.doctor.findUnique({ where: { userId: session.userId }, select: { id: true } });
-    if (!doctor) return null;
-    return `/${locale}/doctor`;
-  }
+
   if (session.role === "patient") {
+    const [user, launched] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.userId },
+        select: { username: true, role: true, previewAccess: true },
+      }),
+      platformHasLaunched(),
+    ]);
+    if (!launched && !(user?.role === "patient" && user.previewAccess === true)) {
+      return `/${locale}/launch-wait`;
+    }
+    if (!user) return null;
+    if (needsChosenUsername(user.username)) return `/${locale}/choose-username`;
     return `/${locale}/patient/account`;
   }
+
   return null;
 }
 
@@ -211,7 +217,7 @@ export async function login(
   password: string,
   maxAgeSeconds = DEFAULT_SESSION_SECONDS
 ): Promise<{
-  success: boolean; error?: string; session?: string; role?: string;
+  success: boolean; error?: string; session?: string; role?: string; totpEnabled?: boolean;
 }> {
   if (!isSystemRls()) return withSystemRls(() => login(identifier, password, maxAgeSeconds));
   const raw = identifier.trim();
@@ -237,7 +243,7 @@ export async function login(
   if (!valid) return { success: false, error: "invalid_credentials" };
 
   const sessionToken = await createSession(user.id, user.username, user.name, user.role, user.isActive, maxAgeSeconds);
-  return { success: true, session: sessionToken, role: user.role };
+  return { success: true, session: sessionToken, role: user.role, totpEnabled: user.totpEnabled };
 }
 
 export function SESSION_COOKIE_NAME(): string {

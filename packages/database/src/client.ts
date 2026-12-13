@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import path from "path";
 import fs from "fs";
-import { currentRls, driverRole, runWithDriverRole } from "./rls";
+import { consumeArmed, currentRls, runWithDriverRole } from "./rls";
 
 const RLS_CLIENT = 1;
 
@@ -47,6 +47,10 @@ type QueryClient = {
   query: (config: unknown, values?: unknown) => Promise<unknown>;
   release: (error?: unknown) => void;
   __rls?: boolean;
+  __rlsOrig?: QueryClient["query"];
+  __rlsCtx?: { userId: string; role: string };
+  __rlsReady?: boolean;
+  __inTx?: boolean;
 };
 
 /** Puts the request role on the same connection as the query. Neon drops session settings between transactions. */
@@ -67,17 +71,16 @@ function attachRls(pool: {
     );
   }
 
-  async function roleForQuery() {
-    return driverRole() ?? (await currentRls());
+  async function copyRole() {
+    return consumeArmed() ?? (await currentRls());
   }
 
-  // Read the role before checking out a connection. The pool's callback
-  // resumes outside the caller's async context.
+  // Copy the role before any network wait, so the next query can start.
   pool.query = async (config: unknown, values?: unknown) => {
-    const ctx = await roleForQuery();
     if (isTxControl(sqlText(config))) return origQuery(config, values);
+    const ctx = await copyRole();
     const client = await origConnect();
-    const query = client.query.bind(client);
+    const query = (client.__rlsOrig ?? client.query).bind(client);
     try {
       await query("BEGIN");
       await applyRole(query, ctx);
@@ -97,16 +100,34 @@ function attachRls(pool: {
   };
 
   pool.connect = async () => {
+    const ctx = await copyRole();
     const client = await origConnect();
+    client.__rlsCtx = ctx;
+    client.__rlsReady = false;
+    client.__inTx = false;
+    if (!client.__rlsOrig) client.__rlsOrig = client.query.bind(client);
     if (client.__rls) return client;
-    const orig = client.query.bind(client);
+    const orig = client.__rlsOrig;
     client.query = async (config: unknown, values?: unknown) => {
-      const ctx = await roleForQuery();
-      if (isTxControl(sqlText(config))) {
-        return values === undefined ? orig(config) : orig(config, values);
+      const text = sqlText(config);
+      const run = () => (values === undefined ? orig(config) : orig(config, values));
+      if (/^\s*BEGIN\b/i.test(text)) {
+        client.__inTx = true;
+        client.__rlsReady = false;
+        return run();
       }
-      await applyRole(orig, ctx);
-      return values === undefined ? orig(config) : orig(config, values);
+      if (/^\s*(COMMIT|ROLLBACK)\b/i.test(text)) {
+        client.__inTx = false;
+        client.__rlsReady = false;
+        return run();
+      }
+      if (isTxControl(text)) return run();
+      const role = client.__rlsCtx ?? { userId: "", role: "public" };
+      if (!client.__rlsReady) {
+        await applyRole(orig, role);
+        if (client.__inTx) client.__rlsReady = true;
+      }
+      return run();
     };
     client.__rls = true;
     return client;
@@ -118,10 +139,8 @@ function wrapPrisma<T extends object>(value: T): T {
     get(target, prop, receiver) {
       const current = Reflect.get(target, prop, receiver);
       if (typeof current === "function") {
-        return (...args: unknown[]) => {
-          if (driverRole()) return current.apply(target, args);
-          return currentRls().then((ctx) => runWithDriverRole(ctx, () => current.apply(target, args)));
-        };
+        return (...args: unknown[]) =>
+          currentRls().then((ctx) => runWithDriverRole(ctx, () => current.apply(target, args)));
       }
       if (current && typeof current === "object") return wrapPrisma(current);
       return current;
@@ -144,7 +163,7 @@ function createPrismaClient() {
       max: parseInt(process.env.PG_POOL_MAX ?? "20", 10),
       // Release idle connections after 30 s to avoid hitting Neon's concurrent
       // connection limit on the Free / Launch plan.
-      idleTimeoutMillis: 30_000,
+      idleTimeoutMillis: 120_000,
       // Fail fast if the pool is saturated — better than queuing indefinitely.
       connectionTimeoutMillis: 5_000,
       // Kill any server-side query that runs longer than 15 s.

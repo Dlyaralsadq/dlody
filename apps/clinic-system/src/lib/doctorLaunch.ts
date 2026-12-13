@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAppBaseUrl } from "@/lib/wayl";
@@ -11,21 +12,21 @@ export function intakeBlocksAccess(status: string | null | undefined): boolean {
   return !!status && CLOSED.has(status);
 }
 
-export async function doctorIntakeForUser(userId: string): Promise<string | null> {
+export const doctorIntakeForUser = cache(async (userId: string): Promise<string | null> => {
   const doctor = await prisma.doctor.findUnique({
     where: { userId },
     select: { intakeStatus: true },
   });
   return doctor?.intakeStatus ?? null;
-}
+});
 
-export async function platformHasLaunched(): Promise<boolean> {
+export const platformHasLaunched = cache(async (): Promise<boolean> => {
   const row = await prisma.platformSettings.findUnique({
     where: { id: "default" },
     select: { doctorLaunchAt: true },
   });
   return !!row?.doctorLaunchAt;
-}
+});
 
 /** Public launch, or the single patient account opened for pre-launch editing. */
 export async function patientMayEnter(userId: string): Promise<boolean> {

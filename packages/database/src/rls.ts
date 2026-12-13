@@ -12,9 +12,10 @@ const requestSlot = cache(() => ({ userId: "", role: "public", bound: false }));
 let reader: Reader | null = null;
 
 // Prisma runs the SQL driver outside the request's async context.
-// One query at a time copies its role into `active` where the driver can read it.
-let active: RlsState | null = null;
-let depth = 0;
+// The role is armed only until the driver copies it, then the next query may start.
+// Database round trips from different pages overlap instead of lining up.
+type Armed = { ctx: RlsState; used: boolean; unlock: () => void };
+let armed: Armed | null = null;
 let lane: Promise<void> = Promise.resolve();
 
 /** Installed by the app so a request cookie can set the role before each query. */
@@ -27,48 +28,49 @@ export function isSystemRls(): boolean {
 }
 
 export function driverRole(): RlsState | null {
-  return active;
+  return armed && !armed.used ? armed.ctx : null;
+}
+
+/** Called by the driver as soon as it can keep the role on the connection. */
+export function consumeArmed(): RlsState | null {
+  const slot = armed;
+  if (!slot || slot.used) return null;
+  slot.used = true;
+  const ctx = slot.ctx;
+  if (armed === slot) armed = null;
+  slot.unlock();
+  return ctx;
 }
 
 export function runWithDriverRole<T>(ctx: RlsState, fn: () => Promise<T>): Promise<T> {
-  if (depth > 0) {
-    const previous = active;
-    active = ctx;
-    depth += 1;
+  const wait = lane;
+  let unlock: () => void = () => undefined;
+  lane = new Promise<void>((resolve) => {
+    unlock = resolve;
+  });
+  return wait.then(() => {
+    const slot: Armed = { ctx, used: false, unlock };
+    armed = slot;
     return Promise.resolve()
       .then(fn)
       .finally(() => {
-        depth -= 1;
-        active = previous;
+        if (slot.used) return;
+        slot.used = true;
+        if (armed === slot) armed = null;
+        unlock();
       });
-  }
-  const wait = lane;
-  let release: () => void = () => undefined;
-  lane = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  return wait.then(async () => {
-    active = ctx;
-    depth = 1;
-    try {
-      return await fn();
-    } finally {
-      depth = 0;
-      active = null;
-      release();
-    }
   });
 }
 
 /** Login, registration, webhooks, and other paths that run before a person is signed in. */
 export function withSystemRls<T>(fn: () => Promise<T>): Promise<T> {
-  return runWithDriverRole({ userId: "", role: "system" }, () => systemScope.run(true, fn));
+  return systemScope.run(true, fn);
 }
 
 /** Tests and explicit role checks. Does not change the signed-in request. */
 export function withRls<T>(state: RlsState, fn: () => Promise<T>): Promise<T> {
   const next = { userId: state.userId, role: state.role || "public" };
-  return runWithDriverRole(next, () => roleScope.run(next, fn));
+  return roleScope.run(next, fn);
 }
 
 function remember(userId: string, role: string) {
@@ -98,7 +100,6 @@ export function bindRls(userId: string, role: string) {
 }
 
 export async function currentRls(): Promise<RlsState> {
-  if (active) return active;
   if (systemScope.getStore()) return { userId: "", role: "system" };
   const forced = roleScope.getStore();
   if (forced) return forced;

@@ -59,10 +59,11 @@ export async function loginAction(formData: FormData) {
   }
 
   const keys = loginKeys(await clientIp(), username);
-  const open =
-    (await allowRateLimit(keys.ipKey, 20, LOGIN_WINDOW_MS, false)) &&
-    (await allowRateLimit(keys.accountKey, 8, LOGIN_WINDOW_MS, false));
-  if (!open) return { success: false as const, error: "rate_limited" };
+  const [ipOpen, accountOpen] = await Promise.all([
+    allowRateLimit(keys.ipKey, 20, LOGIN_WINDOW_MS, false),
+    allowRateLimit(keys.accountKey, 8, LOGIN_WINDOW_MS, false),
+  ]);
+  if (!ipOpen || !accountOpen) return { success: false as const, error: "rate_limited" };
 
   const result = await login(username, password);
 
@@ -89,10 +90,7 @@ export async function loginAction(formData: FormData) {
     return { success: false as const, error: "account_incomplete" };
   }
 
-  const secondStep = await withSystemRls(() =>
-    prisma.user.findUnique({ where: { id: session.userId }, select: { totpEnabled: true } })
-  );
-  if (secondStep?.totpEnabled) {
+  if (result.totpEnabled) {
     return { success: false as const, error: "totp_required", ticket: signTotpTicket(session.userId) };
   }
 
