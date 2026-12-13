@@ -52,7 +52,7 @@ export async function loginAction(formData: FormData) {
     const session = await createSession(user.id, user.username, user.name, user.role, user.isActive);
     const decoded = decodeSessionToken(session);
     if (!decoded) return { success: false as const, error: "invalid_credentials" };
-    const dest = await getAuthenticatedRedirectPath(decoded, locale);
+    const dest = await withSystemRls(() => getAuthenticatedRedirectPath(decoded, locale));
     if (!dest) return { success: false as const, error: "account_incomplete" };
     await setSessionCookie(session);
     return { success: true as const, redirectTo: dest };
@@ -83,7 +83,7 @@ export async function loginAction(formData: FormData) {
     return { success: false as const, error: "suspended" };
   }
 
-  const dest = await getAuthenticatedRedirectPath(session, locale);
+  const dest = await withSystemRls(() => getAuthenticatedRedirectPath(session, locale));
   if (!dest) {
     await clearSession();
     return { success: false as const, error: "account_incomplete" };
