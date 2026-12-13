@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { headers } from "next/headers";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 
 const memory = new Map<string, { count: number; start: number }>();
@@ -45,6 +46,7 @@ export async function allowRateLimit(
   windowMs: number,
   increment: boolean
 ): Promise<boolean> {
+  if (!isSystemRls()) return withSystemRls(() => allowRateLimit(key, limit, windowMs, increment));
   const now = new Date();
   try {
     const row = await prisma.authRateLimit.findUnique({ where: { key } });
@@ -71,6 +73,7 @@ export async function allowRateLimit(
 }
 
 export async function clearRateLimit(key: string): Promise<void> {
+  if (!isSystemRls()) return withSystemRls(() => clearRateLimit(key));
   memory.delete(key);
   try {
     await prisma.authRateLimit.delete({ where: { key } });

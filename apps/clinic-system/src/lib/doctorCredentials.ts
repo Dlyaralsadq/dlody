@@ -1,3 +1,4 @@
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
@@ -30,6 +31,7 @@ export function isCredentialKind(value: string): value is CredentialKind {
 
 /** Stored in the database under a key the public media route cannot address. */
 export async function saveDoctorCredential(doctorId: string, kind: CredentialKind, file: File): Promise<void> {
+  if (!isSystemRls()) return withSystemRls(() => saveDoctorCredential(doctorId, kind, file));
   if (!ALLOWED.has(file.type)) throw new Error("file_type");
   if (file.size <= 0 || file.size > MAX_BYTES) throw new Error("file_size");
   const bytes = Buffer.from(await file.arrayBuffer());

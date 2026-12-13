@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { ar as arLocale } from "date-fns/locale";
@@ -26,6 +26,7 @@ import DoctorAvatar from "@/components/ui/DoctorAvatar";
 import { listRowStyle } from "@/components/layout/AppNavRow";
 import ClinicalBlock from "@/components/clinic/ClinicalBlock";
 import { fetchLivePatientMedicalFiles } from "@/app/actions/patientMedicalFiles";
+import { usePatientFileLinks } from "@/components/clinic/usePatientFileLinks";
 import type { DoctorMedicalFileDTO } from "@/lib/patientMedicalFiles";
 
 export default function PatientMedicalFilesPanel({
@@ -38,7 +39,9 @@ export default function PatientMedicalFilesPanel({
   const ar = locale === "ar";
   const [files, setFiles] = useState<DoctorMedicalFileDTO[]>(initialFiles);
   const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(null);
-  const [previewDoc, setPreviewDoc] = useState<{ url: string; title: string } | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<{ id: string; title: string } | null>(null);
+  const documentIds = useMemo(() => files.flatMap((file) => file.documents.map((doc) => doc.id)), [files]);
+  const fileLinks = usePatientFileLinks(documentIds);
   const [isRefreshing, startTransition] = useTransition();
 
   // Live auto-sync every 8s + on window focus so any doctor update appears automatically
@@ -348,8 +351,8 @@ export default function PatientMedicalFilesPanel({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {selectedFile.documents.map((doc) => {
                 const isImage = doc.mimeType.startsWith("image/");
-                const viewUrl = `/api/patient-files/${doc.id}`;
-                const downloadUrl = `/api/patient-files/${doc.id}?download=1`;
+                const viewUrl = fileLinks[doc.id]?.view;
+                const downloadUrl = fileLinks[doc.id]?.download;
 
                 return (
                   <div
@@ -363,11 +366,15 @@ export default function PatientMedicalFilesPanel({
                     {isImage ? (
                       <button
                         type="button"
-                        onClick={() => setPreviewDoc({ url: viewUrl, title: doc.title })}
+                        onClick={() => setPreviewDoc({ id: doc.id, title: doc.title })}
                         className="h-14 w-14 shrink-0 rounded-lg overflow-hidden border border-sky-500/20 bg-black/5"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={viewUrl} alt={doc.title} className="h-full w-full object-cover" />
+                        {viewUrl ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img src={viewUrl} alt={doc.title} className="h-full w-full object-cover" />
+                        ) : (
+                          <span className="block h-full w-full bg-black/10" />
+                        )}
                       </button>
                     ) : (
                       <div className="h-14 w-14 shrink-0 rounded-lg bg-rose-500/12 border border-rose-500/20 flex flex-col items-center justify-center text-rose-500">
@@ -393,7 +400,7 @@ export default function PatientMedicalFilesPanel({
                         {isImage ? (
                           <button
                             type="button"
-                            onClick={() => setPreviewDoc({ url: viewUrl, title: doc.title })}
+                            onClick={() => setPreviewDoc({ id: doc.id, title: doc.title })}
                             className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-500 hover:underline"
                           >
                             <ExternalLink size={11} />
@@ -404,6 +411,10 @@ export default function PatientMedicalFilesPanel({
                             href={viewUrl}
                             target="_blank"
                             rel="noopener noreferrer"
+                            aria-disabled={!viewUrl}
+                            onClick={(event) => {
+                              if (!viewUrl) event.preventDefault();
+                            }}
                             className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-500 hover:underline"
                           >
                             <ExternalLink size={11} />
@@ -413,6 +424,10 @@ export default function PatientMedicalFilesPanel({
 
                         <a
                           href={downloadUrl}
+                          aria-disabled={!downloadUrl}
+                          onClick={(event) => {
+                            if (!downloadUrl) event.preventDefault();
+                          }}
                           className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-500 hover:underline"
                         >
                           <Download size={11} />
@@ -562,12 +577,14 @@ export default function PatientMedicalFilesPanel({
               >
                 <X size={16} />
               </button>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewDoc.url}
-                alt={previewDoc.title}
-                className="max-h-[80vh] w-auto object-contain rounded-xl mx-auto"
-              />
+              {fileLinks[previewDoc.id]?.view ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={fileLinks[previewDoc.id]?.view}
+                  alt={previewDoc.title}
+                  className="max-h-[80vh] w-auto object-contain rounded-xl mx-auto"
+                />
+              ) : null}
               <p className="text-center text-xs text-white/80 py-2 font-semibold">
                 {previewDoc.title}
               </p>

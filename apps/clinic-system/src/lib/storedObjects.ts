@@ -1,5 +1,6 @@
 import { readFile } from "fs/promises";
 import path from "path";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 
 const KEY_RE =
@@ -28,6 +29,7 @@ export function isStoredObjectKey(key: string): boolean {
 }
 
 export async function saveStoredObject(key: string, mimeType: string, bytes: Buffer): Promise<void> {
+  if (!isSystemRls()) return withSystemRls(() => saveStoredObject(key, mimeType, bytes));
   if (!isStoredObjectKey(key)) throw new Error("invalid_key");
   const payload = Uint8Array.from(bytes);
   await prisma.storedObject.upsert({
@@ -38,6 +40,7 @@ export async function saveStoredObject(key: string, mimeType: string, bytes: Buf
 }
 
 export async function readStoredObject(key: string): Promise<{ mimeType: string; bytes: Buffer } | null> {
+  if (!isSystemRls()) return withSystemRls(() => readStoredObject(key));
   if (!isStoredObjectKey(key)) return null;
   const row = await prisma.storedObject.findUnique({ where: { key } });
   if (!row) return null;

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, login, setSessionCookie, getAppSession, getAuthenticatedRedirectPath, decodeSessionToken } from "@/lib/auth";
 import { makePendingUsername } from "@/lib/usernamePolicy";
@@ -95,6 +96,7 @@ export async function uploadPatientAvatar(
 }
 
 export async function registerPatientAction(formData: FormData) {
+  if (!isSystemRls()) return withSystemRls(() => registerPatientAction(formData));
   const name = (formData.get("name") as string)?.trim();
   const phone = normalizePhone((formData.get("phone") as string) ?? "");
   const emailRaw = ((formData.get("email") as string) ?? "").trim().toLowerCase();
@@ -207,59 +209,73 @@ export async function patientLoginAction(formData: FormData) {
 }
 
 export async function getPatientAppointments(phone: string, userId?: string) {
-  const normalized = normalizePhone(phone);
-  const core = normalized.length >= 10 ? normalized.slice(-10) : normalized;
-  const orFilters: Array<Record<string, unknown>> = [];
-  if (userId) orFilters.push({ patient: { linkedUserId: userId } });
-  if (core.length >= 9) {
-    orFilters.push({ patientPhone: { endsWith: core } });
-    orFilters.push({ patient: { phone: { endsWith: core } } });
-  } else if (normalized) {
-    orFilters.push({ patientPhone: normalized });
-  }
-  if (orFilters.length === 0) return [];
-
-  return prisma.appointment.findMany({
-    where: {
-      OR: orFilters,
-      status: { not: "deleted" },
-    },
-    include: {
-      doctor: { include: { specialty: true } },
-      patient: true,
-    },
-    orderBy: { date: "desc" },
-    take: 50,
+  void phone;
+  const session = await getAppSession();
+  if (!session || session.role !== "patient") return [];
+  if (userId && userId !== session.userId) return [];
+  return withSystemRls(async () => {
+    const account = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { phone: true },
+    });
+    const normalized = normalizePhone(account?.phone ?? "");
+    const core = normalized.length >= 10 ? normalized.slice(-10) : normalized;
+    const orFilters: Array<Record<string, unknown>> = [{ patient: { linkedUserId: session.userId } }];
+    if (core.length >= 9) {
+      orFilters.push({ patientPhone: { endsWith: core } });
+      orFilters.push({ patient: { phone: { endsWith: core } } });
+    }
+    return prisma.appointment.findMany({
+      where: {
+        OR: orFilters,
+        status: { not: "deleted" },
+      },
+      include: {
+        doctor: { include: { specialty: true } },
+        patient: true,
+      },
+      orderBy: { date: "desc" },
+      take: 50,
+    });
   });
 }
 
 export async function cancelPatientAppointment(appointmentId: string, phone: string) {
+  void phone;
   const session = await getAppSession();
-  const normalized = normalizePhone(phone);
-  const orMatch: Array<Record<string, unknown>> = [];
-  if (session?.userId) orMatch.push({ patient: { linkedUserId: session.userId } });
-  if (normalized) orMatch.push({ patientPhone: normalized });
-  if (orMatch.length === 0) return { success: false, error: "not_found" };
+  if (!session || session.role !== "patient") return { success: false, error: "not_found" };
+  return withSystemRls(async () => {
+    const account = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { phone: true },
+    });
+    const normalized = normalizePhone(account?.phone ?? "");
+    const core = normalized.length >= 10 ? normalized.slice(-10) : normalized;
+    const orMatch: Array<Record<string, unknown>> = [{ patient: { linkedUserId: session.userId } }];
+    if (core.length >= 9) {
+      orMatch.push({ patientPhone: { endsWith: core } });
+      orMatch.push({ patient: { phone: { endsWith: core } } });
+    }
+    const apt = await prisma.appointment.findFirst({
+      where: {
+        id: appointmentId,
+        OR: orMatch,
+        status: { notIn: ["cancelled", "completed", "deleted"] },
+      },
+    });
+    if (!apt) return { success: false, error: "not_found" };
 
-  const apt = await prisma.appointment.findFirst({
-    where: {
-      id: appointmentId,
-      OR: orMatch,
-      status: { notIn: ["cancelled", "completed", "deleted"] },
-    },
+    await prisma.appointment.update({
+      where: { id: appointmentId },
+      data: { status: "cancelled" },
+    });
+
+    const { notifyWaitlistOnSlotFreed } = await import("@/app/actions/smartPatientSuite");
+    await notifyWaitlistOnSlotFreed(apt.doctorId, apt.date);
+
+    revalidatePath("/[locale]/patient/account", "page");
+    return { success: true };
   });
-  if (!apt) return { success: false, error: "not_found" };
-
-  await prisma.appointment.update({
-    where: { id: appointmentId },
-    data: { status: "cancelled" },
-  });
-
-  const { notifyWaitlistOnSlotFreed } = await import("@/app/actions/smartPatientSuite");
-  await notifyWaitlistOnSlotFreed(apt.doctorId, apt.date);
-
-  revalidatePath("/[locale]/patient/account", "page");
-  return { success: true };
 }
 
 export { calcAge };

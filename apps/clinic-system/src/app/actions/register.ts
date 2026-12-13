@@ -1,5 +1,6 @@
 "use server";
 
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, login, setSessionCookie, getSession, getAuthenticatedRedirectPath, createSession } from "@/lib/auth";
 import { normalizeAccountEmail } from "@/lib/realEmail";
@@ -25,6 +26,7 @@ export async function registerDoctor(data: {
   workingHoursEnd?: string;
   locale?: string;
 }): Promise<{ success: boolean; error?: string; redirectTo?: string }> {
+  if (!isSystemRls()) return withSystemRls(() => registerDoctor(data));
   const checkedEmail = await normalizeAccountEmail(data.email);
   if (checkedEmail.status === "error") return { success: false, error: checkedEmail.error };
   const email = checkedEmail.status === "ok" ? checkedEmail.email : null;
@@ -120,9 +122,12 @@ export async function claimUsername(
   const username = usernameRaw.trim().replace(/^@/, "");
   if (!isValidChosenUsername(username)) return { success: false, error: "invalid_username" };
 
-  const taken = await prisma.user.findFirst({
-    where: { username: { equals: username, mode: "insensitive" }, NOT: { id: user.id } },
-  });
+  const taken = await withSystemRls(() =>
+    prisma.user.findFirst({
+      where: { username: { equals: username, mode: "insensitive" }, NOT: { id: user.id } },
+      select: { id: true },
+    })
+  );
   if (taken) return { success: false, error: "username_taken" };
 
   await prisma.user.update({ where: { id: user.id }, data: { username } });
@@ -150,9 +155,12 @@ export async function updateAccountUsername(
   const username = usernameRaw.trim().replace(/^@/, "");
   if (!isValidChosenUsername(username)) return { success: false, error: "invalid_username" };
 
-  const taken = await prisma.user.findFirst({
-    where: { username: { equals: username, mode: "insensitive" }, NOT: { id: user.id } },
-  });
+  const taken = await withSystemRls(() =>
+    prisma.user.findFirst({
+      where: { username: { equals: username, mode: "insensitive" }, NOT: { id: user.id } },
+      select: { id: true },
+    })
+  );
   if (taken) return { success: false, error: "username_taken" };
 
   await prisma.user.update({ where: { id: user.id }, data: { username } });

@@ -2,6 +2,7 @@
 
 import crypto from "crypto";
 import { revalidatePath } from "next/cache";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import {
@@ -44,6 +45,7 @@ export async function deliverEmailCode(
   devCode?: string;
   devReason?: string;
 }> {
+  if (!isSystemRls()) return withSystemRls(() => deliverEmailCode(userId, locale));
   const ar = locale === "ar";
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -158,6 +160,7 @@ export async function requestContactVerification(
   devCode?: string;
   devReason?: string;
 }> {
+  if (!isSystemRls()) return withSystemRls(() => requestContactVerification(purpose, locale, newValue));
   const ar = locale === "ar";
   const session = await getSession();
   if (!session) return { success: false, error: "unauthorized" };
@@ -281,6 +284,7 @@ export async function confirmContactVerification(
   code: string,
   locale: string = "ar"
 ): Promise<{ success: boolean; error?: string }> {
+  if (!isSystemRls()) return withSystemRls(() => confirmContactVerification(purpose, code, locale));
   const session = await getSession();
   if (!session) return { success: false, error: "unauthorized" };
 

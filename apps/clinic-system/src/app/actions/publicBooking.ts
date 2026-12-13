@@ -1,5 +1,6 @@
 "use server";
 
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { getAppSession } from "@/lib/auth";
@@ -29,6 +30,7 @@ export async function createOnlineBooking(data: {
   patientBloodType?: string | null;
   nationalId?: string | null;
 }): Promise<{ success: boolean; error?: string; appointmentNumber?: string }> {
+  if (!isSystemRls()) return withSystemRls(() => createOnlineBooking(data));
   const session = await getAppSession();
   if (!session || session.role !== "patient") {
     return { success: false, error: "login_required" };

@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 
 export function normalizeDigits(v: string | null | undefined): string {
@@ -17,6 +18,7 @@ export async function resolveMatchingPatientUserId(params: {
   email?: string | null;
   nationalId?: string | null;
 }): Promise<string | null> {
+  if (!isSystemRls()) return withSystemRls(() => resolveMatchingPatientUserId(params));
   const email = params.email?.trim().toLowerCase() || null;
   const nationalId = params.nationalId?.trim() || null;
   const corePhone = corePhoneDigits(params.phone);

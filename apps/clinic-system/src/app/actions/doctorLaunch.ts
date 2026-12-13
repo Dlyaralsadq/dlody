@@ -3,6 +3,7 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, getSession } from "@/lib/auth";
 import { normalizeAccountEmail } from "@/lib/realEmail";
@@ -66,6 +67,7 @@ export async function beginDoctorApplication(formData: FormData): Promise<{
   success: boolean;
   error?: string;
 }> {
+  if (!isSystemRls()) return withSystemRls(() => beginDoctorApplication(formData));
   const nameAr = String(formData.get("nameAr") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim() || nameAr;
   const password = String(formData.get("password") ?? "");
@@ -156,6 +158,7 @@ export async function submitDoctorIdentity(formData: FormData): Promise<{
   launched?: boolean;
   email?: string;
 }> {
+  if (!isSystemRls()) return withSystemRls(() => submitDoctorIdentity(formData));
   const doctorId = await readIntakeDoctorId();
   if (!doctorId) return { success: false, error: "missing_application" };
 

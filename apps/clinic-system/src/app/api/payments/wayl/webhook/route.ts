@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import {
   verifyWaylSignature,
@@ -35,6 +36,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
+  return withSystemRls(async () => {
   const order = await prisma.subscriptionOrder.findUnique({ where: { id: referenceId } });
   if (!order) {
     return NextResponse.json({ ok: true });
@@ -68,4 +70,5 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json({ ok: true });
+  });
 }

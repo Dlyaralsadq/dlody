@@ -2,7 +2,11 @@ import type { NextRequest } from "next/server";
 import { verifyPassword } from "@/lib/auth";
 import { patientMayEnter } from "@/lib/doctorLaunch";
 import { createMobileToken, ok, unauthorized, badRequest } from "@/lib/mobileAuth";
+import { allowRateLimit, clearRateLimit, clientIp, loginKeys } from "@/lib/loginGuard";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
+
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 function isEmailLike(s: string) {
   return s.includes("@");
@@ -33,20 +37,41 @@ async function findUserForMobile(identifier: string) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!isSystemRls()) return withSystemRls(() => POST(req));
   try {
-    const { identifier, password } = await req.json();
+    const body = await req.json().catch(() => null);
+    const identifier = typeof body?.identifier === "string" ? body.identifier : "";
+    const password = typeof body?.password === "string" ? body.password : "";
     if (!identifier || !password) return badRequest("identifier and password required");
 
+    const keys = loginKeys(await clientIp(), identifier);
+    const open =
+      (await allowRateLimit(keys.ipKey, 20, LOGIN_WINDOW_MS, false)) &&
+      (await allowRateLimit(keys.accountKey, 8, LOGIN_WINDOW_MS, false));
+    if (!open) return Response.json({ error: "rate_limited" }, { status: 429 });
+
     const found = await findUserForMobile(identifier);
-    if (!found) return unauthorized("invalid_credentials");
+    if (!found) {
+      await allowRateLimit(keys.ipKey, 20, LOGIN_WINDOW_MS, true);
+      await allowRateLimit(keys.accountKey, 8, LOGIN_WINDOW_MS, true);
+      return unauthorized("invalid_credentials");
+    }
     const { user, usingEmail } = found;
 
     if (!usingEmail && user.role !== "admin" && !user.emailVerified) {
+      await allowRateLimit(keys.ipKey, 20, LOGIN_WINDOW_MS, true);
+      await allowRateLimit(keys.accountKey, 8, LOGIN_WINDOW_MS, true);
       return unauthorized("email_unverified_for_username");
     }
 
     const valid = await verifyPassword(password, user.password);
-    if (!valid) return unauthorized("invalid_credentials");
+    if (!valid) {
+      await allowRateLimit(keys.ipKey, 20, LOGIN_WINDOW_MS, true);
+      await allowRateLimit(keys.accountKey, 8, LOGIN_WINDOW_MS, true);
+      return unauthorized("invalid_credentials");
+    }
+
+    await clearRateLimit(keys.accountKey);
 
     if (!user.isActive && user.role !== "admin") {
       return unauthorized("suspended");

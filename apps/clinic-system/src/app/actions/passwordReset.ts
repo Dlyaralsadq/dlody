@@ -1,6 +1,7 @@
 "use server";
 
 import crypto from "crypto";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth";
 import { sendResetCode, isDeliveryConfigured } from "@/lib/notify";
@@ -51,6 +52,7 @@ export async function requestPasswordReset(
   identifier: string,
   locale: string = "ar"
 ): Promise<{ success: true; devCode?: string; devReason?: string }> {
+  if (!isSystemRls()) return withSystemRls(() => requestPasswordReset(identifier, locale));
   const ar = locale === "ar";
   try {
     const ipAllowed = await allowRateLimit(rateKey("reset", await clientIp()), 10, 60 * 60 * 1000, true);
@@ -95,6 +97,7 @@ export async function verifyResetCode(
   identifier: string,
   code: string
 ): Promise<{ success: boolean; error?: string }> {
+  if (!isSystemRls()) return withSystemRls(() => verifyResetCode(identifier, code));
   const match = await findUserByIdentifier(identifier);
   if (!match) return { success: false, error: "invalid_code" };
 
@@ -118,6 +121,7 @@ export async function resetPasswordWithCode(
   code: string,
   newPassword: string
 ): Promise<{ success: boolean; error?: string; role?: string }> {
+  if (!isSystemRls()) return withSystemRls(() => resetPasswordWithCode(identifier, code, newPassword));
   if (!newPassword || newPassword.length < 6) return { success: false, error: "weak_password" };
 
   const match = await findUserByIdentifier(identifier);

@@ -5,6 +5,7 @@
  */
 import crypto from "crypto";
 import type { NextRequest } from "next/server";
+import { bindRls } from "@iraq-clinic/database";
 
 export interface MobileSession {
   userId: string;
@@ -69,7 +70,9 @@ export function verifyMobileToken(token: string): MobileSession | null {
 export function getMobileSession(req: NextRequest): MobileSession | null {
   const auth = req.headers.get("Authorization") ?? req.headers.get("authorization");
   if (!auth?.startsWith("Bearer ")) return null;
-  return verifyMobileToken(auth.slice(7));
+  const session = verifyMobileToken(auth.slice(7));
+  if (session) bindRls(session.userId, session.role);
+  return session;
 }
 
 /** Standard error responses */

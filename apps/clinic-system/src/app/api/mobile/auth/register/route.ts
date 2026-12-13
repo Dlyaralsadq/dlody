@@ -1,10 +1,12 @@
 import type { NextRequest } from "next/server";
 import { hashPassword } from "@/lib/auth";
 import { createMobileToken, ok, badRequest } from "@/lib/mobileAuth";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { generateId } from "@/lib/utils";
 
 export async function POST(req: NextRequest) {
+  if (!isSystemRls()) return withSystemRls(() => POST(req));
   try {
     const { name, email, password, phone, gender, dateOfBirth } = await req.json();
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { minutesToTimeString, timeStringToMinutes } from "@/lib/timeFormat";
 
@@ -68,6 +69,9 @@ async function getBookedIntervals(
   excludeAppointmentId: string | undefined,
   fallbackDuration: number
 ): Promise<{ start: number; end: number }[]> {
+  if (!isSystemRls()) {
+    return withSystemRls(() => getBookedIntervals(doctorId, dateStr, excludeAppointmentId, fallbackDuration));
+  }
   const [year, month, day] = dateStr.split("-").map(Number);
   const dayStart = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
   const dayEnd = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));

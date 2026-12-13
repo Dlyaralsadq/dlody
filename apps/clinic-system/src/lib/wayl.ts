@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { sendMessage, getAdminUserId } from "@/app/actions/messages";
 
@@ -169,6 +170,7 @@ export async function fulfillSubscriptionOrder(
   referenceId: string,
   paymentMethod?: string | null
 ): Promise<{ fulfilled: boolean; plan?: string }> {
+  if (!isSystemRls()) return withSystemRls(() => fulfillSubscriptionOrder(referenceId, paymentMethod));
   const order = await prisma.subscriptionOrder.findUnique({ where: { id: referenceId } });
   if (!order) return { fulfilled: false };
   if (order.status === "paid") return { fulfilled: true, plan: order.plan };

@@ -22,6 +22,7 @@ import {
   setDiagnosisStatus,
   uploadPatientDocument,
 } from "@/app/actions/patientChart";
+import { usePatientFileLinks } from "@/components/clinic/usePatientFileLinks";
 
 type Chart = NonNullable<Awaited<ReturnType<typeof getPatientChart>>>;
 
@@ -109,6 +110,7 @@ export default function PatientChartPanel({
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [previewDoc, setPreviewDoc] = useState<{ id: string; title: string } | null>(null);
+  const fileLinks = usePatientFileLinks(chart?.documents.map((doc) => doc.id) ?? []);
 
   async function reload() {
     const data = await getPatientChart(doctorId, patientId);
@@ -414,6 +416,9 @@ export default function PatientChartPanel({
                     ? "PDF"
                     : ar ? "صورة" : "IMAGE";
 
+              const viewUrl = fileLinks[doc.id]?.view;
+              const downloadUrl = fileLinks[doc.id]?.download;
+
               return (
                 <div
                   key={doc.id}
@@ -421,9 +426,13 @@ export default function PatientChartPanel({
                 >
                   {isPdf ? (
                     <a
-                      href={`/api/patient-files/${doc.id}`}
+                      href={viewUrl}
                       target="_blank"
                       rel="noreferrer"
+                      aria-disabled={!viewUrl}
+                      onClick={(event) => {
+                        if (!viewUrl) event.preventDefault();
+                      }}
                       className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300"
                     >
                       <FileText className="h-5 w-5" />
@@ -435,12 +444,12 @@ export default function PatientChartPanel({
                       onClick={() => setPreviewDoc({ id: doc.id, title: doc.title })}
                       className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-slate-900"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={`/api/patient-files/${doc.id}`}
-                        alt={doc.title}
-                        className="h-full w-full object-cover"
-                      />
+                      {viewUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img src={viewUrl} alt={doc.title} className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="block h-full w-full bg-slate-800" />
+                      )}
                     </button>
                   )}
 
@@ -462,10 +471,14 @@ export default function PatientChartPanel({
                   <div className="flex items-center gap-1 shrink-0">
                     {isPdf ? (
                       <a
-                        href={`/api/patient-files/${doc.id}`}
+                        href={viewUrl}
                         target="_blank"
                         rel="noreferrer"
                         title={ar ? "فتح" : "Open"}
+                        aria-disabled={!viewUrl}
+                        onClick={(event) => {
+                          if (!viewUrl) event.preventDefault();
+                        }}
                         className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 transition"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -481,9 +494,13 @@ export default function PatientChartPanel({
                       </button>
                     )}
                     <a
-                      href={`/api/patient-files/${doc.id}?download=1`}
+                      href={downloadUrl}
                       download
                       title={ar ? "تنزيل" : "Download"}
+                      aria-disabled={!downloadUrl}
+                      onClick={(event) => {
+                        if (!downloadUrl) event.preventDefault();
+                      }}
                       className="flex h-7 w-7 items-center justify-center rounded-lg text-emerald-300 hover:bg-emerald-500/15 transition"
                     >
                       <Download className="h-3.5 w-3.5" />
@@ -609,8 +626,12 @@ export default function PatientChartPanel({
               <p className="truncate text-xs font-bold text-white">{previewDoc.title}</p>
               <div className="flex items-center gap-2">
                 <a
-                  href={`/api/patient-files/${previewDoc.id}?download=1`}
+                  href={fileLinks[previewDoc.id]?.download}
                   download
+                  aria-disabled={!fileLinks[previewDoc.id]?.download}
+                  onClick={(event) => {
+                    if (!fileLinks[previewDoc.id]?.download) event.preventDefault();
+                  }}
                   className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white"
                 >
                   <Download className="h-3 w-3" />
@@ -625,12 +646,14 @@ export default function PatientChartPanel({
                 </button>
               </div>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/api/patient-files/${previewDoc.id}`}
-              alt={previewDoc.title}
-              className="max-h-[80vh] w-auto mx-auto rounded-xl object-contain"
-            />
+            {fileLinks[previewDoc.id]?.view ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={fileLinks[previewDoc.id]?.view}
+                alt={previewDoc.title}
+                className="max-h-[80vh] w-auto mx-auto rounded-xl object-contain"
+              />
+            ) : null}
           </div>
         </div>
       )}

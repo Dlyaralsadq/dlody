@@ -2,9 +2,13 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
+import { isSystemRls, rememberRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "./prisma";
 import { needsChosenUsername } from "./usernamePolicy";
 import { doctorIntakeForUser, intakeBlocksAccess, patientMayEnter } from "./doctorLaunch";
+import { sessionSecret } from "./sessionSecret";
+
+export { signSessionValue } from "./sessionSecret";
 
 export interface Session {
   userId: string;
@@ -16,15 +20,6 @@ export interface Session {
 
 const SESSION_COOKIE = "clinic_session";
 const DEFAULT_SESSION_SECONDS = 60 * 60 * 24 * 7;
-/** Dev-only fallback so local login keeps working before SESSION_SECRET is set. */
-const DEV_SESSION_SECRET = "clinicpro-dev-session-secret-do-not-use-in-production";
-
-function sessionSecret(): string | null {
-  const secret = process.env.SESSION_SECRET?.trim();
-  if (secret && secret.length >= 32) return secret;
-  if (process.env.NODE_ENV === "production") return null;
-  return DEV_SESSION_SECRET;
-}
 
 type SignedSession = Session & { exp: number };
 
@@ -82,8 +77,17 @@ export async function createSession(
 export async function getSession(): Promise<Session | null> {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get(SESSION_COOKIE);
-  if (!sessionCookie) return null;
-  return decodeSessionToken(sessionCookie.value);
+  if (!sessionCookie) {
+    rememberRls("", "public");
+    return null;
+  }
+  const session = decodeSessionToken(sessionCookie.value);
+  if (!session) {
+    rememberRls("", "public");
+    return null;
+  }
+  rememberRls(session.userId, session.role);
+  return session;
 }
 
 export async function clearSession(): Promise<void> {
@@ -173,6 +177,7 @@ function isEmailLike(v: string): boolean {
  *    and for any user (doctor, patient, secretary) who has confirmed their email.
  */
 export async function findUserByLoginIdentifier(identifierRaw: string) {
+  if (!isSystemRls()) return withSystemRls(() => findUserByLoginIdentifier(identifierRaw));
   const identifier = identifierRaw.trim();
   if (!identifier) return null;
 
@@ -208,6 +213,7 @@ export async function login(
 ): Promise<{
   success: boolean; error?: string; session?: string; role?: string;
 }> {
+  if (!isSystemRls()) return withSystemRls(() => login(identifier, password, maxAgeSeconds));
   const raw = identifier.trim();
   if (!raw) return { success: false, error: "invalid_credentials" };
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { generateId } from "@/lib/utils";
@@ -15,11 +16,25 @@ export async function createSecretaryForDoctor(
   doctorId: string,
   data: { name: string; email: string; password: string }
 ): Promise<{ success: boolean; error?: string }> {
+  const session = await getAppSession();
+  if (!session || (session.role !== "doctor" && session.role !== "admin")) {
+    return { success: false, error: "unauthorized" };
+  }
+  if (session.role === "doctor") {
+    const own = await prisma.doctor.findFirst({
+      where: { id: doctorId, userId: session.userId },
+      select: { id: true },
+    });
+    if (!own) return { success: false, error: "unauthorized" };
+  }
+
   const checked = await normalizeAccountEmail(data.email);
   if (checked.status === "error") return { success: false, error: checked.error };
   if (checked.status !== "ok") return { success: false, error: "email_required" };
 
-  const taken = await prisma.user.findUnique({ where: { email: checked.email } });
+  const taken = await withSystemRls(() =>
+    prisma.user.findUnique({ where: { email: checked.email }, select: { id: true } })
+  );
   if (taken) return { success: false, error: "email_taken" };
 
   const hashed = await hashPassword(data.password);

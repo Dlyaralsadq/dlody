@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { getMobileSession, unauthorized, badRequest, ok } from "@/lib/mobileAuth";
+import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { generateId } from "@/lib/utils";
 import { getAppointmentDaySlots } from "@/app/actions/appointmentAvailability";
@@ -14,6 +15,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!isSystemRls()) return withSystemRls(() => POST(req));
   const session = getMobileSession(req);
   if (!session || session.role !== "patient") return unauthorized();
 
