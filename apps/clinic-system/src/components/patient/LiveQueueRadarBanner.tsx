@@ -23,6 +23,7 @@ export default function LiveQueueRadarBanner({
   initialRadar,
   waitlistEntries: initialWaitlist,
   referrals,
+  live = true,
 }: {
   locale: string;
   initialRadar: LiveQueueRadarItem[];
@@ -41,6 +42,7 @@ export default function LiveQueueRadarBanner({
     fromDoctor: { name: string; nameAr: string; specialty: { name: string; nameAr: string } };
     toDoctor: { id: string; name: string; nameAr: string; clinicAddress: string | null; specialty: { name: string; nameAr: string } };
   }>;
+  live?: boolean;
 }) {
   const ar = locale === "ar";
   const [radar, setRadar] = useState<LiveQueueRadarItem[]>(initialRadar);
@@ -49,14 +51,14 @@ export default function LiveQueueRadarBanner({
 
   // Live poll every 15 seconds if patient has an appointment today
   useEffect(() => {
-    if (radar.length === 0) return;
+    if (!live || radar.length === 0) return;
     const timer = setInterval(() => {
       getPatientLiveQueueRadar()
         .then(setRadar)
         .catch(() => undefined);
     }, 15000);
     return () => clearInterval(timer);
-  }, [radar.length]);
+  }, [radar.length, live]);
 
   async function manualRefresh() {
     setRefreshing(true);

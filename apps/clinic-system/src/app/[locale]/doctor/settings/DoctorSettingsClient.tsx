@@ -16,6 +16,7 @@ import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
 import ShareDoctorProfileButton from "@/components/doctor/ShareDoctorProfileButton";
 import AppNavRow from "@/components/layout/AppNavRow";
 import SubscriptionManager from "./SubscriptionManager";
+import TotpPanel from "@/components/account/TotpPanel";
 import type { CheckoutPricing } from "@/app/actions/subscription";
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
@@ -565,6 +566,8 @@ export default function DoctorSettingsClient({
 
           {/* ─ VERIFY ─ */}
           {tab === "verify" && (
+            <div className="space-y-4">
+            <TotpPanel locale={locale} />
             <ContactVerifyPanel
               locale={locale}
               initialEmail={contactStatus?.email ?? email}
@@ -573,6 +576,7 @@ export default function DoctorSettingsClient({
               emailVerified={contactStatus?.emailVerified ?? false}
               phoneVerified={contactStatus?.phoneVerified ?? false}
             />
+            </div>
           )}
 
           {/* ─ SUBSCRIPTION ─ */}

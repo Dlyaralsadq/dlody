@@ -53,6 +53,12 @@ export async function registerDoctor(data: {
   });
   if (!specialty) return { success: false, error: "invalid_specialty" };
 
+  if (!data.password || data.password.length < 8 || data.password.length > 200) {
+    return { success: false, error: "weak_password" };
+  }
+  if ((data.nameAr || "").trim().length > 80 || (data.name || "").trim().length > 80) {
+    return { success: false, error: "invalid_data" };
+  }
   const hashedPwd = await hashPassword(data.password);
 
   // Create user + doctor in transaction

@@ -5,6 +5,7 @@ import { createMobileToken, ok, unauthorized, badRequest } from "@/lib/mobileAut
 import { allowRateLimit, clearRateLimit, clientIp, loginKeys } from "@/lib/loginGuard";
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
+import { verifyTotp } from "@/lib/totp";
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
@@ -42,7 +43,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => null);
     const identifier = typeof body?.identifier === "string" ? body.identifier : "";
     const password = typeof body?.password === "string" ? body.password : "";
-    if (!identifier || !password) return badRequest("identifier and password required");
+    const code = typeof body?.code === "string" ? body.code : "";
+    if (!identifier || !password || identifier.length > 120 || password.length > 200) {
+      return badRequest("identifier and password required");
+    }
 
     const keys = loginKeys(await clientIp(), identifier);
     const open =
@@ -65,6 +69,11 @@ export async function POST(req: NextRequest) {
     }
 
     const valid = await verifyPassword(password, user.password);
+    if (valid && user.totpEnabled && (!user.totpSecret || !verifyTotp(user.totpSecret, code))) {
+      await allowRateLimit(keys.ipKey, 20, LOGIN_WINDOW_MS, true);
+      await allowRateLimit(keys.accountKey, 8, LOGIN_WINDOW_MS, true);
+      return unauthorized(code ? "totp_invalid" : "totp_required");
+    }
     if (!valid) {
       await allowRateLimit(keys.ipKey, 20, LOGIN_WINDOW_MS, true);
       await allowRateLimit(keys.accountKey, 8, LOGIN_WINDOW_MS, true);

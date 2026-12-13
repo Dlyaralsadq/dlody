@@ -11,6 +11,9 @@ model User {
   id              String    @id @default(cuid())
   username        String    @unique
   password        String
+  /// Authenticator secret. Login asks for a code only after the account holder turns it on.
+  totpSecret      String?
+  totpEnabled     Boolean   @default(false)
   name            String
   role            String    @default("admin")
   isActive        Boolean   @default(true)

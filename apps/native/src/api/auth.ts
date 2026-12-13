@@ -21,11 +21,12 @@ export type LoginResponse = {
 
 export async function loginDoctor(
   identifier: string,
-  password: string
+  password: string,
+  code?: string
 ): Promise<LoginResponse> {
   return apiFetch<LoginResponse>("/auth/login", {
     method: "POST",
-    body: { identifier, password, role: "doctor" },
+    body: { identifier, password, role: "doctor", ...(code ? { code } : {}) },
     noAuth: true,
   });
 }

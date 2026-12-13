@@ -41,7 +41,7 @@ export default function RegisterScreen() {
     if (!name.trim())   { setNameError("الاسم مطلوب"); valid = false; }
     if (!email.trim())  { setEmailError("البريد الإلكتروني مطلوب"); valid = false; }
     if (!password)      { setPassError("كلمة المرور مطلوبة"); valid = false; }
-    else if (password.length < 6) { setPassError("كلمة المرور يجب أن تكون 6 أحرف على الأقل"); valid = false; }
+    else if (password.length < 8) { setPassError("كلمة المرور يجب أن تكون 8 أحرف على الأقل"); valid = false; }
     if (password && password !== password2) { setPass2Error("كلمتا المرور غير متطابقتين"); valid = false; }
     if (!valid) return;
 

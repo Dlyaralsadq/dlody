@@ -1,4 +1,5 @@
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
+import { sniffFile } from "@/lib/fileSignature";
 import { prisma } from "@/lib/prisma";
 
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
@@ -35,12 +36,14 @@ export async function saveDoctorCredential(doctorId: string, kind: CredentialKin
   if (!ALLOWED.has(file.type)) throw new Error("file_type");
   if (file.size <= 0 || file.size > MAX_BYTES) throw new Error("file_size");
   const bytes = Buffer.from(await file.arrayBuffer());
+  const sniffed = sniffFile(bytes);
+  if (!sniffed || !ALLOWED.has(sniffed.mime)) throw new Error("file_type");
   const key = credentialKey(doctorId, kind);
   const payload = Uint8Array.from(bytes);
   await prisma.storedObject.upsert({
     where: { key },
-    create: { key, mimeType: file.type, bytes: payload },
-    update: { mimeType: file.type, bytes: payload },
+    create: { key, mimeType: sniffed.mime, bytes: payload },
+    update: { mimeType: sniffed.mime, bytes: payload },
   });
 }
 

@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import crypto from "crypto";
+import { sniffFile } from "@/lib/fileSignature";
 import { readStoredObjectOrDisk, saveStoredObject } from "@/lib/storedObjects";
 
 export const MAX_PATIENT_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
@@ -76,10 +77,12 @@ export async function savePatientFile(file: File): Promise<
   const resolved = resolveMimeAndExt(file);
   if (!resolved) return { error: "invalid_type" };
 
-  const { mime, ext } = resolved;
-  const storageKey = `${crypto.randomBytes(16).toString("hex")}.${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
-  await saveStoredObject(`patient-files/${storageKey}`, mime, buffer);
+  const sniffed = sniffFile(buffer);
+  const expectedMime = resolved.mime === "image/heif" ? "image/heic" : resolved.mime;
+  if (!sniffed || sniffed.mime !== expectedMime) return { error: "invalid_type" };
+  const storageKey = `${crypto.randomBytes(16).toString("hex")}.${sniffed.ext}`;
+  await saveStoredObject(`patient-files/${storageKey}`, sniffed.mime, buffer);
   try {
     const dir = getPatientFilesDir();
     await mkdir(dir, { recursive: true });
@@ -88,8 +91,8 @@ export async function savePatientFile(file: File): Promise<
     // The database copy is the one that survives a deploy.
   }
 
-  const fileName = path.basename(file.name).slice(0, 180) || `file.${ext}`;
-  return { storageKey, mimeType: mime, sizeBytes: file.size, fileName };
+  const fileName = path.basename(file.name).slice(0, 180) || `file.${sniffed.ext}`;
+  return { storageKey, mimeType: sniffed.mime, sizeBytes: file.size, fileName };
 }
 
 export async function readPatientFile(storageKey: string): Promise<Buffer | null> {

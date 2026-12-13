@@ -23,7 +23,7 @@ export default function ForgotPasswordForm({ locale }: { locale: string }) {
   const errorMap: Record<string, string> = {
     invalid_code: ar ? "الرمز غير صحيح أو منتهي الصلاحية" : "Invalid or expired code",
     too_many_attempts: ar ? "محاولات كثيرة جداً — اطلب رمزاً جديداً" : "Too many attempts — request a new code",
-    weak_password: ar ? "كلمة المرور يجب ألا تقل عن 6 أحرف" : "Password must be at least 6 characters",
+    weak_password: ar ? "كلمة المرور يجب ألا تقل عن 8 أحرف" : "Password must be at least 8 characters",
     mismatch: ar ? "كلمتا المرور غير متطابقتين" : "Passwords don't match",
   };
 
@@ -145,7 +145,7 @@ export default function ForgotPasswordForm({ locale }: { locale: string }) {
               onChange={(e) => setPassword(e.target.value)}
               type={showPwd ? "text" : "password"}
               required
-              minLength={6}
+              minLength={8}
               className="form-input ps-10 pe-10"
               placeholder="••••••••"
             />
@@ -168,7 +168,7 @@ export default function ForgotPasswordForm({ locale }: { locale: string }) {
               onChange={(e) => setConfirm(e.target.value)}
               type={showPwd ? "text" : "password"}
               required
-              minLength={6}
+              minLength={8}
               className="form-input ps-10 pe-4"
               placeholder="••••••••"
             />

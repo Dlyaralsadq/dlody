@@ -1,6 +1,7 @@
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { getPostsUploadDir, getStoriesUploadDir, getAvatarsUploadDir } from "@/lib/appPaths";
+import { sniffFile, type SniffedFile } from "@/lib/fileSignature";
 import { saveStoredObject } from "@/lib/storedObjects";
 
 async function persistUpload(dir: string, filename: string, mimeType: string, buffer: Buffer, folder: "posts" | "stories" | "avatars") {
@@ -31,6 +32,16 @@ const EXT_MIME: Record<string, string> = {
   mov: "video/quicktime",
 };
 
+function sniffedKind(buffer: Buffer, kind: "image" | "video"): SniffedFile | null {
+  const sniffed = sniffFile(buffer);
+  if (!sniffed) return null;
+  if (kind === "image" && sniffed.mime.startsWith("image/") && sniffed.mime !== "image/heic" && sniffed.mime !== "image/avif" && sniffed.mime !== "image/bmp" && sniffed.mime !== "image/tiff") {
+    return sniffed;
+  }
+  if (kind === "video" && sniffed.mime.startsWith("video/")) return sniffed;
+  return null;
+}
+
 function inferMimeType(file: File): string | null {
   if (file.type && file.type !== "application/octet-stream") return file.type;
   const ext = file.name.split(".").pop()?.toLowerCase();
@@ -52,12 +63,11 @@ export async function savePostMediaFile(
   const maxSize = isImage ? MAX_IMAGE : MAX_VIDEO;
   if (file.size > maxSize) return { error: "file_too_large" };
 
-  const ext = file.name.split(".").pop()?.toLowerCase() || (isImage ? "jpg" : "mp4");
-  const safeExt = ext.replace(/[^a-z0-9]/g, "") || (isImage ? "jpg" : "mp4");
-  const filename = `${userId}-${Date.now()}.${safeExt}`;
-
   const buffer = Buffer.from(await file.arrayBuffer());
-  await persistUpload(getPostsUploadDir(), filename, mime || (isImage ? "image/jpeg" : "video/mp4"), buffer, "posts");
+  const sniffed = sniffedKind(buffer, isImage ? "image" : "video");
+  if (!sniffed) return { error: "invalid_type" };
+  const filename = `${userId}-${Date.now()}.${sniffed.ext}`;
+  await persistUpload(getPostsUploadDir(), filename, sniffed.mime, buffer, "posts");
 
   return {
     url: `/uploads/posts/${filename}`,
@@ -80,12 +90,11 @@ export async function saveStoryMediaFile(
   const maxSize = isImage ? MAX_IMAGE : MAX_VIDEO;
   if (file.size > maxSize) return { error: "file_too_large" };
 
-  const ext = file.name.split(".").pop()?.toLowerCase() || (isImage ? "jpg" : "mp4");
-  const safeExt = ext.replace(/[^a-z0-9]/g, "") || (isImage ? "jpg" : "mp4");
-  const filename = `${userId}-${Date.now()}.${safeExt}`;
-
   const buffer = Buffer.from(await file.arrayBuffer());
-  await persistUpload(getStoriesUploadDir(), filename, mime || (isImage ? "image/jpeg" : "video/mp4"), buffer, "stories");
+  const sniffed = sniffedKind(buffer, isImage ? "image" : "video");
+  if (!sniffed) return { error: "invalid_type" };
+  const filename = `${userId}-${Date.now()}.${sniffed.ext}`;
+  await persistUpload(getStoriesUploadDir(), filename, sniffed.mime, buffer, "stories");
 
   return {
     url: `/uploads/stories/${filename}`,
@@ -104,12 +113,11 @@ export async function saveAvatarFile(
   if (!isImage) return { error: "invalid_type" };
   if (file.size > MAX_AVATAR) return { error: "file_too_large" };
 
-  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-  const safeExt = ext.replace(/[^a-z0-9]/g, "") || "jpg";
-  const filename = `${userId}-${Date.now()}.${safeExt}`;
-
   const buffer = Buffer.from(await file.arrayBuffer());
-  await persistUpload(getAvatarsUploadDir(), filename, mime || "image/jpeg", buffer, "avatars");
+  const sniffed = sniffedKind(buffer, "image");
+  if (!sniffed) return { error: "invalid_type" };
+  const filename = `${userId}-${Date.now()}.${sniffed.ext}`;
+  await persistUpload(getAvatarsUploadDir(), filename, sniffed.mime, buffer, "avatars");
 
   return { url: `/uploads/avatars/${filename}` };
 }

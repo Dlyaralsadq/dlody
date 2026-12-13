@@ -122,7 +122,7 @@ export async function resetPasswordWithCode(
   newPassword: string
 ): Promise<{ success: boolean; error?: string; role?: string }> {
   if (!isSystemRls()) return withSystemRls(() => resetPasswordWithCode(identifier, code, newPassword));
-  if (!newPassword || newPassword.length < 6) return { success: false, error: "weak_password" };
+  if (!newPassword || newPassword.length < 8 || newPassword.length > 200) return { success: false, error: "weak_password" };
 
   const match = await findUserByIdentifier(identifier);
   if (!match) return { success: false, error: "invalid_code" };

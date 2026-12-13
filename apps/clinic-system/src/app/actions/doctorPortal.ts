@@ -37,12 +37,17 @@ export async function createSecretaryForDoctor(
   );
   if (taken) return { success: false, error: "email_taken" };
 
+  const secretaryName = data.name.trim();
+  if (secretaryName.length < 2 || secretaryName.length > 80) return { success: false, error: "invalid_name" };
+  if (!data.password || data.password.length < 8 || data.password.length > 200) {
+    return { success: false, error: "weak_password" };
+  }
   const hashed = await hashPassword(data.password);
   const created = await prisma.user.create({
     data: {
       username: makePendingUsername(),
       password: hashed,
-      name: data.name,
+      name: secretaryName,
       email: checked.email,
       emailVerified: false,
       role: "secretary",

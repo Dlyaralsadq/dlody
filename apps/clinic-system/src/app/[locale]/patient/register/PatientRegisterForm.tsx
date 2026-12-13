@@ -109,9 +109,9 @@ export default function PatientRegisterForm({ locale }: { locale: string }) {
             name="password"
             type={showPwd ? "text" : "password"}
             required
-            minLength={6}
+            minLength={8}
             className="form-input ps-10 pe-10"
-            placeholder={ar ? "6 أحرف على الأقل" : "Min 6 characters"}
+            placeholder={ar ? "8 أحرف على الأقل" : "Min 8 characters"}
           />
           <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute inset-y-0 end-3 my-auto text-white/25 hover:text-white/60">
             {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

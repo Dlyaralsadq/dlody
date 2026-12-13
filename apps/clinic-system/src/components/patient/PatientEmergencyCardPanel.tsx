@@ -135,8 +135,9 @@ export default function PatientEmergencyCardPanel({
             </div>
           </div>
           {bloodType && (
-            <span className="rounded-2xl bg-rose-600 px-3 py-1 text-sm font-black text-white" dir="ltr">
-              {bloodType}
+            <span dir="ltr" className="inline-flex flex-row items-center rounded-2xl bg-rose-600 px-3 py-1 text-sm font-black text-white">
+              <span>{bloodType.replace("+", "").replace("-", "")}</span>
+              {bloodType.endsWith("+") ? <span>+</span> : bloodType.endsWith("-") ? <span>-</span> : null}
             </span>
           )}
         </div>
@@ -209,9 +210,10 @@ export default function PatientEmergencyCardPanel({
           <div>
             <label className="form-label">{ar ? "فصيلة الدم" : "Blood Type"}</label>
             <select
+              dir="ltr"
               value={bloodType}
               onChange={(e) => setBloodType(e.target.value)}
-              className="form-input w-full"
+              className="form-input w-full text-end"
             >
               <option value="">—</option>
               {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((b) => (

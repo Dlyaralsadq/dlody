@@ -13,7 +13,8 @@ export async function POST(req: NextRequest) {
     if (!name || !email || !password) {
       return badRequest("name, email, and password are required");
     }
-    if (password.length < 6) return badRequest("password_too_short");
+    if (typeof name !== "string" || name.trim().length < 1 || name.trim().length > 80) return badRequest("invalid_name");
+    if (typeof password !== "string" || password.length < 8 || password.length > 200) return badRequest("password_too_short");
 
     const normalizedEmail = email.toLowerCase().trim();
     const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });

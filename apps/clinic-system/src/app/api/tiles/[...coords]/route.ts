@@ -18,6 +18,42 @@ import { NextRequest, NextResponse } from "next/server";
 
 const GOOGLE_LYRS = new Set(["m", "s", "y", "p", "h", "t"]);
 
+function allowedTileOrigin(req: NextRequest): string | null {
+  const origin = req.headers.get("origin");
+  if (!origin) return null;
+  try {
+    const url = new URL(origin);
+    const host = url.hostname;
+    if (host === "tabibee.com" || host === "www.tabibee.com" || host === "localhost" || host === "127.0.0.1") {
+      return origin;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function imageResponse(req: NextRequest, buf: ArrayBuffer, contentType: string, cacheControl: string) {
+  const headers = new Headers({
+    "Content-Type": contentType,
+    "Cache-Control": cacheControl,
+    Vary: "Origin",
+  });
+  const origin = allowedTileOrigin(req);
+  if (origin) headers.set("Access-Control-Allow-Origin", origin);
+  return new NextResponse(buf, { status: 200, headers });
+}
+
+export function OPTIONS(req: NextRequest) {
+  const origin = allowedTileOrigin(req);
+  const headers = new Headers({ Vary: "Origin" });
+  if (origin) {
+    headers.set("Access-Control-Allow-Origin", origin);
+    headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
+  }
+  return new NextResponse(null, { status: 204, headers });
+}
+
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ coords: string[] }> }
@@ -59,25 +95,18 @@ export async function GET(
       if (res.ok) {
         const buf = await res.arrayBuffer();
         const ct  = res.headers.get("content-type") ?? "image/png";
-        return new NextResponse(buf, {
-          status: 200,
-          headers: {
-            "Content-Type": ct,
-            "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
-            "Access-Control-Allow-Origin": "*",
-          },
-        });
+        return imageResponse(req, buf, ct, "public, max-age=86400, stale-while-revalidate=604800");
       }
     } catch { /* fall through to ESRI fallback */ }
 
     // Google failed → ESRI World Street Map as fallback
-    return serveEsri("auto", z, x, y);
+    return serveEsri(req, "auto", z, x, y);
   }
 
   // ── ESRI / OSM fallback styles ────────────────────────────────────────────
-  if (style === "satellite") return serveEsri("satellite", z, x, y);
-  if (style === "terrain")   return serveEsri("terrain",   z, x, y);
-  if (style === "osm")       return serveOsm(x, y, z);
+  if (style === "satellite") return serveEsri(req, "satellite", z, x, y);
+  if (style === "terrain")   return serveEsri(req, "terrain",   z, x, y);
+  if (style === "osm")       return serveOsm(req, x, y, z);
 
   // default (auto / unknown) → try Google roadmap first
   const sub = (parseInt(x) + parseInt(y)) % 4;
@@ -99,23 +128,17 @@ export async function GET(
     if (res.ok) {
       const buf = await res.arrayBuffer();
       const ct  = res.headers.get("content-type") ?? "image/png";
-      return new NextResponse(buf, {
-        status: 200,
-        headers: {
-          "Content-Type": ct,
-          "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
-          "Access-Control-Allow-Origin": "*",
-        },
-      });
+      return imageResponse(req, buf, ct, "public, max-age=86400, stale-while-revalidate=604800");
     }
   } catch { /* fall through */ }
 
-  return serveEsri("auto", z, x, y);
+  return serveEsri(req, "auto", z, x, y);
 }
 
 // ── ESRI helper ───────────────────────────────────────────────────────────────
 
 async function serveEsri(
+  req: NextRequest,
   style: "auto" | "satellite" | "terrain",
   z: string, x: string, y: string
 ): Promise<NextResponse> {
@@ -135,25 +158,18 @@ async function serveEsri(
       },
       next: { revalidate: 86400 },
     });
-    if (!res.ok) return serveOsm(x, y, z);
+    if (!res.ok) return serveOsm(req, x, y, z);
     const buf = await res.arrayBuffer();
     const ct  = res.headers.get("content-type") ?? "image/png";
-    return new NextResponse(buf, {
-      status: 200,
-      headers: {
-        "Content-Type": ct,
-        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
-        "Access-Control-Allow-Origin": "*",
-      },
-    });
+    return imageResponse(req, buf, ct, "public, max-age=86400, stale-while-revalidate=604800");
   } catch {
-    return serveOsm(x, y, z);
+    return serveOsm(req, x, y, z);
   }
 }
 
 // ── OSM last-resort fallback ──────────────────────────────────────────────────
 
-async function serveOsm(x: string, y: string, z: string): Promise<NextResponse> {
+async function serveOsm(req: NextRequest, x: string, y: string, z: string): Promise<NextResponse> {
   const sub = ["a", "b", "c"][Math.abs(parseInt(x) + parseInt(y)) % 3];
   try {
     const res = await fetch(`https://${sub}.tile.openstreetmap.org/${z}/${x}/${y}.png`, {
@@ -161,14 +177,7 @@ async function serveOsm(x: string, y: string, z: string): Promise<NextResponse> 
     });
     if (!res.ok) return new NextResponse(null, { status: res.status });
     const buf = await res.arrayBuffer();
-    return new NextResponse(buf, {
-      status: 200,
-      headers: {
-        "Content-Type": "image/png",
-        "Cache-Control": "public, max-age=3600",
-        "Access-Control-Allow-Origin": "*",
-      },
-    });
+    return imageResponse(req, buf, "image/png", "public, max-age=3600");
   } catch {
     return new NextResponse(null, { status: 502 });
   }

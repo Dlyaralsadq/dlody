@@ -111,7 +111,7 @@ export async function registerPatientAction(formData: FormData) {
   const email = checkedEmail.status === "ok" ? checkedEmail.email : null;
   if (!email) return { success: false, error: "email_required" };
 
-  if (!name || phone.length < 10 || !password || password.length < 6) {
+  if (!name || name.length > 80 || phone.length < 10 || phone.length > 15 || !password || password.length < 8 || password.length > 200) {
     return { success: false, error: "invalid_data" };
   }
 

@@ -23,6 +23,7 @@ export default function LoginForm({ locale }: { locale: string }) {
   const [loading, setLoading] = useState(false);
 
   const [showPwd, setShowPwd] = useState(false);
+  const [ticket, setTicket] = useState("");
 
   const ar = locale === "ar";
 
@@ -43,8 +44,16 @@ export default function LoginForm({ locale }: { locale: string }) {
       const formData = new FormData(e.currentTarget);
 
       formData.set("locale", locale);
+      if (ticket) formData.set("ticket", ticket);
 
       const result = await loginAction(formData);
+
+      if (result && !result.success && result.error === "totp_required" && result.ticket) {
+        setTicket(result.ticket);
+        setError(ar ? "أدخل رمز التحقق من تطبيق المصادقة" : "Enter the code from your authenticator app");
+        setLoading(false);
+        return;
+      }
 
       if (result && result.success && "redirectTo" in result && result.redirectTo) {
         router.push(result.redirectTo);
@@ -80,6 +89,7 @@ export default function LoginForm({ locale }: { locale: string }) {
           rate_limited: ar
             ? "محاولات كثيرة. انتظر ربع ساعة ثم أعد المحاولة"
             : "Too many attempts. Wait 15 minutes and try again",
+          totp_invalid: ar ? "رمز التحقق غير صحيح أو انتهت مهلته" : "The verification code is wrong or expired",
 
         };
 
@@ -194,6 +204,20 @@ export default function LoginForm({ locale }: { locale: string }) {
       </div>
 
 
+
+      {ticket && (
+        <div className="space-y-1">
+          <label className="form-label">{ar ? "رمز التحقق" : "Verification code"}</label>
+          <input
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+            className="form-input"
+            placeholder="123456"
+          />
+        </div>
+      )}
 
       <Button type="submit" loading={loading} fullWidth className="mt-2">
 

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getAppSession } from "@/lib/auth";
 import { calcAge } from "@/lib/requirePatient";
 import { isAppointmentSlotAvailable } from "@/app/actions/appointmentAvailability";
+import { parseTimeString } from "@/lib/timeFormat";
 
 function generatePatientNumber(): string {
   return `ONL-${Date.now().toString().slice(-6)}`;
@@ -34,6 +35,17 @@ export async function createOnlineBooking(data: {
   const session = await getAppSession();
   if (!session || session.role !== "patient") {
     return { success: false, error: "login_required" };
+  }
+
+  const slot = parseTimeString(data.time || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date || "") || !slot || slot.hour > 23 || slot.minute > 59) {
+    return { success: false, error: "invalid_slot" };
+  }
+  if ((data.patientName || "").length > 80 || (data.patientNameAr || "").length > 80 || (data.reason || "").length > 1000) {
+    return { success: false, error: "invalid_data" };
+  }
+  if ((data.nationalId || "").trim().length > 20 || (data.doctorId || "").length > 40) {
+    return { success: false, error: "invalid_data" };
   }
 
   const bookingForSelf = data.bookingForSelf !== false;

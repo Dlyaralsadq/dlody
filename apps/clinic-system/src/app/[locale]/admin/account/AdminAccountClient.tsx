@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { updateAdminAccount } from "@/app/actions/adminAccount";
+import TotpPanel from "@/components/account/TotpPanel";
 
 export default function AdminAccountClient({
   locale,
@@ -79,6 +80,8 @@ export default function AdminAccountClient({
             : "Change the display name, sign-in name, and password. Your current password is required."}
         </p>
       </div>
+
+      <TotpPanel locale={locale} />
 
       <Card>
         <CardHeader>
