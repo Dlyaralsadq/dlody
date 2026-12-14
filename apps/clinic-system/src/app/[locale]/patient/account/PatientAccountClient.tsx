@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -90,11 +90,23 @@ export default function PatientAccountClient({
 }) {
   const ar = locale === "ar";
   const router = useRouter();
-  const [tab, setTab] = useState<"records" | "appts" | "labs" | "family" | "emergency" | "info" | "settings">(
-    medicalFiles.length > 0 ? "records" : "appts"
-  );
+  type AccountTab = "records" | "appts" | "labs" | "family" | "emergency" | "info" | "settings";
+
+  const [tab, setTab] = useState<AccountTab>(medicalFiles.length > 0 ? "records" : "appts");
+  /** On a phone, one section fills the screen instead of stacking under the menu. */
+  const [mobileSectionOpen, setMobileSectionOpen] = useState(false);
   const [appointments, setAppointments] = useState(initial);
   const [cancelling, setCancelling] = useState<string | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => {
+      if (mq.matches) setMobileSectionOpen(true);
+    };
+    onWide();
+    mq.addEventListener("change", onWide);
+    return () => mq.removeEventListener("change", onWide);
+  }, []);
 
   const username = profile.username;
   const displayHandle =
@@ -166,11 +178,29 @@ export default function PatientAccountClient({
     { id: "settings" as const, icon: ShieldCheck, label: ar ? "الإعدادات" : "Settings" },
   ];
 
+  const activeNav = navItems.find((item) => item.id === tab);
+
+  function openSection(id: AccountTab) {
+    setTab(id);
+    setMobileSectionOpen(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function backToMenu() {
+    setMobileSectionOpen(false);
+  }
+
+  const showMobileHub = !mobileSectionOpen;
+  const showMobileDetail = mobileSectionOpen;
+
   return (
     <div style={{ background: "var(--bg-root)" }} dir={ar ? "rtl" : "ltr"}>
 
-      {/* ══ HERO ══ */}
-      <div className="px-5 lg:px-8 pt-6 pb-5" style={{ borderBottom: "1px solid var(--border)" }}>
+      {/* ══ HERO (hub on phone; always on wide screens) ══ */}
+      <div
+        className={`px-5 lg:px-8 pt-6 pb-5 ${showMobileDetail ? "hidden lg:block" : ""}`}
+        style={{ borderBottom: "1px solid var(--border)" }}
+      >
         <div className="flex items-center gap-4 w-full">
           {/* Avatar */}
           <div className="relative shrink-0">
@@ -221,19 +251,92 @@ export default function PatientAccountClient({
         </div>
       </div>
 
-      {/* ══ SPLIT LAYOUT (dir always ltr so sidebar stays on the right visually) ══ */}
-      <div className="flex w-full flex-col lg:flex-row lg:items-start" dir="ltr">
-
-        {/* ── Main content ── */}
-        <main className="order-2 min-w-0 flex-1 px-5 py-5 space-y-4 lg:order-1 lg:px-8" dir={ar ? "rtl" : "ltr"}>
-
-          {/* Live Remote Queue Radar + Waitlist Drop-In Alerts + Incoming Doctor Referrals */}
+      {/* ══ Phone hub: pick a section without scrolling past a long menu ══ */}
+      {showMobileHub && (
+        <div className="lg:hidden px-5 pb-6 space-y-4" dir={ar ? "rtl" : "ltr"}>
           <LiveQueueRadarBanner
             locale={locale}
             initialRadar={liveRadar}
             waitlistEntries={waitlistEntries}
             referrals={referrals}
           />
+          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--text-3)" }}>
+            {ar ? "حسابي" : "My account"}
+          </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            {navItems.map(({ id, icon, label, badge }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => openSection(id)}
+                className="flex flex-col items-start gap-3 rounded-2xl p-4 text-start transition-opacity active:opacity-80 min-h-[108px]"
+                style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}
+              >
+                <span
+                  className="flex h-11 w-11 items-center justify-center rounded-xl"
+                  style={{ background: "var(--bg-card-raised)", border: "1px solid var(--border)" }}
+                >
+                  {(() => {
+                    const Icon = icon;
+                    return <Icon className="h-5 w-5 text-indigo-400" strokeWidth={1.9} />;
+                  })()}
+                </span>
+                <span className="text-[15px] font-bold leading-snug" style={{ color: "var(--text-1)" }}>
+                  {label}
+                </span>
+                {badge && badge > 0 ? (
+                  <span className="text-[11px] font-semibold text-indigo-400">
+                    {badge} {ar ? "عنصر" : "items"}
+                  </span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ══ SPLIT LAYOUT (dir always ltr so sidebar stays on the right visually) ══ */}
+      <div
+        className={`flex w-full flex-col lg:flex-row lg:items-start ${showMobileHub ? "hidden lg:flex" : ""}`}
+        dir="ltr"
+      >
+
+        {/* ── Main content ── */}
+        <main
+          className={`order-2 min-w-0 flex-1 px-5 py-5 space-y-4 lg:order-1 lg:px-8 ${showMobileDetail ? "" : "hidden lg:block"}`}
+          dir={ar ? "rtl" : "ltr"}
+        >
+          {showMobileDetail && activeNav && (
+            <div
+              className="lg:hidden sticky top-0 z-20 -mx-5 px-4 py-3 flex items-center gap-3 mb-1"
+              style={{ background: "var(--bg-root)", borderBottom: "1px solid var(--border)" }}
+            >
+              <button
+                type="button"
+                onClick={backToMenu}
+                className="flex items-center gap-1.5 rounded-xl px-2 py-2 text-sm font-semibold shrink-0"
+                style={{ color: "var(--text-2)" }}
+              >
+                <ChevronRight size={18} className={ar ? "" : "rotate-180"} />
+                {ar ? "رجوع" : "Back"}
+              </button>
+              <div className="min-w-0 flex-1 text-center">
+                <p className="truncate text-sm font-bold" style={{ color: "var(--text-1)" }}>
+                  {activeNav.label}
+                </p>
+              </div>
+              <span className="w-[52px] shrink-0" aria-hidden />
+            </div>
+          )}
+
+          <div className="hidden lg:block">
+            <LiveQueueRadarBanner
+              locale={locale}
+              initialRadar={liveRadar}
+              waitlistEntries={waitlistEntries}
+              referrals={referrals}
+            />
+          </div>
 
           {/* TAB: ملفي الطبي + جدول الأدوية اليومي */}
           {tab === "records" && (
@@ -426,9 +529,9 @@ export default function PatientAccountClient({
           )}
         </main>
 
-        {/* ── Account sections. Full rows on the phone, a right column on a wide screen. ── */}
+        {/* ── Sidebar: wide screens only; the phone uses the grid hub above. ── */}
         <aside
-          className="order-1 flex w-full shrink-0 flex-col gap-2 border-b lg:sticky lg:top-0 lg:order-2 lg:h-[calc(100svh-7.5rem)] lg:w-[17.5rem] lg:overflow-y-auto lg:border-b-0 lg:border-s"
+          className="order-1 hidden w-full shrink-0 flex-col gap-2 border-b lg:flex lg:sticky lg:top-0 lg:order-2 lg:h-[calc(100svh-7.5rem)] lg:w-[17.5rem] lg:overflow-y-auto lg:border-b-0 lg:border-s"
           style={{ borderColor: "var(--border)", padding: "12px" }}
           dir={ar ? "rtl" : "ltr"}
         >
