@@ -260,36 +260,16 @@ export default function PatientAccountClient({
             waitlistEntries={waitlistEntries}
             referrals={referrals}
           />
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--text-3)" }}>
-            {ar ? "حسابي" : "My account"}
-          </p>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="flex flex-col gap-2">
             {navItems.map(({ id, icon, label, badge }) => (
-              <button
+              <AppNavRow
                 key={id}
-                type="button"
+                icon={icon}
+                label={label}
+                badge={badge}
+                active={false}
                 onClick={() => openSection(id)}
-                className="flex flex-col items-start gap-3 rounded-2xl p-4 text-start transition-opacity active:opacity-80 min-h-[108px]"
-                style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}
-              >
-                <span
-                  className="flex h-11 w-11 items-center justify-center rounded-xl"
-                  style={{ background: "var(--bg-card-raised)", border: "1px solid var(--border)" }}
-                >
-                  {(() => {
-                    const Icon = icon;
-                    return <Icon className="h-5 w-5 text-indigo-400" strokeWidth={1.9} />;
-                  })()}
-                </span>
-                <span className="text-[15px] font-bold leading-snug" style={{ color: "var(--text-1)" }}>
-                  {label}
-                </span>
-                {badge && badge > 0 ? (
-                  <span className="text-[11px] font-semibold text-indigo-400">
-                    {badge} {ar ? "عنصر" : "items"}
-                  </span>
-                ) : null}
-              </button>
+              />
             ))}
           </div>
         </div>
