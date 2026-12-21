@@ -59,6 +59,22 @@ const dayOptions = [
   { value: "mon-fri", label_ar: "الاثنين - الجمعة", label_en: "Mon - Fri" },
 ];
 
+/** Amount collected by hand. Empty = a free grant (not counted in revenue). */
+function ManualPaidField({ ar, value, onChange }: { ar: boolean; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="space-y-1">
+      <label className="block text-xs font-medium text-slate-400">
+        {ar ? "المبلغ المستلم يدوياً بالدولار (اتركه فارغاً إن كان تفعيلاً مجانياً)" : "Amount received by hand, USD (leave empty for a free grant)"}
+      </label>
+      <input
+        type="number" min="0" step="any" dir="ltr" value={value} onChange={(e) => onChange(e.target.value)}
+        placeholder="30"
+        className="w-full rounded-xl border border-white/10 bg-[#0c1121] px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500/50"
+      />
+    </div>
+  );
+}
+
 /** Password input with the live strength hint, for forms that create accounts. */
 function PwdField({ ar, label, error }: { ar: boolean; label: string; error?: string }) {
   const [value, setValue] = useState("");
@@ -109,6 +125,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
   const [detailData, setDetailData] = useState<Awaited<ReturnType<typeof getDoctorFullDetails>> | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [activateMonths, setActivateMonths] = useState("12");
+  const [manualUsd, setManualUsd] = useState("");
 
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3500); };
 
@@ -819,7 +836,8 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
             // Set to end of day
             expiry = new Date(dateVal + "T23:59:59");
           }
-          await setDoctorSubscription(selected.id, expiry, subPlan);
+          await setDoctorSubscription(selected.id, expiry, subPlan, parseFloat(manualUsd) || undefined);
+          setManualUsd("");
           // Send notification to doctor
           if (selected.user?.id) {
             await sendMessage("system", selected.user.id,
@@ -859,6 +877,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
               </p>
             </div>
           )}
+          <ManualPaidField ar={ar} value={manualUsd} onChange={setManualUsd} />
         </form>
       </Modal>
 
@@ -1000,6 +1019,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                   </button>
                 ))}
               </div>
+              <ManualPaidField ar={ar} value={manualUsd} onChange={setManualUsd} />
               <div className="flex items-center gap-2">
                 <select value={activateMonths} onChange={e => setActivateMonths(e.target.value)}
                   className="rounded-xl border border-white/10 bg-[#0c1121] px-3 py-2 text-xs text-white focus:outline-none">
@@ -1010,7 +1030,8 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                 <Button size="sm" onClick={async () => {
                   if (!detailData.doctor) return;
                   setLoading(true);
-                  await activateDoctorSubscription(detailData.doctor.id, parseInt(activateMonths), subPlan);
+                  await activateDoctorSubscription(detailData.doctor.id, parseInt(activateMonths), subPlan, parseFloat(manualUsd) || undefined);
+                  setManualUsd("");
                   const refreshed = await getDoctorFullDetails(detailData.doctor.id);
                   setDetailData(refreshed);
                   setLoading(false);

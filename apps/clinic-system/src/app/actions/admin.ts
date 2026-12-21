@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { isStrongPassword } from "@/lib/passwordPolicy";
+import { assertAdmin, recordManualPayment } from "@/lib/manualPayment";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { hashPassword } from "@/lib/auth";
 import { generateId } from "@/lib/utils";
@@ -310,8 +311,11 @@ export async function getSecretariesForDoctor(doctorId: string) {
 export async function activateDoctorSubscription(
   doctorId: string,
   months: number,
-  plan: "basic" | "full" = "full"
+  plan: "basic" | "full" = "full",
+  paidUsd?: number
 ) {
+  await assertAdmin();
+  await recordManualPayment(doctorId, plan, months, paidUsd);
   const now = new Date();
   const expiresAt = new Date(now);
   expiresAt.setMonth(expiresAt.getMonth() + months);

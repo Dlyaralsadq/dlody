@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getAppSession } from "@/lib/auth";
 import { purchaseBlocked } from "@/lib/planPhase";
+import { assertAdmin, recordManualPayment } from "@/lib/manualPayment";
 import { sendMessage, getAdminUserId } from "./messages";
 
 const DEFAULT_MONTHLY = 50;
@@ -140,8 +141,16 @@ export async function updateSubscriptionPricing(input: {
 export async function setDoctorSubscription(
   doctorId: string,
   expiresAt: Date,
-  plan: "basic" | "full" = "full"
+  plan: "basic" | "full" = "full",
+  paidUsd?: number
 ) {
+  await assertAdmin();
+  await recordManualPayment(
+    doctorId,
+    plan,
+    (expiresAt.getTime() - Date.now()) / (30 * 24 * 60 * 60 * 1000),
+    paidUsd
+  );
   await prisma.doctorSubscription.upsert({
     where: { doctorId },
     update: { expiresAt, plan, notified: false },
