@@ -246,18 +246,28 @@ export async function toggleDoctorStatus(doctorId: string, isActive: boolean) {
 }
 
 export async function deleteDoctorAndAccount(doctorId: string) {
-  const doctor = await prisma.doctor.findUnique({ where: { id: doctorId } });
+  try {
+    const doctor = await prisma.doctor.findUnique({ where: { id: doctorId } });
+    if (!doctor) return { success: false, error: "not_found" };
 
-  await prisma.doctor.update({ where: { id: doctorId }, data: { userId: null } });
+    // One transaction: if any step fails nothing is deleted (no half-deleted doctor).
+    // Appointment.doctorId has no cascade, so appointments must go first, otherwise
+    // the delete is rejected by the database for any doctor that has bookings.
+    await prisma.$transaction(async (tx) => {
+      await tx.appointment.deleteMany({ where: { doctorId } });
+      await tx.doctor.update({ where: { id: doctorId }, data: { userId: null } });
+      if (doctor.userId) {
+        await tx.user.delete({ where: { id: doctor.userId } });
+      }
+      await tx.doctor.delete({ where: { id: doctorId } });
+    });
 
-  if (doctor?.userId) {
-    await prisma.user.delete({ where: { id: doctor.userId } });
+    revalidatePath("/[locale]/admin", "layout");
+    return { success: true };
+  } catch (err) {
+    console.error("deleteDoctorAndAccount failed", err);
+    return { success: false, error: "delete_failed" };
   }
-
-  await prisma.doctor.delete({ where: { id: doctorId } });
-
-  revalidatePath("/[locale]/admin", "layout");
-  return { success: true };
 }
 
 export async function createSecretaryAccount(doctorId: string, emailRaw: string, password: string, name: string) {

@@ -845,7 +845,22 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
       </Modal>
 
       <ConfirmDialog isOpen={!!deleteId} onClose={() => setDeleteId(null)}
-        onConfirm={async () => { setLoading(true); await deleteDoctorAndAccount(deleteId!); setDeleteId(null); setLoading(false); router.refresh(); }}
+        onConfirm={async () => {
+          setLoading(true);
+          try {
+            const res = await deleteDoctorAndAccount(deleteId!);
+            if (!res?.success) {
+              window.alert(ar ? "تعذّر حذف الطبيب. حاول مرة أخرى." : "Could not delete the doctor. Please try again.");
+              return;
+            }
+            setDeleteId(null);
+            router.refresh();
+          } catch {
+            window.alert(ar ? "تعذّر حذف الطبيب. تحقق من الاتصال وحاول مرة أخرى." : "Could not delete the doctor. Check your connection and try again.");
+          } finally {
+            setLoading(false);
+          }
+        }}
         loading={loading}
         title={ar ? "حذف الطبيب وحسابه" : "Delete Doctor & Account"}
         message={ar ? "سيُحذف الطبيب وحساب دخوله نهائياً." : "Doctor and their account will be permanently deleted."} />
