@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { IRAQ_GOVERNORATES } from "@/lib/iraq";
 import { unstable_cache } from "next/cache";
+import { currentPlan } from "@/lib/planPhase";
 
 // ─── Cache TTLs ────────────────────────────────────────────────────────────────
 const TTL_SPECIALTIES = 3600;   // 1 hour  — changes only when admin edits a specialty
@@ -169,10 +170,10 @@ export const getActivePlan = unstable_cache(
   async (doctorId: string): Promise<"basic" | "full" | null> => {
     const sub = await prisma.doctorSubscription.findFirst({
       where: { doctorId, expiresAt: { gt: new Date() } },
-      select: { plan: true },
+      select: { plan: true, expiresAt: true },
     });
     if (!sub) return null;
-    return (sub.plan === "basic" ? "basic" : "full") as "basic" | "full";
+    return currentPlan(sub.plan, sub.expiresAt);
   },
   ["activePlan"],
   { revalidate: TTL_SUBSCRIPTION, tags: ["subscriptions"] }

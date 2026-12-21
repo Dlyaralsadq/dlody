@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { fullEndsAt, purchaseBlocked, stackFull } from "@/lib/planPhase";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
@@ -194,15 +195,24 @@ export async function fulfillSubscriptionOrder(
     where: { doctorId: order.doctorId },
   });
 
-  const baseDate =
-    existing && existing.plan === order.plan && existing.expiresAt > now
-      ? new Date(existing.expiresAt)
-      : new Date(now);
+  const live = !!existing && existing.expiresAt > now;
+  let plan: string = order.plan === "basic" ? "basic" : "full";
+  let expiresAt: Date;
 
-  const expiresAt = new Date(baseDate);
-  expiresAt.setMonth(expiresAt.getMonth() + order.months);
-
-  const plan = order.plan === "basic" ? "basic" : "full";
+  if (plan === "full" && live && !purchaseBlocked(existing, "full", now)) {
+    // Full plan bought after the free full days ended: basic days keep running in parallel.
+    ({ plan, expiresAt } = stackFull(existing, order.months, now));
+  } else if (plan === "full" && live) {
+    // Paid while a full plan was still running (checkout normally blocks this): extend it.
+    const fullEnd = new Date(fullEndsAt(existing!.plan, existing!.expiresAt) ?? existing!.expiresAt.getTime());
+    fullEnd.setMonth(fullEnd.getMonth() + order.months);
+    expiresAt = fullEnd > existing!.expiresAt ? fullEnd : existing!.expiresAt;
+    plan = existing!.expiresAt > fullEnd ? `fx:${fullEnd.getTime()}` : "full";
+  } else {
+    const baseDate = live && existing!.plan === plan ? new Date(existing!.expiresAt) : new Date(now);
+    expiresAt = new Date(baseDate);
+    expiresAt.setMonth(expiresAt.getMonth() + order.months);
+  }
   await prisma.doctorSubscription.upsert({
     where: { doctorId: order.doctorId },
     update: { plan, expiresAt, notified: false },

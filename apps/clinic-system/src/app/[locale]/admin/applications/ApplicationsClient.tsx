@@ -48,7 +48,7 @@ export default function ApplicationsClient({
       setNotice("تعذر تنفيذ الإجراء.");
       return;
     }
-    if (result.mailed) setNotice("أُرسل البريد، والعيادة على الخريطة لمدة 90 يوماً.");
+    if (result.mailed) setNotice("أُرسل البريد، وفُتح الحساب: شهر كامل مجاناً ثم خريطة ومنشورات وقصص حتى 90 يوماً.");
     window.location.reload();
   }
 

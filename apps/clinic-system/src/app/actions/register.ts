@@ -26,6 +26,11 @@ export async function registerDoctor(data: {
   workingHoursEnd?: string;
   locale?: string;
 }): Promise<{ success: boolean; error?: string; redirectTo?: string }> {
+  // Closed: every doctor must apply through beginDoctorApplication so the identity and
+  // license check comes first. This old path opened the clinic with no verification.
+  if (process.env.ALLOW_UNVERIFIED_DOCTOR_SIGNUP !== "1") {
+    return { success: false, error: "identity_required" };
+  }
   if (!isSystemRls()) return withSystemRls(() => registerDoctor(data));
   const checkedEmail = await normalizeAccountEmail(data.email);
   if (checkedEmail.status === "error") return { success: false, error: checkedEmail.error };

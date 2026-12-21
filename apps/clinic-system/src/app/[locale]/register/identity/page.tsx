@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { readIntakeDoctorId } from "@/app/actions/doctorLaunch";
+import { platformHasLaunched } from "@/lib/doctorLaunch";
 import AuthShell from "@/components/layout/AuthShell";
 import IdentityForm from "./IdentityForm";
 
@@ -18,7 +19,9 @@ export default async function IdentityPage({
         select: { nameAr: true, intakeStatus: true },
       })
     : null;
-  const ready = doctor?.intakeStatus === "awaiting_identity";
+  const launched = await platformHasLaunched();
+  const ready = doctor?.intakeStatus === "awaiting_identity" && launched;
+  const saved = doctor?.intakeStatus === "awaiting_identity" && !launched;
 
   return (
     <AuthShell
@@ -35,6 +38,17 @@ export default async function IdentityPage({
     >
       {ready && doctor ? (
         <IdentityForm locale={locale} />
+      ) : saved ? (
+        <div className="space-y-4 text-center">
+          <p className="text-sm leading-7 text-white/75">
+            {ar
+              ? "تم حفظ تسجيلك المسبق. سنراسلك فور إطلاق تطبيق طبيبي."
+              : "Your pre-registration is saved. We will email you when Tabibee launches."}
+          </p>
+          <Link href={`/${locale}`} className="inline-flex rounded-2xl bg-sky-500 px-5 py-3 text-sm font-bold text-white">
+            {ar ? "العودة إلى طبيبي" : "Back to Tabibee"}
+          </Link>
+        </div>
       ) : (
         <div className="space-y-4 text-center">
           <p className="text-sm leading-7 text-white/75">

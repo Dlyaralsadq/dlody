@@ -9,8 +9,11 @@ import {
 } from "lucide-react";
 import { getDoctorByUserId } from "@/app/actions/doctorPortal";
 import { getCheckoutPricing } from "@/app/actions/subscription";
+import { doctorIntakeForUser, intakeBlocksAccess } from "@/lib/doctorLaunch";
 import { isWaylConfigured } from "@/lib/wayl";
 import SubscribePlanCards from "./SubscribePlanCards";
+import { prisma } from "@/lib/prisma";
+import { purchaseBlocked } from "@/lib/planPhase";
 
 export default async function SubscribePage({
   params,
@@ -27,8 +30,16 @@ export default async function SubscribePage({
     redirect((await getAuthenticatedRedirectPath(session, locale)) ?? `/${locale}/verify-contact`);
   }
 
+  // The plan page opens only after the identity and license were accepted.
+  if (session.role === "doctor" && intakeBlocksAccess(await doctorIntakeForUser(session.userId))) {
+    redirect(`/${locale}/early-access`);
+  }
+
   const doctor = session.role === "doctor" ? await getDoctorByUserId(session.userId) : null;
   const pricing = await getCheckoutPricing(doctor?.id);
+  const runningSub = doctor
+    ? await prisma.doctorSubscription.findUnique({ where: { doctorId: doctor.id }, select: { plan: true, expiresAt: true } })
+    : null;
 
   const basicFeatures = [
     { icon: Star,          text: ar ? "إنشاء حساب الطبيب وإضافة التخصص والترخيص" : "Create a doctor account with specialty and license" },
@@ -85,6 +96,8 @@ export default async function SubscribePage({
           pricing={pricing}
           onlinePaymentEnabled={isWaylConfigured()}
           isDoctor={session.role === "doctor"}
+          blockBasic={purchaseBlocked(runningSub, "basic")}
+          blockFull={purchaseBlocked(runningSub, "full")}
         />
 
         <div className="grid gap-3 md:grid-cols-2 mb-6">

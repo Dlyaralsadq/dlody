@@ -2,6 +2,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { getAppSession } from "@/lib/auth";
+import { intakeBlocksAccess } from "@/lib/doctorLaunch";
+import { purchaseBlocked } from "@/lib/planPhase";
 import { getCheckoutPricing } from "./subscription";
 import {
   isWaylConfigured,
@@ -30,10 +32,23 @@ export async function startSubscriptionCheckout(
 
   const doctor = await prisma.doctor.findFirst({
     where: { userId: session.userId },
-    select: { id: true, nameAr: true },
+    select: { id: true, nameAr: true, intakeStatus: true },
   });
   if (!doctor) {
     return { success: false, error: "doctor_not_found" };
+  }
+  // No plan can be bought until the doctor's identity and license are accepted.
+  if (intakeBlocksAccess(doctor.intakeStatus)) {
+    return { success: false, error: "identity_required" };
+  }
+
+  // A plan that is still running cannot be bought again; renew after it ends.
+  const runningSub = await prisma.doctorSubscription.findUnique({
+    where: { doctorId: doctor.id },
+    select: { plan: true, expiresAt: true },
+  });
+  if (purchaseBlocked(runningSub, tier === "basic_monthly" ? "basic" : "full")) {
+    return { success: false, error: "plan_active" };
   }
 
   const pricing = await getCheckoutPricing(doctor.id);

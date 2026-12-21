@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { currentPlan } from "@/lib/planPhase";
 import {
   Stethoscope, ClipboardList, ShieldCheck, Plus, Key, Trash2,
   CheckCircle, XCircle, AlertCircle, UserCheck, UserX, Activity, Banknote, Users, Eye
@@ -108,7 +109,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
   const subPlanOf = (doctorId: string): "basic" | "full" | null => {
     const sub = subMap.get(doctorId);
     if (!sub || new Date(sub.expiresAt) <= now) return null;
-    return (sub.plan === "basic" ? "basic" : "full") as "basic" | "full";
+    return currentPlan(sub.plan, sub.expiresAt, now);
   };
 
   const openDetail = async (doc: Doctor) => {

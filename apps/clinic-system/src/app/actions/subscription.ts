@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getAppSession } from "@/lib/auth";
+import { purchaseBlocked } from "@/lib/planPhase";
 import { sendMessage, getAdminUserId } from "./messages";
 
 const DEFAULT_MONTHLY = 50;
@@ -77,9 +78,15 @@ export async function getCheckoutPricing(doctorId?: string | null): Promise<Chec
   const { isFoundingDoctor } = await import("@/lib/doctorRegistration");
   const doctor = await prisma.doctor.findUnique({
     where: { id: doctorId },
-    select: { registrationNumber: true },
+    select: { registrationNumber: true, createdAt: true },
   });
-  const founder = isFoundingDoctor(doctor?.registrationNumber);
+  // Founding prices belong to the first 100 doctors who pre-registered, before launch.
+  const settings = await prisma.platformSettings.findUnique({
+    where: { id: "default" },
+    select: { doctorLaunchAt: true },
+  });
+  const preRegistered = !settings?.doctorLaunchAt || (!!doctor && doctor.createdAt <= settings.doctorLaunchAt);
+  const founder = preRegistered && isFoundingDoctor(doctor?.registrationNumber);
   return {
     monthlyPrice: founder ? pricing.founderMonthlyPrice : pricing.monthlyPrice,
     yearlyPrice: founder ? pricing.founderYearlyPrice : pricing.yearlyPrice,
@@ -160,6 +167,16 @@ export async function requestPlanChange(
   });
   const adminId = await getAdminUserId();
   if (!doctor || !adminId) return { success: false, error: "unavailable" };
+
+  if (request !== "downgrade_basic") {
+    const running = await prisma.doctorSubscription.findUnique({
+      where: { doctorId: doctor.id },
+      select: { plan: true, expiresAt: true },
+    });
+    if (purchaseBlocked(running, request === "renew_basic" ? "basic" : "full")) {
+      return { success: false, error: "plan_active" };
+    }
+  }
 
   const pricing = await getCheckoutPricing(doctor.id);
   const founderNote = pricing.founder ? " — خصم أوائل الأطباء في كل تجديد" : "";

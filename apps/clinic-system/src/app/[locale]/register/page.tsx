@@ -33,8 +33,8 @@ export default async function RegisterPage({
       title={ar ? "مكان عيادتك" : "Your clinic"}
       subtitle={
         ar
-          ? "أضف موقع العيادة وبياناتك. التحقق من الهوية في الصفحة التالية. المنصة ستُطلق قريباً، وسنعلمك فور الإطلاق."
-          : "Add your clinic and details. Identity verification is the next page. The platform launches soon, and we will let you know."
+          ? "أضف موقع العيادة وبياناتك، وسنراسلك فور إطلاق التطبيق."
+          : "Add your clinic and details, and we will email you when the app launches."
       }
       backHref={`/${locale}`}
       backLabel={ar ? "العودة للرئيسية" : "Back to home"}

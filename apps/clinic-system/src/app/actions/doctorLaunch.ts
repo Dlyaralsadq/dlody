@@ -9,7 +9,7 @@ import { hashPassword, getSession } from "@/lib/auth";
 import { normalizeAccountEmail } from "@/lib/realEmail";
 import { makePendingUsername } from "@/lib/usernamePolicy";
 import { deleteDoctorCredentials, saveDoctorCredential } from "@/lib/doctorCredentials";
-import { activateLaunchDoctor, notifyDoctorLaunched, platformHasLaunched } from "@/lib/doctorLaunch";
+import { activateLaunchDoctor, appliedAfterLaunch, notifyDoctorLaunched, openVerifiedDoctor, platformHasLaunched, requestIdentityEmail } from "@/lib/doctorLaunch";
 
 const INTAKE_COOKIE = "tb_doctor_intake";
 
@@ -47,7 +47,13 @@ export async function readIntakeDoctorId(): Promise<string | null> {
   const cookieStore = await cookies();
   const raw = cookieStore.get(INTAKE_COOKIE)?.value ?? "";
   const dot = raw.lastIndexOf(".");
-  if (dot <= 0) return null;
+  if (dot <= 0) {
+    // After launch a signed-in doctor uploads the ID and license from their own account.
+    const session = await getSession();
+    if (!session || session.role !== "doctor" || !(await platformHasLaunched())) return null;
+    const own = await prisma.doctor.findUnique({ where: { userId: session.userId }, select: { id: true } });
+    return own?.id ?? null;
+  }
   const doctorId = raw.slice(0, dot);
   const sig = raw.slice(dot + 1);
   const expected = crypto.createHmac("sha256", secret).update(doctorId).digest("base64url");
@@ -161,6 +167,8 @@ export async function submitDoctorIdentity(formData: FormData): Promise<{
   if (!isSystemRls()) return withSystemRls(() => submitDoctorIdentity(formData));
   const doctorId = await readIntakeDoctorId();
   if (!doctorId) return { success: false, error: "missing_application" };
+  // Identity is requested only once the platform has launched.
+  if (!(await platformHasLaunched())) return { success: false, error: "not_launched" };
 
   const nationalIdFront = formData.get("nationalIdFront");
   const nationalIdBack = formData.get("nationalIdBack");
@@ -238,7 +246,10 @@ export async function reviewDoctorApplication(
     where: { id: doctorId },
     data: { intakeStatus: "approved" },
   });
-  const result = await activateLaunchDoctor(doctorId, new Date());
+  // Applied after launch: no free days. Identity proven, so only the plan page opens.
+  const result = (await appliedAfterLaunch(doctorId))
+    ? await openVerifiedDoctor(doctorId)
+    : await activateLaunchDoctor(doctorId, new Date());
   revalidatePath("/[locale]/admin/applications", "page");
   return { success: true, mailed: result === "mailed", error: result === "mail_failed" ? "mail_failed" : undefined };
 }
@@ -263,6 +274,12 @@ export async function launchDoctorCohort(): Promise<{
       update: { doctorLaunchAt: now },
       create: { id: "default", doctorLaunchAt: now },
     });
+  }
+
+  // Pre-registered doctors now have to prove identity: tell them to upload the ID and license.
+  const waiting = await prisma.doctor.findMany({ where: { intakeStatus: "awaiting_identity" }, select: { id: true } });
+  for (const doctor of waiting) {
+    try { await requestIdentityEmail(doctor.id); } catch { /* mail failure must not stop the launch */ }
   }
 
   const ready = await prisma.doctor.findMany({
