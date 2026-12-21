@@ -3,6 +3,8 @@
 import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { currentPlan } from "@/lib/planPhase";
+import { weakPasswordMessage } from "@/lib/passwordPolicy";
+import PasswordStrength from "@/components/account/PasswordStrength";
 import {
   Stethoscope, ClipboardList, ShieldCheck, Plus, Key, Trash2,
   CheckCircle, XCircle, AlertCircle, UserCheck, UserX, Activity, Banknote, Users, Eye
@@ -56,6 +58,20 @@ const dayOptions = [
   { value: "sat-wed", label_ar: "السبت - الأربعاء", label_en: "Sat - Wed" },
   { value: "mon-fri", label_ar: "الاثنين - الجمعة", label_en: "Mon - Fri" },
 ];
+
+/** Password input with the live strength hint, for forms that create accounts. */
+function PwdField({ ar, label, error }: { ar: boolean; label: string; error?: string }) {
+  const [value, setValue] = useState("");
+  return (
+    <div>
+      <Input
+        name="password" type="password" label={label} required placeholder="••••••••" autoComplete="new-password"
+        value={value} onChange={(e) => setValue(e.target.value)} error={error}
+      />
+      <PasswordStrength password={value} ar={ar} />
+    </div>
+  );
+}
 
 export default function AdminDashboardClient({ stats, doctors, specialties, subscriptions, pricing, locale }: {
   stats: Stats; doctors: Doctor[]; specialties: Specialty[];
@@ -147,6 +163,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
     const r = await fn();
     setLoading(false);
     if (r.success) { router.refresh(); return true; }
+    if (r.error === "weak_password") setErrors({ password: weakPasswordMessage(ar) });
     if (r.error === "username_taken") setErrors({ username: ar ? "اسم المستخدم مستخدم بالفعل" : "Username taken" });
     if (r.error === "email_taken") setErrors({ email: ar ? "البريد مستخدم مسبقاً" : "Email already in use" });
     if (r.error === "invalid_email" || r.error === "unreal_email") setErrors({ email: ar ? "أدخل بريداً حقيقياً يستقبل الرسائل" : "Enter a real email that can receive mail" });
@@ -603,7 +620,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
             </p>
             <div className="grid grid-cols-2 gap-3">
               <Input name="username" label={ar ? "اسم المستخدم" : "Username"} required error={errors.username} placeholder="dr.username" />
-              <Input name="password" type="password" label={ar ? "كلمة المرور" : "Password"} required placeholder="••••••••" />
+              <PwdField ar={ar} label={ar ? "كلمة المرور" : "Password"} error={errors.password} />
             </div>
           </div>
         </form>
@@ -683,7 +700,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
         </>}>
         <form id="acc-form" onSubmit={handleCreateAcc} className="space-y-3">
           <Input name="username" label={ar ? "اسم المستخدم" : "Username"} required error={errors.username} placeholder="dr.username" />
-          <Input name="password" type="password" label={ar ? "كلمة المرور" : "Password"} required placeholder="••••••••" />
+          <PwdField ar={ar} label={ar ? "كلمة المرور" : "Password"} error={errors.password} />
         </form>
       </Modal>
 
@@ -695,7 +712,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
           <Button type="submit" form="pwd-form" loading={loading}>{ar ? "حفظ" : "Save"}</Button>
         </>}>
         <form id="pwd-form" onSubmit={handlePwd} className="space-y-3">
-          <Input name="password" type="password" label={ar ? "كلمة المرور الجديدة" : "New Password"} required placeholder="••••••••" />
+          <PwdField ar={ar} label={ar ? "كلمة المرور الجديدة" : "New Password"} error={errors.password} />
         </form>
       </Modal>
 
@@ -709,7 +726,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
         <form id="sec-form" onSubmit={handleSec} className="space-y-3">
           <Input name="name" label={ar ? "الاسم" : "Name"} required placeholder={ar ? "اسم السكرتير" : "Secretary name"} />
           <Input name="email" type="email" label={ar ? "البريد الإلكتروني" : "Email"} required error={errors.email} placeholder="name@gmail.com" />
-          <Input name="password" type="password" label={ar ? "كلمة المرور" : "Password"} required placeholder="••••••••" />
+          <PwdField ar={ar} label={ar ? "كلمة المرور" : "Password"} error={errors.password} />
         </form>
       </Modal>
 

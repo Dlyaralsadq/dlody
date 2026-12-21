@@ -2,6 +2,7 @@
 
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
+import { isStrongPassword } from "@/lib/passwordPolicy";
 import { hashPassword, login, setSessionCookie, getSession, getAuthenticatedRedirectPath, createSession } from "@/lib/auth";
 import { normalizeAccountEmail } from "@/lib/realEmail";
 import { deliverEmailCode } from "@/app/actions/contactVerification";
@@ -58,7 +59,7 @@ export async function registerDoctor(data: {
   });
   if (!specialty) return { success: false, error: "invalid_specialty" };
 
-  if (!data.password || data.password.length < 8 || data.password.length > 200) {
+  if (!isStrongPassword(data.password)) {
     return { success: false, error: "weak_password" };
   }
   if ((data.nameAr || "").trim().length > 80 || (data.name || "").trim().length > 80) {

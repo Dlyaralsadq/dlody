@@ -9,6 +9,8 @@ import {
   Crown, Building2, Palette, ShieldCheck, Navigation, Download,
 } from "lucide-react";
 import { arabicToEnglish } from "@/lib/transliterate";
+import { weakPasswordMessage } from "@/lib/passwordPolicy";
+import PasswordStrength from "@/components/account/PasswordStrength";
 import { createSecretaryForDoctor, getSecretariesForDoctorPortal, updateDoctorSettings } from "@/app/actions/doctorPortal";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import InfoTooltip from "@/components/ui/InfoTooltip";
@@ -654,7 +656,8 @@ export default function DoctorSettingsClient({
                 </div>
                 <div>
                   <label className="form-label">{ar ? "كلمة المرور" : "Password"}</label>
-                  <input value={secPassword} onChange={(e) => setSecPassword(e.target.value)} type="password" className="form-input" placeholder="••••••••" />
+                  <input value={secPassword} onChange={(e) => setSecPassword(e.target.value)} type="password" autoComplete="new-password" className="form-input" placeholder="••••••••" />
+                  <PasswordStrength password={secPassword} ar={ar} />
                 </div>
                 <button
                   type="button"
@@ -671,7 +674,8 @@ export default function DoctorSettingsClient({
                       setTimeout(() => setSecSuccess(false), 4000);
                     } else {
                       setSecError(
-                        r.error === "email_taken" ? (ar ? "البريد مستخدم مسبقاً" : "Email already in use")
+                        r.error === "weak_password" ? weakPasswordMessage(ar)
+                        : r.error === "email_taken" ? (ar ? "البريد مستخدم مسبقاً" : "Email already in use")
                         : r.error === "email_required" || r.error === "invalid_email" || r.error === "unreal_email"
                           ? (ar ? "أدخل بريداً حقيقياً" : "Enter a real email")
                         : (ar ? "حدث خطأ" : "Error")

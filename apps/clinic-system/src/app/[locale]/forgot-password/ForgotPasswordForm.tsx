@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, CheckCircle2, KeyRound } from "lucide-react";
 import { requestPasswordReset, resetPasswordWithCode } from "@/app/actions/passwordReset";
+import { isStrongPassword, weakPasswordMessage } from "@/lib/passwordPolicy";
+import PasswordStrength from "@/components/account/PasswordStrength";
 
 type Step = "identify" | "verify" | "done";
 
@@ -23,7 +25,7 @@ export default function ForgotPasswordForm({ locale }: { locale: string }) {
   const errorMap: Record<string, string> = {
     invalid_code: ar ? "الرمز غير صحيح أو منتهي الصلاحية" : "Invalid or expired code",
     too_many_attempts: ar ? "محاولات كثيرة جداً — اطلب رمزاً جديداً" : "Too many attempts — request a new code",
-    weak_password: ar ? "كلمة المرور يجب ألا تقل عن 8 أحرف" : "Password must be at least 8 characters",
+    weak_password: weakPasswordMessage(ar),
     mismatch: ar ? "كلمتا المرور غير متطابقتين" : "Passwords don't match",
   };
 
@@ -44,6 +46,10 @@ export default function ForgotPasswordForm({ locale }: { locale: string }) {
   async function handleReset(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (!isStrongPassword(password)) {
+      setError(errorMap.weak_password);
+      return;
+    }
     if (password !== confirm) {
       setError(errorMap.mismatch);
       return;
@@ -157,6 +163,7 @@ export default function ForgotPasswordForm({ locale }: { locale: string }) {
               {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+          <PasswordStrength password={password} ar={ar} />
         </div>
 
         <div className="space-y-1.5">

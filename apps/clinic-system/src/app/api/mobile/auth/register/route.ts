@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { isStrongPassword } from "@/lib/passwordPolicy";
 import { hashPassword } from "@/lib/auth";
 import { createMobileToken, ok, badRequest } from "@/lib/mobileAuth";
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
       return badRequest("name, email, and password are required");
     }
     if (typeof name !== "string" || name.trim().length < 1 || name.trim().length > 80) return badRequest("invalid_name");
-    if (typeof password !== "string" || password.length < 8 || password.length > 200) return badRequest("password_too_short");
+    if (!isStrongPassword(password)) return badRequest("weak_password");
 
     const normalizedEmail = email.toLowerCase().trim();
     const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });

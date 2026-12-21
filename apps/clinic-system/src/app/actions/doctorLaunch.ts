@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
+import { isStrongPassword } from "@/lib/passwordPolicy";
 import { hashPassword, getSession } from "@/lib/auth";
 import { normalizeAccountEmail } from "@/lib/realEmail";
 import { makePendingUsername } from "@/lib/usernamePolicy";
@@ -88,7 +89,7 @@ export async function beginDoctorApplication(formData: FormData): Promise<{
   const to = String(formData.get("to") ?? "");
 
   if (nameAr.length < 3) return { success: false, error: "name_required" };
-  if (password.length < 8) return { success: false, error: "weak_password" };
+  if (!isStrongPassword(password)) return { success: false, error: "weak_password" };
   if (password !== password2) return { success: false, error: "password_mismatch" };
   if (phone.length < 7) return { success: false, error: "invalid_phone" };
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return { success: false, error: "map_required" };

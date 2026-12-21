@@ -3,6 +3,7 @@
 import crypto from "crypto";
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
+import { isStrongPassword } from "@/lib/passwordPolicy";
 import { hashPassword } from "@/lib/auth";
 import { sendResetCode, isDeliveryConfigured } from "@/lib/notify";
 import { allowRateLimit, clientIp, rateKey } from "@/lib/loginGuard";
@@ -122,7 +123,7 @@ export async function resetPasswordWithCode(
   newPassword: string
 ): Promise<{ success: boolean; error?: string; role?: string }> {
   if (!isSystemRls()) return withSystemRls(() => resetPasswordWithCode(identifier, code, newPassword));
-  if (!newPassword || newPassword.length < 8 || newPassword.length > 200) return { success: false, error: "weak_password" };
+  if (!isStrongPassword(newPassword)) return { success: false, error: "weak_password" };
 
   const match = await findUserByIdentifier(identifier);
   if (!match) return { success: false, error: "invalid_code" };

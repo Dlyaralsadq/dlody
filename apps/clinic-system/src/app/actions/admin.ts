@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { isStrongPassword } from "@/lib/passwordPolicy";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { hashPassword } from "@/lib/auth";
 import { generateId } from "@/lib/utils";
@@ -88,6 +89,7 @@ export async function createDoctorWithAccount(data: {
   password: string;
 }) {
   const { username, password, email: rawEmail, ...doctorData } = data;
+  if (!isStrongPassword(password)) return { success: false, error: "weak_password" };
   const checkedEmail = await normalizeAccountEmail(rawEmail);
   if (checkedEmail.status === "error") return { success: false, error: checkedEmail.error };
   const email = checkedEmail.status === "ok" ? checkedEmail.email : null;
@@ -187,6 +189,7 @@ export async function createAccountForDoctor(doctorId: string, username: string,
   const doctor = await prisma.doctor.findUnique({ where: { id: doctorId }, include: { user: true } });
   if (!doctor) return { success: false, error: "doctor_not_found" };
   if (doctor.userId) return { success: false, error: "already_has_account" };
+  if (!isStrongPassword(password)) return { success: false, error: "weak_password" };
 
   if (!doctor.email) return { success: false, error: "email_required" };
   const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -217,6 +220,7 @@ export async function createAccountForDoctor(doctorId: string, username: string,
 export async function resetDoctorPassword(doctorId: string, newPassword: string) {
   const doctor = await prisma.doctor.findUnique({ where: { id: doctorId } });
   if (!doctor?.userId) return { success: false, error: "no_account" };
+  if (!isStrongPassword(newPassword)) return { success: false, error: "weak_password" };
 
   const hashedPwd = await hashPassword(newPassword);
   await prisma.user.update({ where: { id: doctor.userId }, data: { password: hashedPwd } });
@@ -271,6 +275,7 @@ export async function deleteDoctorAndAccount(doctorId: string) {
 }
 
 export async function createSecretaryAccount(doctorId: string, emailRaw: string, password: string, name: string) {
+  if (!isStrongPassword(password)) return { success: false, error: "weak_password" };
   const checked = await normalizeAccountEmail(emailRaw);
   if (checked.status === "error") return { success: false, error: checked.error };
   if (checked.status !== "ok") return { success: false, error: "email_required" };

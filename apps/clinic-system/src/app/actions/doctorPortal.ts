@@ -2,6 +2,7 @@
 
 import { withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
+import { isStrongPassword } from "@/lib/passwordPolicy";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { generateId } from "@/lib/utils";
 import { hashPassword, getAppSession } from "@/lib/auth";
@@ -39,7 +40,7 @@ export async function createSecretaryForDoctor(
 
   const secretaryName = data.name.trim();
   if (secretaryName.length < 2 || secretaryName.length > 80) return { success: false, error: "invalid_name" };
-  if (!data.password || data.password.length < 8 || data.password.length > 200) {
+  if (!isStrongPassword(data.password)) {
     return { success: false, error: "weak_password" };
   }
   const hashed = await hashPassword(data.password);

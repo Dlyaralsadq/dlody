@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import { User, Phone, Lock, Stethoscope, AlertCircle, Eye, EyeOff, MapPin } from "lucide-react";
 import { arabicToEnglish } from "@/lib/transliterate";
 import { beginDoctorApplication } from "@/app/actions/doctorLaunch";
+import { isStrongPassword, weakPasswordMessage } from "@/lib/passwordPolicy";
+import PasswordStrength from "@/components/account/PasswordStrength";
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
 
@@ -24,6 +26,7 @@ export default function DoctorRegisterForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPwd, setShowPwd] = useState(false);
+  const [pwdValue, setPwdValue] = useState("");
   const [nameAr, setNameAr] = useState("");
   const [nameEn, setNameEn] = useState("");
   const [showMap, setShowMap] = useState(true);
@@ -46,6 +49,11 @@ export default function DoctorRegisterForm({
     const fd = new FormData(form);
     const pwd = String(fd.get("password") ?? "");
     const pwd2 = String(fd.get("password2") ?? "");
+    if (!isStrongPassword(pwd)) {
+      setError(weakPasswordMessage(ar));
+      setLoading(false);
+      return;
+    }
     if (pwd !== pwd2) {
       setError(ar ? "كلمتا المرور غير متطابقتين" : "Passwords do not match");
       setLoading(false);
@@ -75,7 +83,7 @@ export default function DoctorRegisterForm({
       invalid_phone: { ar: "رقم هاتف غير صالح", en: "Invalid phone" },
       invalid_specialty: { ar: "التخصص غير صحيح", en: "Invalid specialty" },
       password_mismatch: { ar: "كلمتا المرور غير متطابقتين", en: "Passwords do not match" },
-      weak_password: { ar: "كلمة المرور 8 أحرف على الأقل", en: "Use at least 8 characters" },
+      weak_password: { ar: weakPasswordMessage(true), en: weakPasswordMessage(false) },
       name_required: { ar: "اكتب الاسم الثلاثي", en: "Enter your full name" },
       map_required: { ar: "حدّد موقع العيادة على الخريطة", en: "Place the clinic on the map" },
       national_id_required: { ar: "أرفق صورة الهوية الشخصية", en: "Attach the national ID" },
@@ -238,6 +246,7 @@ export default function DoctorRegisterForm({
           <div className="relative">
             <input
               name="password" required type={showPwd ? "text" : "password"}
+              value={pwdValue} onChange={(e) => setPwdValue(e.target.value)}
               minLength={8} autoComplete="new-password"
               placeholder="••••••••"
               className="w-full rounded-xl border border-white/10 bg-[#0c1121] ps-4 pe-9 py-2.5 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-indigo-500/50"
@@ -261,6 +270,7 @@ export default function DoctorRegisterForm({
           </div>
         </div>
       </div>
+      <PasswordStrength password={pwdValue} ar={ar} />
 
       {/* Submit */}
       <button

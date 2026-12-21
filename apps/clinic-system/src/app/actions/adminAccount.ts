@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { isStrongPassword, weakPasswordMessage } from "@/lib/passwordPolicy";
 import {
   requireAuth,
   verifyPassword,
@@ -68,8 +69,8 @@ export async function updateAdminAccount(input: {
   let passwordHash = user.password;
   const changingPassword = newPassword.length > 0 || confirmPassword.length > 0;
   if (changingPassword) {
-    if (newPassword.length < 8) {
-      return { success: false as const, error: ar ? "كلمة السر الجديدة 8 أحرف على الأقل" : "New password must be at least 8 characters" };
+    if (!isStrongPassword(newPassword)) {
+      return { success: false as const, error: weakPasswordMessage(ar) };
     }
     if (newPassword !== confirmPassword) {
       return { success: false as const, error: ar ? "تأكيد كلمة السر غير مطابق" : "Password confirmation does not match" };

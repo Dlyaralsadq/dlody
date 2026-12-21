@@ -5,6 +5,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Phone, Lock, Eye, EyeOff, ArrowRight, User2, Mail } from "lucide-react";
 import { registerPatientAction } from "@/app/actions/patientAuth";
+import { weakPasswordMessage } from "@/lib/passwordPolicy";
+import PasswordStrength from "@/components/account/PasswordStrength";
 
 export default function PatientRegisterForm({ locale }: { locale: string }) {
   const ar = locale === "ar";
@@ -12,6 +14,7 @@ export default function PatientRegisterForm({ locale }: { locale: string }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
+  const [pwdValue, setPwdValue] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -31,6 +34,7 @@ export default function PatientRegisterForm({ locale }: { locale: string }) {
         invalid_email: ar ? "بريد غير صالح" : "Invalid email",
         unreal_email: ar ? "هذا البريد غير حقيقي أو لا يستقبل الرسائل. استخدم بريدك الفعلي" : "This email is not a real inbox. Use an address that can receive mail",
         email_check_failed: ar ? "تعذر التحقق من نطاق البريد. حاول مرة أخرى" : "Could not check this email domain. Try again",
+        weak_password: weakPasswordMessage(ar),
         invalid_data: ar ? "تحقق من البيانات المدخلة" : "Please check your input",
       };
       setError(msgs[result.error ?? ""] ?? (ar ? "حدث خطأ" : "Something went wrong"));
@@ -110,13 +114,17 @@ export default function PatientRegisterForm({ locale }: { locale: string }) {
             type={showPwd ? "text" : "password"}
             required
             minLength={8}
+            autoComplete="new-password"
+            value={pwdValue}
+            onChange={(e) => setPwdValue(e.target.value)}
             className="form-input ps-10 pe-10"
-            placeholder={ar ? "8 أحرف على الأقل" : "Min 8 characters"}
+            placeholder="••••••••"
           />
           <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute inset-y-0 end-3 my-auto text-white/25 hover:text-white/60">
             {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
+        <PasswordStrength password={pwdValue} ar={ar} />
       </div>
 
       <button

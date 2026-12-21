@@ -9,6 +9,7 @@ import Input from "@/components/ui/Input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { updateAdminAccount } from "@/app/actions/adminAccount";
 import TotpPanel from "@/components/account/TotpPanel";
+import PasswordStrength from "@/components/account/PasswordStrength";
 
 export default function AdminAccountClient({
   locale,
@@ -156,6 +157,7 @@ export default function AdminAccountClient({
                 {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
+            {newPassword.length > 0 && <PasswordStrength password={newPassword} ar={ar} />}
 
             <Input
               label={ar ? "تأكيد كلمة السر الجديدة" : "Confirm new password"}

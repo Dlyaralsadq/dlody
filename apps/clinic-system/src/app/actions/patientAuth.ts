@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
+import { isStrongPassword } from "@/lib/passwordPolicy";
 import { hashPassword, login, setSessionCookie, getAppSession, getAuthenticatedRedirectPath, decodeSessionToken } from "@/lib/auth";
 import { makePendingUsername } from "@/lib/usernamePolicy";
 import { calcAge } from "@/lib/requirePatient";
@@ -111,7 +112,8 @@ export async function registerPatientAction(formData: FormData) {
   const email = checkedEmail.status === "ok" ? checkedEmail.email : null;
   if (!email) return { success: false, error: "email_required" };
 
-  if (!name || name.length > 80 || phone.length < 10 || phone.length > 15 || !password || password.length < 8 || password.length > 200) {
+  if (!isStrongPassword(password)) return { success: false, error: "weak_password" };
+  if (!name || name.length > 80 || phone.length < 10 || phone.length > 15) {
     return { success: false, error: "invalid_data" };
   }
 
