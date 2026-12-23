@@ -22,6 +22,9 @@ export type SiteTrafficStats = {
   visits: TrafficBucket;
   installs: TrafficBucket;
   otherDays: TrafficDay[];
+  today: string;
+  visitsByDay: Record<string, number>;
+  installsByDay: Record<string, number>;
 };
 
 function pad(n: number) {
@@ -93,35 +96,40 @@ export async function getSiteTrafficStats(): Promise<SiteTrafficStats> {
       SELECT app_site_traffic_stats(${month.start}, ${month.end}) AS stats
     `;
     const stats = rows[0]?.stats ?? {};
-    const visitsByDay = stats.visitsByDay ?? {};
-    const installsByDay = stats.installsByDay ?? {};
+    const visitsByDay: Record<string, number> = {};
+    const installsByDay: Record<string, number> = {};
+    for (const [k, v] of Object.entries(stats.visitsByDay ?? {})) visitsByDay[k] = Number(v);
+    for (const [k, v] of Object.entries(stats.installsByDay ?? {})) installsByDay[k] = Number(v);
     const otherDays: TrafficDay[] = [];
     for (let i = 2; i <= 30; i++) {
       const day = shiftDay(today, -i);
       otherDays.push({
         day,
-        visits: Number(visitsByDay[day] ?? 0),
-        installs: Number(installsByDay[day] ?? 0),
+        visits: visitsByDay[day] ?? 0,
+        installs: installsByDay[day] ?? 0,
       });
     }
 
     return {
+      today,
+      visitsByDay,
+      installsByDay,
       visits: {
-        today: Number(visitsByDay[today] ?? 0),
-        yesterday: Number(visitsByDay[yesterday] ?? 0),
+        today: visitsByDay[today] ?? 0,
+        yesterday: visitsByDay[yesterday] ?? 0,
         lastMonth: Number(stats.visitLastMonth ?? 0),
         total: Number(stats.visitTotal ?? 0),
       },
       installs: {
-        today: Number(installsByDay[today] ?? 0),
-        yesterday: Number(installsByDay[yesterday] ?? 0),
+        today: installsByDay[today] ?? 0,
+        yesterday: installsByDay[yesterday] ?? 0,
         lastMonth: Number(stats.installLastMonth ?? 0),
         total: Number(stats.installTotal ?? 0),
       },
       otherDays,
     };
   } catch {
-    return { visits: empty, installs: empty, otherDays: [] };
+    return { visits: empty, installs: empty, otherDays: [], today: baghdadDay(), visitsByDay: {}, installsByDay: {} };
   }
 }
 
