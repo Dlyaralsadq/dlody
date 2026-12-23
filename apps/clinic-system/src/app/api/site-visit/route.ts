@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withSystemRls } from "@iraq-clinic/database";
 import { readDeviceId, recordSiteVisit, VISITOR_COOKIE, visitorFromRequest } from "@/lib/siteTraffic";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  return withSystemRls(() => recordVisit(request));
+}
+
+async function recordVisit(request: NextRequest) {
   const deviceId = await readDeviceId(request);
   const { visitorId, created, bot } = await visitorFromRequest(deviceId);
   if (!bot) {

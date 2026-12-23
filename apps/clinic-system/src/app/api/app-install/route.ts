@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withSystemRls } from "@iraq-clinic/database";
 import { recordAppInstall, VISITOR_COOKIE, visitorFromRequest } from "@/lib/siteTraffic";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  return withSystemRls(() => recordInstall(request));
+}
+
+async function recordInstall(request: NextRequest) {
   let source: "pwa" | "native" = /TabibeeApp/i.test(request.headers.get("user-agent") ?? "") ? "native" : "pwa";
   let deviceId: string | null = null;
   try {

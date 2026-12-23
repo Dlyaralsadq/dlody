@@ -1,5 +1,4 @@
 import { cookies, headers } from "next/headers";
-import { withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 
 export const VISITOR_COOKIE = "tabibee_vid";
@@ -64,46 +63,34 @@ export function newVisitorId(): string {
   return crypto.randomUUID();
 }
 
-async function uniqueVisitors(from?: string, to?: string): Promise<number> {
-  const rows = await prisma.siteVisit.findMany({
-    where: from || to ? { day: { gte: from, lte: to } } : undefined,
-    distinct: ["visitorId"],
-    select: { visitorId: true },
-  });
-  return rows.length;
-}
-
-async function uniqueInstalls(from?: string, to?: string): Promise<number> {
-  return prisma.appInstall.count({
-    where: from || to ? { day: { gte: from, lte: to } } : undefined,
-  });
-}
-
 export async function recordSiteVisit(visitorId: string): Promise<void> {
   const day = baghdadDay();
-  await withSystemRls(async () => {
-    try {
-      await prisma.siteVisit.create({ data: { visitorId, day } });
-    } catch (error) {
-      if (!isUniqueConflict(error)) throw error;
-    }
-  });
+  // Plain INSERT: Prisma create uses RETURNING, and production cannot read the new row
+  // unless the request is already running as admin.
+  await prisma.$executeRaw`
+    INSERT INTO "SiteVisit" ("id", "visitorId", "day")
+    VALUES (${crypto.randomUUID()}, ${visitorId}, ${day})
+    ON CONFLICT ("visitorId", "day") DO NOTHING
+  `;
 }
 
 export async function recordAppInstall(visitorId: string, source: "pwa" | "native"): Promise<void> {
   const day = baghdadDay();
-  await withSystemRls(async () => {
-    try {
-      await prisma.appInstall.create({ data: { visitorId, source, day } });
-    } catch (error) {
-      if (!isUniqueConflict(error)) throw error;
-    }
-  });
+  await prisma.$executeRaw`
+    INSERT INTO "AppInstall" ("id", "visitorId", "source", "day")
+    VALUES (${crypto.randomUUID()}, ${visitorId}, ${source}, ${day})
+    ON CONFLICT ("visitorId") DO NOTHING
+  `;
 }
 
-function isUniqueConflict(error: unknown): boolean {
-  return Boolean(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002");
-}
+type TrafficSnapshot = {
+  visitTotal?: number;
+  visitLastMonth?: number;
+  installTotal?: number;
+  installLastMonth?: number;
+  visitsByDay?: Record<string, number>;
+  installsByDay?: Record<string, number>;
+};
 
 export async function getSiteTrafficStats(): Promise<SiteTrafficStats> {
   const today = baghdadDay();
@@ -112,39 +99,37 @@ export async function getSiteTrafficStats(): Promise<SiteTrafficStats> {
   const empty: TrafficBucket = { today: 0, yesterday: 0, lastMonth: 0, total: 0 };
 
   try {
-    return await withSystemRls(async () => {
-      const [visitToday, visitYesterday, visitLastMonth, visitTotal, installToday, installYesterday, installLastMonth, installTotal, visitDays, installDays] =
-        await Promise.all([
-          prisma.siteVisit.count({ where: { day: today } }),
-          prisma.siteVisit.count({ where: { day: yesterday } }),
-          uniqueVisitors(month.start, month.end),
-          uniqueVisitors(),
-          prisma.appInstall.count({ where: { day: today } }),
-          prisma.appInstall.count({ where: { day: yesterday } }),
-          uniqueInstalls(month.start, month.end),
-          uniqueInstalls(),
-          prisma.siteVisit.groupBy({ by: ["day"], _count: { _all: true } }),
-          prisma.appInstall.groupBy({ by: ["day"], _count: { _all: true } }),
-        ]);
+    const rows = await prisma.$queryRaw<Array<{ stats: TrafficSnapshot }>>`
+      SELECT app_site_traffic_stats(${month.start}, ${month.end}) AS stats
+    `;
+    const stats = rows[0]?.stats ?? {};
+    const visitsByDay = stats.visitsByDay ?? {};
+    const installsByDay = stats.installsByDay ?? {};
+    const otherDays: TrafficDay[] = [];
+    for (let i = 2; i <= 30; i++) {
+      const day = shiftDay(today, -i);
+      otherDays.push({
+        day,
+        visits: Number(visitsByDay[day] ?? 0),
+        installs: Number(installsByDay[day] ?? 0),
+      });
+    }
 
-      const visitsByDay = new Map(visitDays.map((row) => [row.day, row._count._all]));
-      const installsByDay = new Map(installDays.map((row) => [row.day, row._count._all]));
-      const otherDays: TrafficDay[] = [];
-      for (let i = 2; i <= 30; i++) {
-        const day = shiftDay(today, -i);
-        otherDays.push({
-          day,
-          visits: visitsByDay.get(day) ?? 0,
-          installs: installsByDay.get(day) ?? 0,
-        });
-      }
-
-      return {
-        visits: { today: visitToday, yesterday: visitYesterday, lastMonth: visitLastMonth, total: visitTotal },
-        installs: { today: installToday, yesterday: installYesterday, lastMonth: installLastMonth, total: installTotal },
-        otherDays,
-      };
-    });
+    return {
+      visits: {
+        today: Number(visitsByDay[today] ?? 0),
+        yesterday: Number(visitsByDay[yesterday] ?? 0),
+        lastMonth: Number(stats.visitLastMonth ?? 0),
+        total: Number(stats.visitTotal ?? 0),
+      },
+      installs: {
+        today: Number(installsByDay[today] ?? 0),
+        yesterday: Number(installsByDay[yesterday] ?? 0),
+        lastMonth: Number(stats.installLastMonth ?? 0),
+        total: Number(stats.installTotal ?? 0),
+      },
+      otherDays,
+    };
   } catch {
     return { visits: empty, installs: empty, otherDays: [] };
   }
