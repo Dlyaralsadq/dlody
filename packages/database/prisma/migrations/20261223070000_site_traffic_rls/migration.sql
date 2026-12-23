@@ -53,9 +53,36 @@ $$;
 
 REVOKE ALL ON FUNCTION app_site_traffic_stats(text, text) FROM PUBLIC;
 
+CREATE OR REPLACE FUNCTION app_record_site_visit(p_id text, p_visitor_id text, p_day text)
+RETURNS void
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  INSERT INTO "SiteVisit" ("id", "visitorId", "day")
+  VALUES (p_id, p_visitor_id, p_day)
+  ON CONFLICT ("visitorId", "day") DO NOTHING;
+$$;
+
+CREATE OR REPLACE FUNCTION app_record_app_install(p_id text, p_visitor_id text, p_source text, p_day text)
+RETURNS void
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  INSERT INTO "AppInstall" ("id", "visitorId", "source", "day")
+  VALUES (p_id, p_visitor_id, p_source, p_day)
+  ON CONFLICT ("visitorId") DO NOTHING;
+$$;
+
+REVOKE ALL ON FUNCTION app_record_site_visit(text, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app_record_app_install(text, text, text, text) FROM PUBLIC;
+
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'tabibee_app') THEN
     GRANT EXECUTE ON FUNCTION app_site_traffic_stats(text, text) TO tabibee_app;
+    GRANT EXECUTE ON FUNCTION app_record_site_visit(text, text, text) TO tabibee_app;
+    GRANT EXECUTE ON FUNCTION app_record_app_install(text, text, text, text) TO tabibee_app;
   END IF;
 END $$;

@@ -65,22 +65,12 @@ export function newVisitorId(): string {
 
 export async function recordSiteVisit(visitorId: string): Promise<void> {
   const day = baghdadDay();
-  // Plain INSERT: Prisma create uses RETURNING, and production cannot read the new row
-  // unless the request is already running as admin.
-  await prisma.$executeRaw`
-    INSERT INTO "SiteVisit" ("id", "visitorId", "day")
-    VALUES (${crypto.randomUUID()}, ${visitorId}, ${day})
-    ON CONFLICT ("visitorId", "day") DO NOTHING
-  `;
+  await prisma.$executeRaw`SELECT app_record_site_visit(${crypto.randomUUID()}, ${visitorId}, ${day})`;
 }
 
 export async function recordAppInstall(visitorId: string, source: "pwa" | "native"): Promise<void> {
   const day = baghdadDay();
-  await prisma.$executeRaw`
-    INSERT INTO "AppInstall" ("id", "visitorId", "source", "day")
-    VALUES (${crypto.randomUUID()}, ${visitorId}, ${source}, ${day})
-    ON CONFLICT ("visitorId") DO NOTHING
-  `;
+  await prisma.$executeRaw`SELECT app_record_app_install(${crypto.randomUUID()}, ${visitorId}, ${source}, ${day})`;
 }
 
 type TrafficSnapshot = {
