@@ -489,6 +489,31 @@ model AuthRateLimit {
   windowStart DateTime @default(now())
 }
 
+/// One row per visitor per Baghdad calendar day. Anyone who opens tabibee.com is counted once that day.
+model SiteVisit {
+  id        String   @id @default(cuid())
+  visitorId String
+  /// YYYY-MM-DD in Asia/Baghdad.
+  day       String
+  createdAt DateTime @default(now())
+
+  @@unique([visitorId, day])
+  @@index([day])
+}
+
+/// One row the first time a person installs the PWA or opens the native app.
+model AppInstall {
+  id        String   @id @default(cuid())
+  visitorId String   @unique
+  /// "pwa" or "native".
+  source    String
+  /// YYYY-MM-DD in Asia/Baghdad.
+  day       String
+  createdAt DateTime @default(now())
+
+  @@index([day])
+}
+
 /// One row each time a patient opens the platform. Repeats inside 30 minutes are not stored.
 model PlatformVisit {
   id        String   @id @default(cuid())

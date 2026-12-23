@@ -30,6 +30,9 @@ export async function getAdminStats() {
       countOrZero(prisma.platformVisit.count()),
     ]);
 
+  const { getSiteTrafficStats } = await import("@/lib/siteTraffic");
+  const traffic = await getSiteTrafficStats();
+
   return {
     totalDoctors,
     activeDoctors,
@@ -38,6 +41,8 @@ export async function getAdminStats() {
     doctorsWithAccounts,
     registeredPatients,
     platformVisits,
+    siteVisitsToday: traffic.visits.today,
+    appInstalls: traffic.installs.total,
   };
 }
 

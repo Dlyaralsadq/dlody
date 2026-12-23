@@ -7,7 +7,7 @@ import { weakPasswordMessage } from "@/lib/passwordPolicy";
 import PasswordStrength from "@/components/account/PasswordStrength";
 import {
   Stethoscope, ClipboardList, ShieldCheck, Plus, Key, Trash2,
-  CheckCircle, XCircle, AlertCircle, UserCheck, UserX, Activity, Banknote, Users, Eye
+  CheckCircle, XCircle, AlertCircle, UserCheck, UserX, Activity, Banknote, Users, Eye, Download
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
@@ -50,6 +50,8 @@ interface Stats {
   doctorsWithAccounts: number;
   registeredPatients: number;
   platformVisits: number;
+  siteVisitsToday: number;
+  appInstalls: number;
 }
 
 const dayOptions = [
@@ -267,6 +269,8 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
           { n: stats.doctorsWithAccounts, label: ar ? "لديهم حسابات"   : "With Accounts",    icon: ShieldCheck,  gradient: "linear-gradient(135deg,#06b6d4,#3b82f6)", glow: "rgba(6,182,212,.3)"   },
           { n: stats.registeredPatients,  label: ar ? "حسابات المرضى"   : "Patient accounts", icon: Users,        gradient: "linear-gradient(135deg,#8b5cf6,#d946ef)", glow: "rgba(139,92,246,.3)"  },
           { n: stats.platformVisits,      label: ar ? "زيارات المنصة"   : "Platform visits",  icon: Eye,          gradient: "linear-gradient(135deg,#0ea5e9,#6366f1)", glow: "rgba(14,165,233,.3)"  },
+          { n: stats.siteVisitsToday,     label: ar ? "أجهزة اليوم" : "Devices today", icon: Eye,     gradient: "linear-gradient(135deg,#0284c7,#0ea5e9)", glow: "rgba(2,132,199,.3)"   },
+          { n: stats.appInstalls,         label: ar ? "تحميلات التطبيق" : "App installs",     icon: Download,     gradient: "linear-gradient(135deg,#059669,#10b981)", glow: "rgba(5,150,105,.3)"   },
         ] as const).map(({ n, label, icon: Icon, gradient, glow }) => (
           <div key={label}
             className="relative overflow-hidden rounded-2xl p-5 flex flex-col gap-3"
@@ -284,6 +288,9 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
           </div>
         ))}
       </div>
+      <a href={`/${locale}/admin/visits`} className="block text-sm font-semibold text-sky-400 hover:text-sky-300">
+        {ar ? "عرض زيارات اليوم والبارحة وباقي الأيام والشهر الماضي" : "See today, yesterday, other days, and last month"}
+      </a>
 
       {/* Subscription prices — shown on the doctor subscribe page */}
       <div className="card-premium p-5">

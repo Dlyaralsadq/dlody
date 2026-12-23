@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import LocaleHtmlAttributes from "@/components/LocaleHtmlAttributes";
 import PWAInstaller from "./patient/PWAInstaller";
+import SiteTrafficTracker from "@/components/SiteTrafficTracker";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const ar = locale === "ar";
@@ -45,6 +46,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <LocaleHtmlAttributes locale={locale} />
       {children}
       <PWAInstaller locale={locale} />
+      <SiteTrafficTracker />
     </NextIntlClientProvider>
   );
 }
