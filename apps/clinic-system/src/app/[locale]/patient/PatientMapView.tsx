@@ -84,15 +84,21 @@ export default function PatientMapView({
   const [doctors, setDoctors] = useState(initialDoctors);
   const [selected, setSelected] = useState<DoctorPin | null>(null);
   const [locating, setLocating] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
   const selectedIdRef = useRef<string | null>(null);
   const markerKeyRef = useRef("");
+  const doctorsRef = useRef(doctors);
+  const overviewKeyRef = useRef("");
 
   useEffect(() => {
     selectedIdRef.current = selected?.id ?? null;
   }, [selected]);
 
+  doctorsRef.current = doctors;
+
   useEffect(() => {
     setDoctors(initialDoctors);
+    doctorsRef.current = initialDoctors;
   }, [initialDoctors]);
 
   // Auto-refresh doctor pins (only when at least one filter is active)
@@ -150,8 +156,26 @@ export default function PatientMapView({
       }
 
       mapRef.current = map;
+      const keepMarkersVisible = () => {
+        markersRef.current.forEach((marker) => {
+          const icon = marker.getElement?.() ?? marker._icon;
+          if (icon) {
+            icon.classList.remove("leaflet-zoom-hide");
+            icon.style.visibility = "visible";
+            icon.style.opacity = "1";
+          }
+          marker.update?.();
+        });
+      };
+      map.on("zoomend", keepMarkersVisible);
+      map.on("viewreset", keepMarkersVisible);
+      map.on("moveend", keepMarkersVisible);
       map.whenReady(() => {
-        if (!cancelled) renderMarkers(L, map);
+        if (cancelled) return;
+        map.invalidateSize();
+        renderMarkers(L, map);
+        keepMarkersVisible();
+        setMapReady(true);
       });
     })();
 
@@ -169,6 +193,7 @@ export default function PatientMapView({
       }
       tileLayersRef.current = [];
       leafletRef.current = null;
+      setMapReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
@@ -188,7 +213,7 @@ export default function PatientMapView({
 
   // Re-render markers only when a pin actually changed, so the refresh stays smooth.
   useEffect(() => {
-    if (!mapRef.current) return;
+    if (!mapReady || !mapRef.current) return;
     const key = doctors
       .map((d) => `${d.id}|${d.lat ?? ""}|${d.lng ?? ""}|${d.logoUrl ?? ""}|${d.specialtyIcon}|${d.hasActiveStory ? 1 : 0}`)
       .join(";");
@@ -199,11 +224,37 @@ export default function PatientMapView({
       renderMarkers(L, mapRef.current);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doctors]);
+  }, [doctors, mapReady]);
+
+  // Specialty alone shows every matching clinic on the Iraq map.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return;
+    if (!mapFilters?.specialty || mapFilters.gov) {
+      overviewKeyRef.current = "";
+      return;
+    }
+    const key = `${mapFilters.specialty}|${mapFilters.q ?? ""}`;
+    if (overviewKeyRef.current === key) return;
+    overviewKeyRef.current = key;
+    if (areaCircleRef.current) {
+      areaCircleRef.current.remove?.();
+      areaCircleRef.current = null;
+    }
+    map.setView(IRAQ_CENTER, IRAQ_ZOOM, { animate: true });
+    markersRef.current.forEach((marker) => marker.update?.());
+  }, [mapReady, doctors, mapFilters?.specialty, mapFilters?.gov, mapFilters?.q]);
 
   // Fly to focusArea and draw real GeoJSON boundary from Nominatim
   useEffect(() => {
-    if (!mapRef.current || !focusArea) return;
+    if (!mapReady || !mapRef.current) return;
+    if (!focusArea) {
+      if (areaCircleRef.current) {
+        areaCircleRef.current.remove?.();
+        areaCircleRef.current = null;
+      }
+      return;
+    }
     const map = mapRef.current;
     let cancelled = false;
 
@@ -277,16 +328,17 @@ export default function PatientMapView({
     fetchBoundary();
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusArea?.govId, focusArea?.districtId, focusArea?.searchQueries?.join("|"), focusArea?.matchNames?.join("|"), focusArea?.lat, focusArea?.lng, focusArea?.zoom]);
+  }, [mapReady, focusArea?.govId, focusArea?.districtId, focusArea?.searchQueries?.join("|"), focusArea?.matchNames?.join("|"), focusArea?.lat, focusArea?.lng, focusArea?.zoom]);
 
   function renderMarkers(L: any, map: any) {
-    markerKeyRef.current = doctors
+    const pins = doctorsRef.current;
+    markerKeyRef.current = pins
       .map((d) => `${d.id}|${d.lat ?? ""}|${d.lng ?? ""}|${d.logoUrl ?? ""}|${d.specialtyIcon}|${d.hasActiveStory ? 1 : 0}`)
       .join(";");
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
-    doctors.forEach((doc) => {
+    pins.forEach((doc) => {
       const lat = doc.lat ?? doc.govLat;
       const lng = doc.lng ?? doc.govLng;
       const exact = doc.lat !== null && doc.lng !== null;
@@ -334,6 +386,7 @@ export default function PatientMapView({
         map.panTo([lat, lng], { animate: true });
       });
       marker.addTo(map);
+      marker.update?.();
       markersRef.current.push(marker);
     });
   }
@@ -414,7 +467,7 @@ export default function PatientMapView({
   return (
     <div className="relative w-full h-full">
       {/* Map container */}
-      <div ref={containerRef} className="w-full h-full" />
+      <div ref={containerRef} className="w-full h-full" dir="ltr" />
 
       {/* ── No-filter hint overlay ── */}
       {!hasFilter && (
@@ -443,12 +496,12 @@ export default function PatientMapView({
             </div>
             <div>
               <p className="text-sm font-bold text-white mb-1">
-                {ar ? "اختر المحافظة والتخصص" : "Select governorate & specialty"}
+                {ar ? "اختر التخصص" : "Choose a specialty"}
               </p>
               <p className="text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,.45)" }}>
                 {ar
-                  ? "استخدم شريط الفلاتر أعلاه لتحديد المنطقة والتخصص وستظهر الأطباء على الخريطة"
-                  : "Use the filter bar above to pick a region and specialty — doctors will appear on the map"}
+                  ? "حدّد التخصص وستظهر مواقع كل أطباء هذا التخصص على خريطة العراق"
+                  : "Choose a specialty and every doctor of that specialty appears on the Iraq map"}
               </p>
             </div>
           </div>

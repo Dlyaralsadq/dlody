@@ -3,7 +3,7 @@ import path from "path";
 import fs from "fs";
 import { consumeArmed, currentRls, runWithDriverRole } from "./rls";
 
-const RLS_CLIENT = 2;
+const RLS_CLIENT = 3;
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -75,9 +75,10 @@ function attachRls(pool: {
     const live = await currentRls();
     const armed = consumeArmed();
     // Prisma can open the transaction connection outside the request context.
-    // Prefer the role that is still visible here, then the role armed by the caller.
-    if (live.role && live.role !== "public") return live;
+    // The role armed for this query wins: a cookie read here can otherwise
+    // replace a system listing role with the signed-in patient.
     if (armed && (armed.role !== "public" || armed.userId)) return armed;
+    if (live.role && live.role !== "public") return live;
     return live.userId ? live : (armed ?? live);
   }
 
@@ -130,9 +131,11 @@ function attachRls(pool: {
       if (isTxControl(text)) return run();
       const live = await currentRls();
       const role =
-        live.role && live.role !== "public"
-          ? live
-          : (client.__rlsCtx ?? live ?? { userId: "", role: "public" });
+        client.__rlsCtx && client.__rlsCtx.role !== "public"
+          ? client.__rlsCtx
+          : live.role && live.role !== "public"
+            ? live
+            : (client.__rlsCtx ?? live ?? { userId: "", role: "public" });
       client.__rlsCtx = role;
       if (!client.__rlsReady || client.__inTx) {
         await applyRole(orig, role);

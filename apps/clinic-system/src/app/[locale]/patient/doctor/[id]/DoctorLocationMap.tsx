@@ -86,6 +86,20 @@ export default function DoctorLocationMap({
       }
 
       mapRef.current = map;
+      const keepMarkerVisible = () => {
+        map.eachLayer((layer: any) => {
+          if (typeof layer.update === "function" && layer.getLatLng) {
+            const icon = layer.getElement?.() ?? layer._icon;
+            if (icon) {
+              icon.classList.remove("leaflet-zoom-hide");
+              icon.style.visibility = "visible";
+            }
+            layer.update();
+          }
+        });
+      };
+      map.on("zoomend", keepMarkerVisible);
+      map.on("viewreset", keepMarkerVisible);
     })();
 
     return () => {
@@ -124,6 +138,7 @@ export default function DoctorLocationMap({
       <div
         ref={containerRef}
         className="w-full rounded-2xl overflow-hidden border border-white/8"
+        dir="ltr"
         style={{ height: 240 }}
       />
     </div>

@@ -78,7 +78,7 @@ export default function FilterBar({
         <div className="flex items-center gap-1.5 px-3 py-1.5"
           style={{ borderBottom: "1px solid rgba(48,176,248,.15)", background: "rgba(48,176,248,.04)" }}>
           <span className="text-[10px] text-amber-300/80">
-            {ar ? "▲ اختر المحافظة والتخصص لعرض الأطباء على الخريطة" : "▲ Select a governorate & specialty to see doctors on the map"}
+            {ar ? "▲ اختر التخصص لعرض كل أطباء هذا التخصص على خريطة العراق" : "▲ Choose a specialty to see every doctor of that specialty on the Iraq map"}
           </span>
         </div>
       )}

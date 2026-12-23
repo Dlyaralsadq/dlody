@@ -30,7 +30,7 @@ export async function GET() {
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <style>
   html, body { margin:0; height:100%; background:#f2efe9; font-family: Tahoma, "Segoe UI", sans-serif; }
-  #map { position:absolute; inset:0; }
+  #map { position:absolute; inset:0; direction:ltr; }
   .bar {
     position:absolute; top:8px; right:8px; left:8px; z-index:500;
     display:flex; flex-direction:column; gap:6px;
@@ -192,6 +192,7 @@ function draw(pins) {
     marker.on("click", () => showSheet(pin));
     markers.push(marker);
   });
+  markers.forEach((marker) => marker.update && marker.update());
   document.getElementById("status").textContent = pins.length + " طبيب";
   if (params.get("lat") && params.get("lng")) {
     const only = pins.find((p) => String(p.lat) === params.get("lat"));
@@ -238,6 +239,11 @@ function boot() {
     return;
   }
   map = L.map("map", { zoomControl: false, attributionControl: true }).setView([33.3, 44.4], 6);
+  map.on("zoomend", () => markers.forEach((marker) => {
+    const icon = marker.getElement ? marker.getElement() : marker._icon;
+    if (icon) { icon.classList.remove("leaflet-zoom-hide"); icon.style.visibility = "visible"; }
+    if (marker.update) marker.update();
+  }));
   setTiles();
   fillSelects();
   focus();

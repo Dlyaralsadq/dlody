@@ -21,6 +21,7 @@ select option {
 .leaflet-container {
   background: #f2efe9 !important;
   font-family: "Cairo", "Inter", sans-serif;
+  direction: ltr;
 }
 .leaflet-container.map-style-satellite,
 .leaflet-container.map-style-hybrid {
@@ -31,9 +32,11 @@ select option {
 }
 .leaflet-tile {
   background: transparent;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 .leaflet-zoom-animated {
-  will-change: transform;
+  will-change: auto;
 }
 .leaflet-popup-content-wrapper {
   background: var(--bg-surface);
@@ -1233,16 +1236,13 @@ html[data-platform="desktop"] .force-desktop-flex { display: flex !important; }
   height: 100svh;
 }
 
-/* Leaflet map tile fix for iOS WebKit:
-   Force GPU compositing to prevent tile-painting glitch. */
-.leaflet-tile-pane {
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  will-change: transform;
+/* Leaflet owns pane transforms. Markers must stay painted after zoom. */
+.leaflet-marker-pane {
+  z-index: 600;
 }
-.leaflet-tile {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+  opacity: 1;
 }
 
 /* Ensure the Leaflet container gets a defined background even before tiles load. */

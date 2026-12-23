@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { IRAQ_GOVERNORATES } from "@/lib/iraq";
 import { unstable_cache } from "next/cache";
+import { withSystemRls } from "@iraq-clinic/database";
 import { BASIC_PLAN_FREE, currentPlan } from "@/lib/planPhase";
 
 // ─── Cache TTLs ────────────────────────────────────────────────────────────────
@@ -41,7 +42,7 @@ export async function getListedDoctors(filters?: {
 }
 
 const _getListedDoctorsCached = unstable_cache(
-  async (specialtyId: string, governorate: string, district: string, query: string) => {
+  async (specialtyId: string, governorate: string, district: string, query: string) => withSystemRls(async () => {
     // Build location filter
     let addressFilter: { clinicAddress: { contains: string } } | undefined;
     if (district && governorate) {
@@ -122,8 +123,8 @@ const _getListedDoctorsCached = unstable_cache(
 
     const priority = await getPriorityDoctorIds(doctors.map((d) => d.id));
     return sortByPriority(doctors, priority);
-  },
-  ["doctors-list"],
+  }),
+  ["doctors-list-v3"],
   { revalidate: TTL_DOCTORS, tags: ["doctors-list"] }
 );
 

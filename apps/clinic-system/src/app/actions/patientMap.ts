@@ -100,7 +100,7 @@ export async function fetchMapDoctorPins(filters: {
 
   return unstable_cache(
     () => buildMapPins({ specialty: sf, gov: gf, district: df, q: qf }),
-    ["map-pins", sf, gf, df, qf],
+    ["map-pins-v3", sf, gf, df, qf],
     { revalidate: 60, tags: ["doctors-list", "map-pins"] }
   )();
 }
