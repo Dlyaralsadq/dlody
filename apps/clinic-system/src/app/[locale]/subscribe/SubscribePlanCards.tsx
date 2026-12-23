@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CreditCard, Loader2, Send, Check } from "lucide-react";
 import { startSubscriptionCheckout, type CheckoutTier } from "@/app/actions/payments";
 import { requestPlanChange, type PlanRequest, type CheckoutPricing } from "@/app/actions/subscription";
+import { BASIC_PLAN_FREE } from "@/lib/planPhase";
 
 function formatUsd(amount: number) {
   return `$${amount.toLocaleString("en-US")}`;
@@ -101,9 +102,9 @@ export default function SubscribePlanCards({
             <p className="text-xs font-semibold text-amber-300">
               {ar ? "الحساب والخريطة والمنشورات" : "Account, map & posts"}
             </p>
-            <p className="mt-2 text-3xl font-black text-white" dir="ltr">$10</p>
+            <p className="mt-2 text-3xl font-black text-white" dir="ltr">{BASIC_PLAN_FREE ? (ar ? "مجاناً" : "Free") : "$10"}</p>
             <p className="mt-1 text-xs text-white/40">
-              {ar ? "لمدة شهر واحد" : "For 1 month"}
+              {BASIC_PLAN_FREE ? (ar ? "طوال الوقت" : "Always free") : (ar ? "لمدة شهر واحد" : "For 1 month")}
             </p>
           </div>
           {isDoctor && (
@@ -122,7 +123,9 @@ export default function SubscribePlanCards({
               ) : (
                 <Send size={14} />
               )}
-              {sentTier === "basic_monthly"
+              {BASIC_PLAN_FREE
+                ? (ar ? "مفعّلة مجاناً" : "Included free")
+                : sentTier === "basic_monthly"
                 ? ar ? "تم إرسال الطلب ✓" : "Request sent ✓"
                 : onlinePaymentEnabled
                   ? ar ? "اشترك وادفع الآن" : "Pay & subscribe"

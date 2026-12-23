@@ -13,7 +13,7 @@ import { doctorIntakeForUser, intakeBlocksAccess } from "@/lib/doctorLaunch";
 import { isWaylConfigured } from "@/lib/wayl";
 import SubscribePlanCards from "./SubscribePlanCards";
 import { prisma } from "@/lib/prisma";
-import { purchaseBlocked } from "@/lib/planPhase";
+import { BASIC_PLAN_FREE, purchaseBlocked } from "@/lib/planPhase";
 
 export default async function SubscribePage({
   params,
@@ -30,7 +30,7 @@ export default async function SubscribePage({
     redirect((await getAuthenticatedRedirectPath(session, locale)) ?? `/${locale}/verify-contact`);
   }
 
-  // The plan page opens only after the identity and license were accepted.
+  // The plan page opens only after the identity and syndicate card were accepted.
   if (session.role === "doctor" && intakeBlocksAccess(await doctorIntakeForUser(session.userId))) {
     redirect(`/${locale}/early-access`);
   }
@@ -42,7 +42,7 @@ export default async function SubscribePage({
     : null;
 
   const basicFeatures = [
-    { icon: Star,          text: ar ? "إنشاء حساب الطبيب وإضافة التخصص والترخيص" : "Create a doctor account with specialty and license" },
+    { icon: Star,          text: ar ? "إنشاء حساب الطبيب وإضافة التخصص وهوية النقابة" : "Create a doctor account with specialty and syndicate card" },
     { icon: MapPin,        text: ar ? "إضافة الشعار وموقع العيادة على الخريطة" : "Add your logo and clinic location on the map" },
     { icon: Heart,         text: ar ? "الظهور للمرضى واستقبال الحجوزات أونلاين" : "Appear to patients and receive online bookings" },
     { icon: ClipboardList, text: ar ? "نشر المنشورات والقصص لتعريف المرضى بعيادتك" : "Publish posts and stories so patients can find you" },
@@ -83,11 +83,11 @@ export default async function SubscribePage({
           <p className="text-white/50 text-sm mt-2 max-w-lg mx-auto leading-relaxed">
             {doctor
               ? (ar
-                ? `مرحباً ${doctor.nameAr}. حسابك ظاهر للمرضى، وإدارة العيادة الكاملة تتفعّل بعد الاشتراك.`
-                : `Welcome ${doctor.name}. Patients can already find you. Full clinic management unlocks after you subscribe.`)
+                ? `مرحباً ${doctor.nameAr}. الخطة الأساسية مجانية. الشهر الأول من إدارة العيادة الكاملة مجاني، وبعده يمكنك الاشتراك إن رغبت.`
+                : `Welcome ${doctor.name}. The basic plan is free. The first month of full clinic management is free, then you can subscribe if you want.`)
               : (ar
-                ? "الحساب المجاني يُظهرك للمرضى. الاشتراك يفتح أدوات تشغيل العيادة."
-                : "The free account lists you for patients. A subscription opens the tools that run the clinic.")}
+                ? "الخطة الأساسية مجانية وتُظهرك للمرضى. اشتراك العيادة الكامل يفتح أدوات تشغيل العيادة."
+                : "The free basic plan lists you for patients. The full clinic plan opens the tools that run the clinic.")}
           </p>
         </div>
 
@@ -105,7 +105,7 @@ export default async function SubscribePage({
           <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5">
             <div className="flex items-center gap-2 mb-4">
               <Star size={15} className="text-amber-400" />
-              <p className="text-sm font-bold text-amber-200">{ar ? "$10 — الخطة الأساسية" : "$10 — Basic plan"}</p>
+              <p className="text-sm font-bold text-amber-200">{BASIC_PLAN_FREE ? (ar ? "مجاناً — الخطة الأساسية" : "Free — Basic plan") : (ar ? "$10 — الخطة الأساسية" : "$10 — Basic plan")}</p>
             </div>
             <ul className="space-y-3">
               {basicFeatures.map(({ icon: Icon, text }) => (
@@ -143,8 +143,8 @@ export default async function SubscribePage({
           </p>
           <p className="text-xs text-white/40 leading-relaxed">
             {ar
-              ? "الخطة الأساسية ($10/شهر): تتيح إضافة الموقع والظهور للمرضى ونشر المنشورات والقصص. اشتراك العيادة الكامل يفتح لوحة الطبيب والاستقبال وإدارة المرضى."
-              : "Basic plan ($10/month): enables map location, patient visibility, and posts/stories. The full clinic plan unlocks the doctor dashboard, reception, and patient management."}
+              ? "الخطة الأساسية مجانية: تتيح إضافة الموقع والظهور للمرضى ونشر المنشورات والقصص. اشتراك العيادة الكامل يفتح لوحة الطبيب والاستقبال وإدارة المرضى، والشهر الأول منه مجاني."
+              : "The basic plan is free: map location, patient visibility, and posts/stories. The full clinic plan unlocks the doctor dashboard, reception, and patient management, and the first month is free."}
           </p>
         </div>
 

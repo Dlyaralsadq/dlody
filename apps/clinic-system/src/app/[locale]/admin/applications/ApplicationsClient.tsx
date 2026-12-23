@@ -75,7 +75,7 @@ export default function ApplicationsClient({
         <div>
           <h1 className="text-2xl font-black text-white">طلبات الأطباء</h1>
           <p className="mt-1 text-sm text-white/50">
-            {launched ? "المنصة مفتوحة للأطباء المقبولين." : "المنصة لم تُطلق بعد. القبول لا يفتح العيادة."}
+            {launched ? "بعد قبول الهوية تظهر عيادة الطبيب للمرضى." : "القبول لا يفتح العيادة بعد."}
           </p>
         </div>
         {!launched && (
@@ -119,19 +119,21 @@ export default function ApplicationsClient({
                 <td className="px-4 py-4">{STATUS[row.intakeStatus ?? ""] ?? row.intakeStatus}</td>
                 <td className="px-4 py-4">
                   <button type="button" className="text-sky-300" onClick={() => setOpenId(openId === row.id ? null : row.id)}>
-                    {openId === row.id ? "إخفاء" : "عرض الهوية والترخيص"}
+                    {openId === row.id ? "إخفاء" : "عرض الهوية وهوية النقابة"}
                   </button>
                   {openId === row.id && (
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       {[
                         ["national-id-front", "وجه الهوية"],
                         ["national-id-back", "ظهر الهوية"],
+                        ["syndicate-front", "وجه هوية النقابة"],
+                        ["syndicate-back", "ظهر هوية النقابة"],
                         ["license-front", "وجه الترخيص"],
                         ["license-back", "ظهر الترخيص"],
                       ].map(([kind, label]) => (
                         <a key={kind} className="block text-xs text-white/70" href={`/api/admin/credentials/${row.id}/${kind}`} target="_blank" rel="noreferrer">
                           <span className="mb-1 block underline">{label}</span>
-                          <img alt={label} className="max-h-48 w-full rounded-xl border border-white/10 object-contain" src={`/api/admin/credentials/${row.id}/${kind}`} />
+                          <img alt={label} className="max-h-48 w-full rounded-xl border border-white/10 object-contain" src={`/api/admin/credentials/${row.id}/${kind}`} onError={(event) => { event.currentTarget.style.display = "none"; }} />
                         </a>
                       ))}
                     </div>

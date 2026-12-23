@@ -10,6 +10,8 @@ export type CredentialKind =
   | "national-id-back"
   | "license-front"
   | "license-back"
+  | "syndicate-front"
+  | "syndicate-back"
   | "national-id"
   | "license";
 
@@ -18,6 +20,8 @@ const KINDS = new Set<CredentialKind>([
   "national-id-back",
   "license-front",
   "license-back",
+  "syndicate-front",
+  "syndicate-back",
   "national-id",
   "license",
 ]);
@@ -77,6 +81,8 @@ export async function deleteDoctorCredentials(doctorId: string): Promise<void> {
           credentialKey(doctorId, "national-id-back"),
           credentialKey(doctorId, "license-front"),
           credentialKey(doctorId, "license-back"),
+          credentialKey(doctorId, "syndicate-front"),
+          credentialKey(doctorId, "syndicate-back"),
           credentialKey(doctorId, "national-id"),
           credentialKey(doctorId, "license"),
         ],

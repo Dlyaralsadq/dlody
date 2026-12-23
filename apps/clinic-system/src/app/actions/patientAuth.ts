@@ -154,7 +154,7 @@ export async function registerPatientAction(formData: FormData) {
     await setSessionCookie(result.session, 60 * 60 * 24 * 30);
     revalidatePath(`/${locale}/patient`);
     const launched = await platformHasLaunched();
-    return { success: true, redirectTo: launched ? `/${locale}/patient/updates` : `/${locale}/launch-wait` };
+    return { success: true, redirectTo: launched ? `/${locale}/verify-contact?sent=email` : `/${locale}/launch-wait` };
   }
 
   return { success: false, error: "register_failed" };

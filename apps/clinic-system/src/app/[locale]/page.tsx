@@ -243,7 +243,9 @@ export default async function LocaleRootPage({
             <div className="welcome-stack welcome-copy">
               <div className="welcome-bento-card welcome-pill inline-flex items-center gap-2.5 rounded-full text-xs font-bold text-app-1">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                {ar ? "المنصة مفتوحة الآن" : "Now open"}
+                {ar
+                  ? "المنصة الطبية الرقمية المتكاملة في العراق · ١٨ محافظة"
+                  : "Iraq's Connected Digital Healthcare Ecosystem · 18 Governorates"}
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[3.85rem] font-black tracking-tight text-app-1 leading-[1.12]">
@@ -284,8 +286,8 @@ export default async function LocaleRootPage({
 
               <p className="text-base sm:text-lg text-app-2 max-w-2xl leading-8 font-medium">
                 {ar
-                  ? "خريطة الأطباء، الحجز الفوري، الطابور الذكي، والملف الطبي الرقمي. المنصة مفتوحة الآن للمرضى والأطباء."
-                  : "The doctor map, instant booking, the live queue, and the digital medical file. Tabibee is open now for patients and doctors."}
+                  ? "تجمع منصة طبيبي المرضى بأمهر الأطباء والعيادات المعتمدة في جميع محافظات العراق عبر خريطة تفاعلية دقيقة، حجز فوري، طابور انتظار ذكي، وملف طبي رقمي يصل إليك تلقائياً من كل طبيب تزوره."
+                  : "Tabibee connects patients with verified specialists across Iraq through a precision map, instant booking, live smart queue, and automatic per-doctor medical files."}
               </p>
 
               {/* Dual Primary & Secondary CTAs — Distinct Contrast */}
@@ -327,8 +329,8 @@ export default async function LocaleRootPage({
               >
                 {[
                   {
-                    value: ar ? "الآن" : "Now",
-                    label: ar ? "المنصة مفتوحة" : "Platform open",
+                    value: ar ? "+٢,٥٠٠" : "2,500+",
+                    label: ar ? "طبيب وعيادة" : "Doctors & Clinics",
                     dot: "#38bdf8",
                   },
                   {
@@ -337,9 +339,9 @@ export default async function LocaleRootPage({
                     dot: "#10b981",
                   },
                   {
-                    value: ar ? "الكل" : "All",
-                    label: ar ? "الخدمات متاحة" : "Services available",
-                    dot: "#30b0f8",
+                    value: ar ? "٢٤/٧" : "24/7",
+                    label: ar ? "حجز وتنبيهات فورية" : "Instant Booking",
+                    dot: "#f59e0b",
                   },
                 ].map(({ value, label, dot }) => (
                   <div key={label} className="flex flex-col">
@@ -422,8 +424,8 @@ export default async function LocaleRootPage({
             </h2>
             <p className="mt-4 text-sm sm:text-base text-app-2 leading-8">
               {ar
-                ? "كل هذه الأدوات متاحة الآن: للمريض تجربة حجز واضحة، وللطبيب إدارة عيادة كاملة."
-                : "All of these tools are available now: a clear booking experience for patients, and full clinic management for doctors."}
+                ? "صُممت كل أداة في طبيبي لتمنح المريض تجربة حجز ورعاية سلسة، وتمنح الطبيب إدارة عيادة ذكية وعالية الكفاءة."
+                : "Every detail is engineered to give patients effortless access to care and empower doctors with smart clinic tools."}
             </p>
           </div>
 
@@ -470,7 +472,7 @@ export default async function LocaleRootPage({
               {ar ? "ثلاث خطوات بسيطة وواضحة" : "Three Simple Steps"}
             </h2>
             <p className="mt-4 text-sm sm:text-base text-app-2 leading-8">
-              {ar ? "هكذا تعمل المنصة كاملة." : "This is how the full platform works."}
+              {ar ? "من اختيار البوابة حتى وصول الملف الطبي، بخطوات واضحة." : "From choosing a portal to receiving the medical file, in clear steps."}
             </p>
           </div>
 
@@ -516,8 +518,8 @@ export default async function LocaleRootPage({
               </h3>
               <p className="text-sm sm:text-base text-app-2 leading-8">
                 {ar
-                  ? "ستجد الطبيب الأنسب في محافظتك، وتحجز، وتحتفظ بملف طبي مستقل من كل طبيب تزوره."
-                  : "Find the right specialist, book a visit, and keep a medical file from every doctor you see."}
+                  ? "اعثر على الطبيب الأنسب في محافظتك واحتفظ بملف طبي مستقل من كل طبيب تزوره."
+                  : "Find the right specialist and maintain a live medical file for every doctor you visit."}
               </p>
               <ul className="welcome-stack" style={{ gap: "1.15rem" }}>
                 {[
@@ -586,8 +588,8 @@ export default async function LocaleRootPage({
               </h3>
               <p className="text-sm sm:text-base text-slate-300 leading-8">
                 {ar
-                  ? "سجّل عيادتك الآن. أكّد بريدك ثم ارفع الهوية والترخيص. بعد القبول تختار الباقة وتظهر عيادتك للمرضى."
-                  : "Register your clinic now. Confirm your email, then upload your ID and license. After approval you choose a plan and your clinic appears to patients."}
+                  ? "سجّل عيادتك، أكّد بريدك، ثم ارفع الهوية الموحدة وهوية النقابة. بعد القبول يظهر ملفك للمرضى، ولك شهر مجاني لإدارة العيادة الكاملة، والخطة الأساسية تبقى مجاناً."
+                  : "Register your clinic, confirm your email, then upload the unified ID and syndicate card. After approval patients can find you, the first month of full clinic management is free, and the basic plan stays free."}
               </p>
               <ul className="welcome-stack" style={{ gap: "1.15rem" }}>
                 {[
@@ -651,12 +653,12 @@ export default async function LocaleRootPage({
               : "Iraq's connected digital health platform · 18 governorates"}
           </p>
           <h2 className="text-2xl sm:text-3xl font-black text-app-1 mb-4">
-            {ar ? "المنصة مفتوحة الآن" : "The platform is open now"}
+            {ar ? "طبيبي — الرعاية الصحية أقرب إليك" : "Tabibee — Healthcare Closer to You"}
           </h2>
           <p className="text-sm sm:text-base text-app-2 leading-8 mb-10">
             {ar
-              ? "الخريطة والحجز والطابور والملف الطبي وإدارة العيادة. كلها متاحة الآن."
-              : "The map, booking, queue, medical file, and clinic tools are available now."}
+              ? "منصة طبية رقمية عراقية تربط المرضى بالأطباء والعيادات في جميع المحافظات بأعلى معايير الموثوقية والسهولة والأمان."
+              : "An Iraqi digital health platform connecting patients with verified doctors and clinics across every governorate."}
           </p>
           <div className="flex flex-col sm:flex-row gap-3.5 justify-center w-full sm:w-auto">
             <Link

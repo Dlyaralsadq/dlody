@@ -83,8 +83,8 @@ export default async function AdminMapPage({
             <h1 className="text-xl font-black text-app-1">{ar ? "خريطة الأطباء" : "Doctor map"}</h1>
             <p className="mt-1 text-sm text-app-2">
               {ar
-                ? "الأطباء المقبولة هويتهم يظهرون هنا. الأيام المجانية لا تُحتسب قبل الإطلاق."
-                : "Doctors with verified identity appear here. Free days are not counted before launch."}
+                ? "الأطباء المقبولة هويتهم يظهرون هنا."
+                : "Doctors with verified identity appear here."}
             </p>
           </div>
           <p className="rounded-2xl border border-sky-500/30 bg-sky-500/10 px-4 py-2 text-sm font-bold text-sky-300">

@@ -111,9 +111,11 @@ export default function ContactVerifyPanel({
         value={email}
         onValueChange={setEmail}
         verified={emailDone}
-        onVerified={() => {
+        onVerified={(redirectTo) => {
           setEmailDone(true);
-          if (refreshOnEmailVerified) router.refresh();
+          if (refreshOnEmailVerified) {
+            window.location.assign(redirectTo || `/${locale}/choose-username`);
+          }
         }}
         inputType="email"
         placeholder="name@gmail.com"
@@ -219,7 +221,7 @@ function VerifyBlock({
   value: string;
   onValueChange: (v: string) => void;
   verified: boolean;
-  onVerified: () => void;
+  onVerified: (redirectTo?: string) => void;
   inputType: "email" | "tel";
   placeholder: string;
   Icon: typeof Mail;
@@ -277,7 +279,9 @@ function VerifyBlock({
         return;
       }
       setStep("done");
-      onVerified();
+      onVerified(r.redirectTo);
+    } catch {
+      setError(ar ? "تعذر التأكيد. حاول مرة أخرى" : "Could not confirm. Try again");
     } finally {
       setLoading(false);
     }

@@ -450,26 +450,26 @@ export default function DoctorSettingsClient({
                         {ar ? "موقع العيادة على الخريطة" : "Clinic location on map"}
                       </p>
                       <p className="text-xs mt-0.5" style={{ color: "var(--text-3)" }}>
-                        {ar ? "يتطلب اشتراكاً لتفعيل هذه الميزة" : "Requires a subscription to enable this feature"}
+                        {ar ? "الخطة الأساسية المجانية تفعّل هذه الميزة" : "The free basic plan enables this feature"}
                       </p>
                     </div>
                     <span className="shrink-0 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      {ar ? "$10 — أساسي" : "$10 — Basic"}
+                      {ar ? "مجاناً — أساسي" : "Free — Basic"}
                     </span>
                   </div>
                   <div className="p-5 text-center">
                     <Lock size={28} className="text-amber-400/50 mx-auto mb-3" />
                     <p className="text-sm text-white/50 mb-4 leading-relaxed">
                       {ar
-                        ? "لإضافة موقع عيادتك على الخريطة والظهور للمرضى، يلزم الاشتراك في الخطة الأساسية بـ $10/شهر."
-                        : "To add your clinic location on the map and appear to patients, subscribe to the $10/month basic plan."}
+                        ? "الخطة الأساسية مجانية. بعد قبول هويتك يظهر موقع عيادتك على الخريطة للمرضى."
+                        : "The basic plan is free. After your identity is accepted, patients can find your clinic on the map."}
                     </p>
                     <a
                       href={`/${locale}/subscribe`}
                       className="inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold text-white transition"
                       style={{ background: "linear-gradient(135deg, #30b0f8, #1a94dc)", boxShadow: "0 4px 16px rgba(48,176,248,.3)" }}
                     >
-                      {ar ? "اشترك الآن — $10" : "Subscribe now — $10"}
+                      {ar ? "الخطة الأساسية مجانية" : "Basic plan is free"}
                     </a>
                   </div>
                 </div>

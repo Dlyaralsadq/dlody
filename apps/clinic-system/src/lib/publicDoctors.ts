@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { IRAQ_GOVERNORATES } from "@/lib/iraq";
 import { unstable_cache } from "next/cache";
-import { currentPlan } from "@/lib/planPhase";
+import { BASIC_PLAN_FREE, currentPlan } from "@/lib/planPhase";
 
 // ─── Cache TTLs ────────────────────────────────────────────────────────────────
 const TTL_SPECIALTIES = 3600;   // 1 hour  — changes only when admin edits a specialty
@@ -53,26 +53,35 @@ const _getListedDoctorsCached = unstable_cache(
       if (gov) addressFilter = { clinicAddress: { contains: gov.ar } };
     }
 
-    // Only show doctors with an active subscription (any paid plan incl. $10 basic)
-    const activeSubs = await prisma.doctorSubscription.findMany({
-      where: { expiresAt: { gt: new Date() } },
-      select: { doctorId: true },
-    });
+    // While the basic plan is free, every live clinic stays on the map.
+    const activeSubs = BASIC_PLAN_FREE
+      ? []
+      : await prisma.doctorSubscription.findMany({
+          where: { expiresAt: { gt: new Date() } },
+          select: { doctorId: true },
+        });
     const subscribedIds = activeSubs.map((s) => s.doctorId);
 
     const doctors = await prisma.doctor.findMany({
       where: {
         AND: [
           {
-            OR: [
-              {
-                isActive: true,
-                id: { in: subscribedIds },
-                OR: [{ intakeStatus: null }, { intakeStatus: "live" }],
-              },
-              // Verified before launch: visible on the map, with no free days counted yet.
-              { intakeStatus: "approved" },
-            ],
+            OR: BASIC_PLAN_FREE
+              ? [
+                  {
+                    isActive: true,
+                    OR: [{ intakeStatus: null }, { intakeStatus: "live" }],
+                  },
+                  { intakeStatus: "approved" },
+                ]
+              : [
+                  {
+                    isActive: true,
+                    id: { in: subscribedIds },
+                    OR: [{ intakeStatus: null }, { intakeStatus: "live" }],
+                  },
+                  { intakeStatus: "approved" },
+                ],
           },
           ...(specialtyId ? [{ specialtyId }] : []),
           ...(addressFilter ? [addressFilter] : []),
@@ -155,6 +164,7 @@ export const getPublicDoctorById = unstable_cache(
  */
 export const hasActiveSubscription = unstable_cache(
   async (doctorId: string): Promise<boolean> => {
+    if (BASIC_PLAN_FREE) return true;
     const sub = await prisma.doctorSubscription.findFirst({
       where: { doctorId, expiresAt: { gt: new Date() } },
       select: { id: true },
@@ -172,7 +182,7 @@ export const getActivePlan = unstable_cache(
       where: { doctorId, expiresAt: { gt: new Date() } },
       select: { plan: true, expiresAt: true },
     });
-    if (!sub) return null;
+    if (!sub) return BASIC_PLAN_FREE ? "basic" : null;
     return currentPlan(sub.plan, sub.expiresAt);
   },
   ["activePlan"],

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { requestPlanChange, type PlanRequest, type CheckoutPricing } from "@/app/actions/subscription";
 import { startSubscriptionCheckout, verifyReturnedOrder, type CheckoutTier } from "@/app/actions/payments";
+import { BASIC_PLAN_FREE, isOpenEndedBasic } from "@/lib/planPhase";
 
 type Plan = "basic" | "full" | null;
 
@@ -183,14 +184,19 @@ export default function SubscriptionManager({
             <p className="text-[11px] font-medium" style={{ color: "var(--text-3)" }}>{ar ? "خطتك الحالية" : "Current plan"}</p>
             <p className="text-lg font-black mt-0.5" style={{ color: "var(--text-1)" }}>
               {planName}
-              {plan === "basic" && <span className="ms-2 text-sm font-bold" style={{ color: `rgb(${accent})` }}>$10</span>}
+              {plan === "basic" && <span className="ms-2 text-sm font-bold" style={{ color: `rgb(${accent})` }}>{BASIC_PLAN_FREE ? (ar ? "مجاناً" : "Free") : "$10"}</span>}
             </p>
-            {expiry && (
+            {expiry && !(plan === "basic" && isOpenEndedBasic(expiry)) && (
               <p className="mt-1 flex items-center gap-1.5 text-xs" style={{ color: "var(--text-3)" }}>
                 <CalendarClock size={12} />
                 {active
                   ? (ar ? `ينتهي ${expiry.toLocaleDateString("ar-IQ")} — متبقي ${daysLeft} يوم` : `Expires ${expiry.toLocaleDateString("en-GB")} — ${daysLeft} days left`)
                   : (ar ? `انتهى في ${expiry.toLocaleDateString("ar-IQ")}` : `Expired on ${expiry.toLocaleDateString("en-GB")}`)}
+              </p>
+            )}
+            {plan === "basic" && expiry && isOpenEndedBasic(expiry) && (
+              <p className="mt-1 text-xs" style={{ color: "var(--text-3)" }}>
+                {ar ? "الخطة الأساسية مجانية" : "The basic plan is free"}
               </p>
             )}
           </div>
@@ -234,15 +240,15 @@ export default function SubscriptionManager({
             </span>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-3">
+          <div className={`grid gap-2.5 ${BASIC_PLAN_FREE ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
             {([
-              {
+              ...(BASIC_PLAN_FREE ? [] : [{
                 tier: "basic_monthly" as const,
                 title: ar ? "الخطة الأساسية" : "Basic plan",
                 price: "$10",
                 sub: ar ? "شهر واحد — خريطة ومنشورات" : "1 month — map & posts",
                 accentCss: "245,158,11",
-              },
+              }]),
               {
                 tier: "full_monthly" as const,
                 title: ar ? "الكاملة — شهري" : "Full — Monthly",
@@ -324,7 +330,7 @@ export default function SubscriptionManager({
         )}
 
         <div className="grid gap-2.5 sm:grid-cols-2">
-          {plan && (
+          {plan && !(BASIC_PLAN_FREE && plan === "basic") && (
             <button type="button" onClick={() => setConfirm(plan === "basic" ? "renew_basic" : "renew_full")}
               className="flex items-center gap-3 rounded-2xl p-4 text-start transition hover:bg-white/5"
               style={{ border: "1px solid var(--border)", background: "var(--bg-card)" }}>
@@ -339,7 +345,7 @@ export default function SubscriptionManager({
               </span>
             </button>
           )}
-          {plan === "full" && (
+          {plan === "full" && !BASIC_PLAN_FREE && (
             <button type="button" onClick={() => setConfirm("downgrade_basic")}
               className="flex items-center gap-3 rounded-2xl p-4 text-start transition hover:bg-white/5"
               style={{ border: "1px solid var(--border)", background: "var(--bg-card)" }}>
@@ -350,7 +356,7 @@ export default function SubscriptionManager({
               </span>
             </button>
           )}
-          {!plan && (
+          {!plan && !BASIC_PLAN_FREE && (
             <button type="button" onClick={() => setConfirm("renew_basic")}
               className="flex items-center gap-3 rounded-2xl p-4 text-start transition hover:bg-white/5"
               style={{ border: "1px solid rgba(48,176,248,.3)", background: "rgba(48,176,248,.06)" }}>

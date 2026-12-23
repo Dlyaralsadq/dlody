@@ -10,7 +10,7 @@ import { hashPassword, getSession, createSession, setSessionCookie } from "@/lib
 import { normalizeAccountEmail } from "@/lib/realEmail";
 import { makePendingUsername } from "@/lib/usernamePolicy";
 import { deleteDoctorCredentials, saveDoctorCredential } from "@/lib/doctorCredentials";
-import { activateLaunchDoctor, appliedAfterLaunch, notifyDoctorLaunched, openVerifiedDoctor, platformHasLaunched, requestIdentityEmail } from "@/lib/doctorLaunch";
+import { activateLaunchDoctor, notifyDoctorLaunched, openVerifiedDoctor, platformHasLaunched, requestIdentityEmail } from "@/lib/doctorLaunch";
 
 const INTAKE_COOKIE = "tb_doctor_intake";
 
@@ -193,12 +193,12 @@ export async function submitDoctorIdentity(formData: FormData): Promise<{
 
   const nationalIdFront = formData.get("nationalIdFront");
   const nationalIdBack = formData.get("nationalIdBack");
-  const licenseFront = formData.get("licenseFront");
-  const licenseBack = formData.get("licenseBack");
+  const syndicateFront = formData.get("syndicateFront");
+  const syndicateBack = formData.get("syndicateBack");
   if (!(nationalIdFront instanceof File) || nationalIdFront.size <= 0) return { success: false, error: "national_id_front_required" };
   if (!(nationalIdBack instanceof File) || nationalIdBack.size <= 0) return { success: false, error: "national_id_back_required" };
-  if (!(licenseFront instanceof File) || licenseFront.size <= 0) return { success: false, error: "license_front_required" };
-  if (!(licenseBack instanceof File) || licenseBack.size <= 0) return { success: false, error: "license_back_required" };
+  if (!(syndicateFront instanceof File) || syndicateFront.size <= 0) return { success: false, error: "syndicate_front_required" };
+  if (!(syndicateBack instanceof File) || syndicateBack.size <= 0) return { success: false, error: "syndicate_back_required" };
 
   const doctor = await prisma.doctor.findUnique({
     where: { id: doctorId },
@@ -209,8 +209,8 @@ export async function submitDoctorIdentity(formData: FormData): Promise<{
   try {
     await saveDoctorCredential(doctorId, "national-id-front", nationalIdFront);
     await saveDoctorCredential(doctorId, "national-id-back", nationalIdBack);
-    await saveDoctorCredential(doctorId, "license-front", licenseFront);
-    await saveDoctorCredential(doctorId, "license-back", licenseBack);
+    await saveDoctorCredential(doctorId, "syndicate-front", syndicateFront);
+    await saveDoctorCredential(doctorId, "syndicate-back", syndicateBack);
   } catch (err) {
     await deleteDoctorCredentials(doctorId);
     const code = err instanceof Error && (err.message === "file_type" || err.message === "file_size") ? err.message : "file_failed";
@@ -267,10 +267,7 @@ export async function reviewDoctorApplication(
     where: { id: doctorId },
     data: { intakeStatus: "approved" },
   });
-  // Applied after launch: no free days. Identity proven, so only the plan page opens.
-  const result = (await appliedAfterLaunch(doctorId))
-    ? await openVerifiedDoctor(doctorId)
-    : await activateLaunchDoctor(doctorId, new Date());
+  const result = await openVerifiedDoctor(doctorId);
   revalidatePath("/[locale]/admin/applications", "page");
   return { success: true, mailed: result === "mailed", error: result === "mail_failed" ? "mail_failed" : undefined };
 }

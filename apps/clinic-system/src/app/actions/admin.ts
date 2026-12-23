@@ -9,6 +9,7 @@ import { generateId } from "@/lib/utils";
 import { normalizeAccountEmail } from "@/lib/realEmail";
 import { makePendingUsername } from "@/lib/usernamePolicy";
 import { deliverEmailCode } from "@/app/actions/contactVerification";
+import { BASIC_PLAN_FREE, basicFreeUntil, stackFull } from "@/lib/planPhase";
 
 async function countOrZero(query: Promise<number>) {
   try {
@@ -322,13 +323,24 @@ export async function activateDoctorSubscription(
   await assertAdmin();
   await recordManualPayment(doctorId, plan, months, paidUsd);
   const now = new Date();
-  const expiresAt = new Date(now);
+  const existing = await prisma.doctorSubscription.findUnique({
+    where: { doctorId },
+    select: { plan: true, expiresAt: true },
+  });
+  let nextPlan: string = plan;
+  let expiresAt = new Date(now);
   expiresAt.setMonth(expiresAt.getMonth() + months);
+  if (plan === "full") {
+    ({ plan: nextPlan, expiresAt } = stackFull(existing, months, now));
+  } else if (BASIC_PLAN_FREE) {
+    nextPlan = "basic";
+    expiresAt = basicFreeUntil();
+  }
 
   await prisma.doctorSubscription.upsert({
     where: { doctorId },
-    update: { expiresAt, plan, notified: false },
-    create: { doctorId, expiresAt, plan, notified: false },
+    update: { expiresAt, plan: nextPlan, notified: false },
+    create: { doctorId, expiresAt, plan: nextPlan, notified: false },
   });
 
   // Also make sure doctor is active

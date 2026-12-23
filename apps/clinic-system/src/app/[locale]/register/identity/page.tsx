@@ -42,8 +42,8 @@ export default async function IdentityPage({
       title={ar ? "التحقق من الهوية" : "Identity verification"}
       subtitle={
         ar
-          ? "بعد تأكيد البريد، ارفع الهوية الموحدة والترخيص."
-          : "After confirming your email, upload the unified ID and license."
+          ? "بعد تأكيد البريد، ارفع الهوية الموحدة وهوية النقابة."
+          : "After confirming your email, upload the unified ID and syndicate card."
       }
       backHref={`/${locale}`}
       backLabel={ar ? "العودة للرئيسية" : "Back to home"}

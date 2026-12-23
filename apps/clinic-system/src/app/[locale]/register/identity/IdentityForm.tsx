@@ -37,7 +37,7 @@ function WaitNotes({ ar }: { ar: boolean }) {
   return (
     <div className="space-y-2 text-sm leading-7 text-white/75">
       <p>{ar ? "يجب الانتظار إلى أن يتم التحقق من الهوية." : "Please wait until the identity check is finished."}</p>
-      <p>{ar ? "بعد قبول الهوية والترخيص تفتح لك صفحة اختيار الباقة." : "Once the ID and license are accepted, the plan page opens."}</p>
+      <p>{ar ? "بعد قبول الهوية الموحدة وهوية النقابة تظهر عيادتك للمرضى." : "Once the unified ID and syndicate card are accepted, your clinic appears to patients."}</p>
     </div>
   );
 }
@@ -69,8 +69,8 @@ export default function IdentityForm({
       email_unverified: ar ? "أكّد بريدك أولاً ثم ارفع الهوية." : "Confirm your email first, then upload the ID.",
       national_id_front_required: ar ? "ارفع وجه الهوية الموحدة" : "Upload the front of the ID",
       national_id_back_required: ar ? "ارفع ظهر الهوية الموحدة" : "Upload the back of the ID",
-      license_front_required: ar ? "ارفع وجه الترخيص" : "Upload the front of the license",
-      license_back_required: ar ? "ارفع ظهر الترخيص" : "Upload the back of the license",
+      syndicate_front_required: ar ? "ارفع وجه هوية النقابة" : "Upload the front of the syndicate card",
+      syndicate_back_required: ar ? "ارفع ظهر هوية النقابة" : "Upload the back of the syndicate card",
       file_type: ar ? "الملف يجب أن يكون صورة أو PDF" : "Use an image or PDF",
       file_size: ar ? "حجم الملف أكبر من 8 ميغابايت" : "File is larger than 8 MB",
       file_failed: ar ? "تعذر حفظ الوثائق. حاول مرة أخرى" : "Could not store the documents. Try again",
@@ -109,9 +109,9 @@ export default function IdentityForm({
         <UploadButton name="nationalIdBack" label={ar ? "رفع ظهر الهوية" : "Upload the back of the ID"} ar={ar} />
       </fieldset>
       <fieldset className="space-y-3">
-        <legend className="mb-2 text-sm font-bold text-white">{ar ? "الترخيص" : "License"}</legend>
-        <UploadButton name="licenseFront" label={ar ? "رفع وجه الترخيص" : "Upload the front of the license"} ar={ar} />
-        <UploadButton name="licenseBack" label={ar ? "رفع ظهر الترخيص" : "Upload the back of the license"} ar={ar} />
+        <legend className="mb-2 text-sm font-bold text-white">{ar ? "هوية النقابة" : "Syndicate card"}</legend>
+        <UploadButton name="syndicateFront" label={ar ? "رفع وجه هوية النقابة" : "Upload the front of the syndicate card"} ar={ar} />
+        <UploadButton name="syndicateBack" label={ar ? "رفع ظهر هوية النقابة" : "Upload the back of the syndicate card"} ar={ar} />
       </fieldset>
       <button type="submit" disabled={loading} className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-sky-500 py-3.5 text-sm font-bold text-white disabled:opacity-50">
         {loading

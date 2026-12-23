@@ -33,8 +33,8 @@ export default async function RegisterPage({
       title={ar ? "مكان عيادتك" : "Your clinic"}
       subtitle={
         ar
-          ? "أضف موقع العيادة وبياناتك، ثم أكّد بريدك وارفع الهوية والترخيص."
-          : "Add your clinic details, confirm your email, then upload your ID and license."
+          ? "أضف موقع العيادة وبياناتك، ثم أكّد بريدك وارفع الهوية الموحدة وهوية النقابة."
+          : "Add your clinic details, confirm your email, then upload the unified ID and syndicate card."
       }
       backHref={`/${locale}`}
       backLabel={ar ? "العودة للرئيسية" : "Back to home"}

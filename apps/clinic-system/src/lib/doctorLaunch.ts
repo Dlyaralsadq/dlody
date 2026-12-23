@@ -3,8 +3,10 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAppBaseUrl } from "@/lib/wayl";
 import { sendTransactionalEmail } from "@/lib/notify";
+import { BASIC_PLAN_FREE, basicFreeUntil, currentPlan, FIRST_FULL_MONTH_DAYS as PLAN_FIRST_FULL_MONTH_DAYS, fullEndsAt } from "@/lib/planPhase";
 
 export const LAUNCH_FREE_DAYS = 90;
+export const FIRST_FULL_MONTH_DAYS = 30;
 
 const CLOSED = new Set(["awaiting_identity", "pending_review", "approved", "rejected"]);
 
@@ -44,7 +46,7 @@ function launchHtml(name: string, loginUrl: string): string {
     <p style="margin:0 0 8px;font-size:13px;letter-spacing:.08em;color:#0284c7">طبيبي</p>
     <h1 style="margin:0 0 12px;font-size:22px">عيادتك ظهرت على الخريطة</h1>
     <p style="margin:0 0 12px;line-height:1.7">د. ${escapeHtml(name)}،</p>
-    <p style="margin:0 0 12px;line-height:1.7">انطلقت المنصة. لك شهر مجاني لإدارة العيادة كاملة، ثم تبقى عيادتك على الخريطة مع المنشورات والقصص مجاناً حتى تكتمل ${LAUNCH_FREE_DAYS} يوماً. بعدها يُطلب منك التجديد والدفع.</p>
+    <p style="margin:0 0 12px;line-height:1.7">عيادتك ظاهرة للمرضى. لك شهر مجاني لإدارة العيادة كاملة، والخطة الأساسية للخريطة والمنشورات مجانية.</p>
     <p style="margin:0 0 20px;line-height:1.7">ادخل بالبريد وكلمة المرور اللذين اخترتهما عند التسجيل.</p>
     <a href="${loginUrl}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;padding:12px 18px;font-weight:700">دخول العيادة</a>
     <p style="margin:24px 0 0;font-size:12px;color:#64748b">tabibee.com</p>
@@ -86,8 +88,8 @@ function verifiedHtml(name: string, subscribeUrl: string): string {
     <p style="margin:0 0 8px;font-size:13px;letter-spacing:.08em;color:#0284c7">طبيبي</p>
     <h1 style="margin:0 0 12px;font-size:22px">تم التحقق من هويتك</h1>
     <p style="margin:0 0 12px;line-height:1.7">د. ${escapeHtml(name)}،</p>
-    <p style="margin:0 0 20px;line-height:1.7">قبلنا هويتك وترخيصك. ادخل واختر الباقة المناسبة لتفعيل عيادتك وظهورها للمرضى.</p>
-    <a href="${subscribeUrl}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;padding:12px 18px;font-weight:700">اختيار الباقة</a>
+    <p style="margin:0 0 20px;line-height:1.7">قبلنا هويتك وهوية النقابة. لك شهر مجاني لإدارة العيادة كاملة، والخطة الأساسية تبقى مجاناً بعدها.</p>
+    <a href="${subscribeUrl}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;padding:12px 18px;font-weight:700">دخول العيادة</a>
     <p style="margin:24px 0 0;font-size:12px;color:#64748b">tabibee.com</p>
   </div>
 </div>`;
@@ -104,13 +106,13 @@ export async function requestIdentityEmail(doctorId: string): Promise<boolean> {
   const html = `<div dir="rtl" style="font-family:Segoe UI,Tahoma,sans-serif;background:#f4f7fb;padding:32px 16px;color:#0f172a">
   <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:32px">
     <p style="margin:0 0 8px;font-size:13px;letter-spacing:.08em;color:#0284c7">طبيبي</p>
-    <h1 style="margin:0 0 12px;font-size:22px">أُطلق تطبيق طبيبي</h1>
+    <h1 style="margin:0 0 12px;font-size:22px">أكمل التحقق من هويتك</h1>
     <p style="margin:0 0 12px;line-height:1.7">د. ${escapeHtml(doctor.nameAr)}،</p>
-    <p style="margin:0 0 20px;line-height:1.7">سجّل الدخول وارفع صورة الهوية والترخيص. بعد قبولها تفتح لك صفحة اختيار الباقة.</p>
-    <a href="${url}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;padding:12px 18px;font-weight:700">رفع الهوية والترخيص</a>
+    <p style="margin:0 0 20px;line-height:1.7">سجّل الدخول وارفع صورة الهوية الموحدة وهوية النقابة. بعد قبولها تظهر عيادتك للمرضى.</p>
+    <a href="${url}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;padding:12px 18px;font-weight:700">رفع الهوية وهوية النقابة</a>
   </div>
 </div>`;
-  return sendTransactionalEmail(doctor.email, "ارفع هويتك وترخيصك في طبيبي", html);
+  return sendTransactionalEmail(doctor.email, "ارفع هويتك وهوية النقابة في طبيبي", html);
 }
 
 /** True when this doctor applied after the platform opened (no pre-launch free days). */
@@ -123,9 +125,77 @@ export async function appliedAfterLaunch(doctorId: string): Promise<boolean> {
   return doctor.createdAt.getTime() > settings.doctorLaunchAt.getTime();
 }
 
+function remainingFullEnd(plan: string, expiresAt: Date, now: Date): number | null {
+  if (expiresAt.getTime() <= now.getTime()) return null;
+  if (currentPlan(plan, expiresAt, now) !== "full") return null;
+  return fullEndsAt(plan, expiresAt) ?? expiresAt.getTime();
+}
+
+/** Keep map/posts open with no end date, without cutting remaining full-clinic days. */
+export async function keepFreeBasic(doctorId: string, now: Date = new Date()): Promise<void> {
+  if (!BASIC_PLAN_FREE) return;
+  const until = basicFreeUntil();
+  const existing = await prisma.doctorSubscription.findUnique({
+    where: { doctorId },
+    select: { plan: true, expiresAt: true },
+  });
+  const fullEnd = existing ? remainingFullEnd(existing.plan, existing.expiresAt, now) : null;
+  const plan = fullEnd ? `fx:${fullEnd}` : "basic";
+  await prisma.doctorSubscription.upsert({
+    where: { doctorId },
+    update: { expiresAt: until, plan, notified: false },
+    create: { doctorId, expiresAt: until, plan: "basic", notified: false },
+  });
+  revalidateTag("subscriptions", "default");
+}
+
+/** First month of the full clinic, then free basic map/posts with no end date. */
+export async function grantWelcomePlan(doctorId: string, from: Date): Promise<void> {
+  const welcomeEnd = from.getTime() + PLAN_FIRST_FULL_MONTH_DAYS * 24 * 60 * 60 * 1000;
+  const existing = await prisma.doctorSubscription.findUnique({
+    where: { doctorId },
+    select: { plan: true, expiresAt: true },
+  });
+  const keptFull = existing ? remainingFullEnd(existing.plan, existing.expiresAt, from) : null;
+  const fullEnd = Math.max(welcomeEnd, keptFull ?? 0);
+  const expiresAt = basicFreeUntil();
+  const plan = `fx:${fullEnd}`;
+  await prisma.doctorSubscription.upsert({
+    where: { doctorId },
+    update: { expiresAt, plan, notified: false },
+    create: { doctorId, expiresAt, plan, notified: false },
+  });
+  revalidateTag("subscriptions", "default");
+}
+
+/** Live doctors keep free basic; a missing or expired row also gets the first free full month. */
+export async function ensureLiveDoctorPlans(now: Date = new Date()): Promise<number> {
+  if (!BASIC_PLAN_FREE) return 0;
+  const doctors = await prisma.doctor.findMany({
+    where: { isActive: true, OR: [{ intakeStatus: null }, { intakeStatus: "live" }] },
+    select: { id: true },
+  });
+  const subs = await prisma.doctorSubscription.findMany({
+    where: { doctorId: { in: doctors.map((doctor) => doctor.id) } },
+    select: { doctorId: true, expiresAt: true },
+  });
+  const expiry = new Map(subs.map((sub) => [sub.doctorId, sub.expiresAt]));
+  let updated = 0;
+  for (const doctor of doctors) {
+    const expiresAt = expiry.get(doctor.id);
+    if (!expiresAt || expiresAt.getTime() <= now.getTime()) {
+      await grantWelcomePlan(doctor.id, now);
+    } else {
+      await keepFreeBasic(doctor.id, now);
+    }
+    updated += 1;
+  }
+  return updated;
+}
+
 /**
- * A doctor who applied after launch and passed the identity check.
- * The account opens only as far as the plan page: no free days, no map listing, until a plan is paid.
+ * A doctor who passed the identity check.
+ * The clinic opens with one free month of full management, then free basic listing.
  */
 export async function openVerifiedDoctor(doctorId: string): Promise<"mailed" | "mail_failed" | "skipped"> {
   const doctor = await prisma.doctor.findUnique({
@@ -139,13 +209,14 @@ export async function openVerifiedDoctor(doctorId: string): Promise<"mailed" | "
   if (doctor.userId) {
     await prisma.user.update({ where: { id: doctor.userId }, data: { isActive: true } });
   }
+  await grantWelcomePlan(doctorId, new Date());
   revalidateTag("doctors-list", "default");
   revalidatePath("/[locale]/admin", "layout");
   if (!doctor.email) return "mail_failed";
   const sent = await sendTransactionalEmail(
     doctor.email,
     "تم التحقق من هويتك في طبيبي",
-    verifiedHtml(doctor.nameAr, `${getAppBaseUrl()}/ar/subscribe`)
+    verifiedHtml(doctor.nameAr, `${getAppBaseUrl()}/ar/doctor`)
   );
   if (!sent) return "mail_failed";
   await prisma.doctor.update({ where: { id: doctorId }, data: { launchNotifiedAt: new Date() } });
@@ -161,7 +232,6 @@ export async function activateLaunchDoctor(doctorId: string, from: Date): Promis
   if (!doctor || doctor.intakeStatus === "rejected" || doctor.intakeStatus === "pending_review") {
     return "skipped";
   }
-  const expires = new Date(from.getTime() + LAUNCH_FREE_DAYS * 24 * 60 * 60 * 1000);
   await prisma.doctor.update({
     where: { id: doctorId },
     data: { isActive: true, intakeStatus: "live" },
@@ -169,11 +239,7 @@ export async function activateLaunchDoctor(doctorId: string, from: Date): Promis
   if (doctor.userId) {
     await prisma.user.update({ where: { id: doctor.userId }, data: { isActive: true } });
   }
-  await prisma.doctorSubscription.upsert({
-    where: { doctorId },
-    update: { expiresAt: expires, plan: "launch", notified: false },
-    create: { doctorId, expiresAt: expires, plan: "launch", notified: false },
-  });
+  await grantWelcomePlan(doctorId, from);
   revalidateTag("subscriptions", "default");
   revalidateTag("doctors-list", "default");
   revalidatePath("/[locale]/admin", "layout");

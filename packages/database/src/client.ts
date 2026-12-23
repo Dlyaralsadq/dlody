@@ -3,7 +3,7 @@ import path from "path";
 import fs from "fs";
 import { consumeArmed, currentRls, runWithDriverRole } from "./rls";
 
-const RLS_CLIENT = 1;
+const RLS_CLIENT = 2;
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -72,7 +72,13 @@ function attachRls(pool: {
   }
 
   async function copyRole() {
-    return consumeArmed() ?? (await currentRls());
+    const live = await currentRls();
+    const armed = consumeArmed();
+    // Prisma can open the transaction connection outside the request context.
+    // Prefer the role that is still visible here, then the role armed by the caller.
+    if (live.role && live.role !== "public") return live;
+    if (armed && (armed.role !== "public" || armed.userId)) return armed;
+    return live.userId ? live : (armed ?? live);
   }
 
   // Copy the role before any network wait, so the next query can start.
@@ -122,8 +128,13 @@ function attachRls(pool: {
         return run();
       }
       if (isTxControl(text)) return run();
-      const role = client.__rlsCtx ?? { userId: "", role: "public" };
-      if (!client.__rlsReady) {
+      const live = await currentRls();
+      const role =
+        live.role && live.role !== "public"
+          ? live
+          : (client.__rlsCtx ?? live ?? { userId: "", role: "public" });
+      client.__rlsCtx = role;
+      if (!client.__rlsReady || client.__inTx) {
         await applyRole(orig, role);
         if (client.__inTx) client.__rlsReady = true;
       }

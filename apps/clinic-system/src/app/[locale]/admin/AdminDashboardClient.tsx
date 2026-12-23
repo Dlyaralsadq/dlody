@@ -459,7 +459,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                         }`}>
                           <CheckCircle className="h-3 w-3" />
                           {subPlanOf(doc.id) === "basic"
-                            ? (ar ? "أساسي $10" : "Basic $10")
+                            ? (ar ? "أساسي مجاني" : "Basic free")
                             : (ar ? "كامل" : "Full")}
                         </span>
                         {subExpiry(doc.id) && (
@@ -794,7 +794,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                   : "border-white/8 bg-white/3 text-slate-400 hover:border-white/15"
               }`}>
               <span className="text-sm font-bold">{ar ? "أساسي" : "Basic"}</span>
-              <span className="text-[11px] opacity-70 mt-0.5">$10 / {ar ? "شهر" : "month"}</span>
+              <span className="text-[11px] opacity-70 mt-0.5">{ar ? "مجاناً" : "Free"}</span>
               <span className="text-[10px] opacity-50 mt-1">{ar ? "خريطة + منشورات + ظهور" : "Map + posts + visibility"}</span>
             </button>
             <button type="button" onClick={() => setSubPlan("full")}
@@ -964,7 +964,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
             </div>
 
             <div className="rounded-2xl border border-sky-400/20 bg-sky-400/5 p-4 space-y-3">
-              <p className="text-xs font-semibold text-white">{ar ? "إثبات الهوية والترخيص" : "Identity and license"}</p>
+              <p className="text-xs font-semibold text-white">{ar ? "إثبات الهوية وهوية النقابة" : "Identity and syndicate card"}</p>
               {detailData.credentialKinds.length === 0 ? (
                 <p className="text-xs text-slate-400">{ar ? "لم يُرفع إثبات لهذا الطبيب بعد." : "This doctor has not uploaded identity proof yet."}</p>
               ) : (
@@ -973,6 +973,8 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                     const labels: Record<string, { ar: string; en: string }> = {
                       "national-id-front": { ar: "وجه الهوية", en: "ID front" },
                       "national-id-back": { ar: "ظهر الهوية", en: "ID back" },
+                      "syndicate-front": { ar: "وجه هوية النقابة", en: "Syndicate front" },
+                      "syndicate-back": { ar: "ظهر هوية النقابة", en: "Syndicate back" },
                       "license-front": { ar: "وجه الترخيص", en: "License front" },
                       "license-back": { ar: "ظهر الترخيص", en: "License back" },
                       "national-id": { ar: "الهوية", en: "National ID" },
@@ -1004,7 +1006,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                   {ar ? "ينتهي: " : "Expires: "}
                   {new Date(detailData.subscription.expiresAt).toLocaleDateString(ar ? "ar-IQ" : "en-GB")}
                   {detailData.isSubscribed ? (
-                    <span className="ms-2 text-emerald-400">✓ {ar ? "نشط" : "Active"} — {(detailData.subscription as any).plan === "basic" ? (ar ? "أساسي $10" : "Basic $10") : (ar ? "كامل" : "Full")}</span>
+                    <span className="ms-2 text-emerald-400">✓ {ar ? "نشط" : "Active"} — {(detailData.subscription as any).plan === "basic" ? (ar ? "أساسي مجاني" : "Basic free") : (ar ? "كامل" : "Full")}</span>
                   ) : (
                     <span className="ms-2 text-red-400">✗ {ar ? "منتهي" : "Expired"}</span>
                   )}
@@ -1022,7 +1024,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                           : "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
                         : "border-white/8 bg-white/3 text-slate-500 hover:border-white/15"
                     }`}>
-                    {p === "basic" ? (ar ? "أساسي $10" : "Basic $10") : (ar ? `كامل $${pricing.monthlyPrice}` : `Full $${pricing.monthlyPrice}`)}
+                    {p === "basic" ? (ar ? "أساسي مجاني" : "Basic free") : (ar ? `كامل $${pricing.monthlyPrice}` : `Full $${pricing.monthlyPrice}`)}
                   </button>
                 ))}
               </div>

@@ -141,7 +141,7 @@ export async function getAuthenticatedRedirectPath(session: Session, locale: str
     const [user, launched] = await Promise.all([
       prisma.user.findUnique({
         where: { id: session.userId },
-        select: { username: true, role: true, previewAccess: true },
+        select: { username: true, role: true, previewAccess: true, emailVerified: true },
       }),
       platformHasLaunched(),
     ]);
@@ -149,6 +149,7 @@ export async function getAuthenticatedRedirectPath(session: Session, locale: str
       return `/${locale}/launch-wait`;
     }
     if (!user) return null;
+    if (!user.emailVerified) return `/${locale}/verify-contact`;
     if (needsChosenUsername(user.username)) return `/${locale}/choose-username`;
     return `/${locale}/patient/account`;
   }

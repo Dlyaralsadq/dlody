@@ -3,7 +3,7 @@ import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getAdminInbox, getUnreadCount } from "@/app/actions/messages";
-import { currentPlan, fullEndsAt } from "@/lib/planPhase";
+import { BASIC_PLAN_FREE, currentPlan, fullEndsAt, isOpenEndedBasic } from "@/lib/planPhase";
 import { getUsdToIqdRate } from "@/lib/wayl";
 
 const DAY = 86_400_000;
@@ -83,11 +83,17 @@ export default async function AdminSubscriptionsPage({ params }: { params: Promi
       else {
         const plan = currentPlan(sub.plan, sub.expiresAt, now);
         const fullEnd = fullEndsAt(sub.plan, sub.expiresAt);
-        totalLeft = Math.ceil((sub.expiresAt.getTime() - now.getTime()) / DAY);
+        totalLeft = isOpenEndedBasic(sub.expiresAt)
+          ? null
+          : Math.ceil((sub.expiresAt.getTime() - now.getTime()) / DAY);
         if (fullEnd !== null && fullEnd > now.getTime()) fullLeft = Math.ceil((fullEnd - now.getTime()) / DAY);
         const isGift = sub.plan === "launch";
         if (isGift) kind = plan === "full" ? "free_full" : "free_basic";
-        else if (sub.plan.startsWith("fx:")) kind = plan === "full" ? "paid_full_free_tail" : "free_basic";
+        else if (sub.plan.startsWith("fx:")) {
+          kind = orders.length === 0
+            ? (plan === "full" ? "free_full" : "free_basic")
+            : (plan === "full" ? "paid_full_free_tail" : "free_basic");
+        }
         else if (orders.length === 0) kind = plan === "full" ? "free_full" : "free_basic"; // granted by the admin
         else kind = plan === "full" ? "paid_full" : "paid_basic";
       }
@@ -115,7 +121,7 @@ export default async function AdminSubscriptionsPage({ params }: { params: Promi
     months.push({ label: start.toLocaleDateString(ar ? "ar-IQ-u-nu-latn" : "en-GB", { month: "short", year: "2-digit" }), total });
   }
   const maxMonth = Math.max(1, ...months.map((m) => m.total));
-  const expiring = rows.filter((r) => r.totalLeft !== null && r.totalLeft <= 7).length;
+  const expiring = rows.filter((r) => (r.fullLeft !== null && r.fullLeft <= 7) || (r.totalLeft !== null && r.totalLeft <= 7)).length;
 
   const card = "rounded-2xl border p-4";
   const cardStyle = { borderColor: "var(--border)", background: "var(--bg-surface)" };
@@ -124,10 +130,10 @@ export default async function AdminSubscriptionsPage({ params }: { params: Promi
     [ar ? "دخل هذا الشهر" : "This month", fmtIqd(monthRevenue), `≈ $${Math.round(monthRevenue / rate).toLocaleString("en-US")}`],
     [ar ? "دفعات إلكترونية" : "Online payments", String(online.length), `${fmtIqd(onlineRevenue)}`],
     [ar ? "دفعات يدوية" : "Manual payments", String(manual.length), `${fmtIqd(manualRevenue)}`],
-    [ar ? "اشتراكات مجانية فعّالة" : "Active free", String(count(["free_full", "free_basic"])), ar ? "هدية الإطلاق أو منحة" : "Launch gift or grant"],
+    [ar ? "اشتراكات مجانية فعّالة" : "Active free", String(count(["free_full", "free_basic"])), ar ? "الشهر المجاني أو منحة" : "Free month or grant"],
     [ar ? "اشتراكات مدفوعة فعّالة" : "Active paid", String(count(["paid_full", "paid_basic", "paid_full_free_tail"])), ar ? `${count(["paid_full", "paid_full_free_tail"])} كاملة، ${count(["paid_basic"])} أساسية` : `${count(["paid_full", "paid_full_free_tail"])} full, ${count(["paid_basic"])} basic`],
     [ar ? "تنتهي خلال 7 أيام" : "Ending in 7 days", String(expiring), ar ? "تحتاج تجديداً قريباً" : "Renewal due soon"],
-    [ar ? "منتهية / بدون اشتراك" : "Expired / none", String(count(["expired", "none"])), ar ? "لا يظهرون في الخريطة" : "Hidden from the map"],
+    [ar ? "منتهية / بدون اشتراك" : "Expired / none", String(count(["expired", "none"])), BASIC_PLAN_FREE ? (ar ? "الخطة الأساسية تبقى مجاناً" : "Basic stays free") : (ar ? "لا يظهرون في الخريطة" : "Hidden from the map")],
   ];
 
   return (
@@ -185,11 +191,20 @@ export default async function AdminSubscriptionsPage({ params }: { params: Promi
                     </td>
                     <td className="py-2.5"><span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ color: k.color, background: `${k.color}22` }}>{ar ? k.ar : k.en}</span></td>
                     <td className="py-2.5 text-xs">
-                      {r.totalLeft === null ? "—" : (
+                      {r.totalLeft === null && r.fullLeft === null ? (
+                        r.kind === "free_basic" || r.kind === "paid_basic" ? (ar ? "الأساسية مجاناً" : "Basic is free") : "—"
+                      ) : (
                         <>
                           {r.fullLeft !== null && <p>{ar ? `كاملة: ${r.fullLeft} يوم` : `Full: ${r.fullLeft} d`}</p>}
-                          <p style={{ color: "var(--text-2)" }}>{ar ? `الكل ينتهي بعد ${r.totalLeft} يوم` : `Ends in ${r.totalLeft} d`}</p>
-                          <p className="text-[11px]" style={{ color: "var(--text-2)" }}>{fmtDate(r.expiresAt, ar)}</p>
+                          {r.totalLeft !== null && (
+                            <>
+                              <p style={{ color: "var(--text-2)" }}>{ar ? `الكل ينتهي بعد ${r.totalLeft} يوم` : `Ends in ${r.totalLeft} d`}</p>
+                              <p className="text-[11px]" style={{ color: "var(--text-2)" }}>{fmtDate(r.expiresAt, ar)}</p>
+                            </>
+                          )}
+                          {r.totalLeft === null && r.fullLeft !== null && (
+                            <p style={{ color: "var(--text-2)" }}>{ar ? "بعدها الأساسية مجاناً" : "Then basic stays free"}</p>
+                          )}
                         </>
                       )}
                     </td>

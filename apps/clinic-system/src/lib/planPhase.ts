@@ -1,5 +1,18 @@
 const DAY = 24 * 60 * 60 * 1000;
 
+/** Basic map/posts stay free until the owner asks to charge for them again. */
+export const BASIC_PLAN_FREE = true;
+export const FIRST_FULL_MONTH_DAYS = 30;
+
+/** Far-future end date used while the basic plan is free. */
+export function basicFreeUntil(): Date {
+  return new Date("2099-12-31T23:59:59.000Z");
+}
+
+export function isOpenEndedBasic(expiresAt: Date | string): boolean {
+  return new Date(expiresAt).getUTCFullYear() >= 2090;
+}
+
 /**
  * One subscription row = one plan name + one end date (`expiresAt`, the last day of anything).
  *  - "basic" / "full"  plain plans.
@@ -30,6 +43,7 @@ export function purchaseBlocked(
   want: "basic" | "full",
   now: Date = new Date()
 ): boolean {
+  if (want === "basic" && BASIC_PLAN_FREE) return true;
   if (!sub || new Date(sub.expiresAt).getTime() <= now.getTime()) return false;
   if (want === "basic") return true;
   return currentPlan(sub.plan, sub.expiresAt, now) === "full";
@@ -43,6 +57,7 @@ export function stackFull(
 ): { plan: string; expiresAt: Date } {
   const fullEnd = new Date(now);
   fullEnd.setMonth(fullEnd.getMonth() + months);
+  if (BASIC_PLAN_FREE) return { plan: `fx:${fullEnd.getTime()}`, expiresAt: basicFreeUntil() };
   const basicEnd = sub && sub.expiresAt > now ? sub.expiresAt : null;
   if (basicEnd && basicEnd > fullEnd) return { plan: `fx:${fullEnd.getTime()}`, expiresAt: basicEnd };
   return { plan: "full", expiresAt: fullEnd };

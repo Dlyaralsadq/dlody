@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { fullEndsAt, purchaseBlocked, stackFull } from "@/lib/planPhase";
+import { BASIC_PLAN_FREE, basicFreeUntil, fullEndsAt, purchaseBlocked, stackFull } from "@/lib/planPhase";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
@@ -212,6 +212,15 @@ export async function fulfillSubscriptionOrder(
     const baseDate = live && existing!.plan === plan ? new Date(existing!.expiresAt) : new Date(now);
     expiresAt = new Date(baseDate);
     expiresAt.setMonth(expiresAt.getMonth() + order.months);
+  }
+  if (BASIC_PLAN_FREE) {
+    if (plan === "basic") {
+      expiresAt = basicFreeUntil();
+    } else {
+      const fullEnd = plan.startsWith("fx:") ? Number(plan.slice(3)) : expiresAt.getTime();
+      plan = `fx:${fullEnd}`;
+      expiresAt = basicFreeUntil();
+    }
   }
   await prisma.doctorSubscription.upsert({
     where: { doctorId: order.doctorId },

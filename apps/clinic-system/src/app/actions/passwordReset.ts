@@ -141,14 +141,14 @@ export async function resetPasswordWithCode(
   }
 
   const hashed = await hashPassword(newPassword);
-  await prisma.$transaction([
-    prisma.user.update({ where: { id: match.user.id }, data: { password: hashed } }),
-    prisma.passwordResetToken.update({ where: { id: token.id }, data: { used: true } }),
-    prisma.passwordResetToken.updateMany({
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({ where: { id: match.user.id }, data: { password: hashed } });
+    await tx.passwordResetToken.update({ where: { id: token.id }, data: { used: true } });
+    await tx.passwordResetToken.updateMany({
       where: { userId: match.user.id, used: false, NOT: { id: token.id } },
       data: { used: true },
-    }),
-  ]);
+    });
+  });
 
   return { success: true, role: match.user.role };
 }

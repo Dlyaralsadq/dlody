@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getAppSession } from "@/lib/auth";
-import { purchaseBlocked } from "@/lib/planPhase";
+import { BASIC_PLAN_FREE, basicFreeUntil, purchaseBlocked, stackFull } from "@/lib/planPhase";
 import { assertAdmin, recordManualPayment } from "@/lib/manualPayment";
 import { sendMessage, getAdminUserId } from "./messages";
 
@@ -151,10 +151,25 @@ export async function setDoctorSubscription(
     (expiresAt.getTime() - Date.now()) / (30 * 24 * 60 * 60 * 1000),
     paidUsd
   );
+  let nextPlan: string = plan;
+  let nextExpiry = expiresAt;
+  if (plan === "full" && BASIC_PLAN_FREE) {
+    const months = Math.max(1, Math.round((expiresAt.getTime() - Date.now()) / (30 * 24 * 60 * 60 * 1000)));
+    const existing = await prisma.doctorSubscription.findUnique({
+      where: { doctorId },
+      select: { plan: true, expiresAt: true },
+    });
+    ({ plan: nextPlan, expiresAt: nextExpiry } = stackFull(existing, months, new Date()));
+    nextExpiry = basicFreeUntil();
+    if (!nextPlan.startsWith("fx:")) nextPlan = `fx:${expiresAt.getTime()}`;
+  } else if (plan === "basic" && BASIC_PLAN_FREE) {
+    nextPlan = "basic";
+    nextExpiry = basicFreeUntil();
+  }
   await prisma.doctorSubscription.upsert({
     where: { doctorId },
-    update: { expiresAt, plan, notified: false },
-    create: { doctorId, expiresAt, plan, notified: false },
+    update: { expiresAt: nextExpiry, plan: nextPlan, notified: false },
+    create: { doctorId, expiresAt: nextExpiry, plan: nextPlan, notified: false },
   });
   revalidateTag("subscriptions", "default");
   revalidatePath("/[locale]/admin", "layout");
@@ -176,6 +191,10 @@ export async function requestPlanChange(
   });
   const adminId = await getAdminUserId();
   if (!doctor || !adminId) return { success: false, error: "unavailable" };
+
+  if (BASIC_PLAN_FREE && (request === "renew_basic" || request === "downgrade_basic")) {
+    return { success: false, error: "plan_active" };
+  }
 
   if (request !== "downgrade_basic") {
     const running = await prisma.doctorSubscription.findUnique({

@@ -26,10 +26,10 @@ export default async function LaunchWaitPage({
         <p className="mt-6 text-xs font-semibold tracking-widest text-sky-400">طبيبي</p>
         <h1 className="mt-2 text-2xl font-black">{ar ? "حساب المريض" : "Patient account"}</h1>
         <p className="mt-5 text-sm leading-7" style={{ color: "var(--text-2)" }}>
-          {ar ? "يجب الانتظار حتى إطلاق المنصة." : "Please wait for the platform launch."}
+          {ar ? "حساب المرضى غير متاح حالياً." : "Patient accounts are not available right now."}
         </p>
         <p className="mt-2 text-sm leading-7" style={{ color: "var(--text-2)" }}>
-          {ar ? "لا يمكن دخول الحساب قبل ذلك." : "The account stays closed until then."}
+          {ar ? "يمكنك العودة إلى الصفحة الرئيسية." : "You can return to the home page."}
         </p>
         <div className="mt-8 flex items-center justify-center gap-3">
           <Link href={`/${locale}`} className="rounded-xl px-4 py-2 text-sm font-semibold" style={{ color: "var(--text-2)" }}>

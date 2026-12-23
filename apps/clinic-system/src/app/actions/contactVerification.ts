@@ -283,7 +283,7 @@ export async function confirmContactVerification(
   purpose: ContactVerifyPurpose,
   code: string,
   locale: string = "ar"
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; redirectTo?: string }> {
   if (!isSystemRls()) return withSystemRls(() => confirmContactVerification(purpose, code, locale));
   const session = await getSession();
   if (!session) return { success: false, error: "unauthorized" };
@@ -315,20 +315,29 @@ export async function confirmContactVerification(
     return { success: false, error: "invalid_code" };
   }
 
-  await prisma.$transaction([
-    prisma.contactVerificationToken.update({
+  await prisma.$transaction(async (tx) => {
+    await tx.contactVerificationToken.update({
       where: { id: token.id },
       data: { used: true },
-    }),
-    prisma.user.update({
+    });
+    await tx.user.update({
       where: { id: session.userId },
       data:
         purpose === "email"
           ? { emailVerified: true, email: token.destination }
           : { phoneVerified: true, phone: token.destination },
-    }),
-  ]);
+    });
+  });
 
   revalidatePath(`/${locale}`);
-  return { success: true };
+  revalidatePath(`/${locale}/verify-contact`);
+  revalidatePath(`/${locale}/choose-username`);
+  let dest = purpose === "email" ? `/${locale}/choose-username` : undefined;
+  try {
+    const { getAuthenticatedRedirectPath } = await import("@/lib/auth");
+    dest = (await getAuthenticatedRedirectPath(session, locale)) ?? dest;
+  } catch {
+    // Email is already confirmed; the username page is the next step.
+  }
+  return { success: true, redirectTo: dest };
 }
