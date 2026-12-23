@@ -9,8 +9,8 @@ export async function POST(request: NextRequest) {
   if (!bot) {
     try {
       await recordSiteVisit(visitorId);
-    } catch {
-      // The visit tables are created on the next database update.
+    } catch (error) {
+      console.error("site visit was not recorded", error);
     }
   }
 

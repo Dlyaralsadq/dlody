@@ -19,8 +19,8 @@ export async function POST(request: NextRequest) {
   if (!bot) {
     try {
       await recordAppInstall(visitorId, source);
-    } catch {
-      // The install table is created on the next database update.
+    } catch (error) {
+      console.error("app install was not recorded", error);
     }
   }
 
