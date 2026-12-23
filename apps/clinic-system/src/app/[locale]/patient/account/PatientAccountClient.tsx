@@ -328,7 +328,7 @@ export default function PatientAccountClient({
 
           {/* TAB: تحاليلي ومنحنى القراءات */}
           {tab === "labs" && (
-            <PatientLabTrendsPanel locale={locale} userId={userId} initialReadings={labReadings} />
+            <PatientLabTrendsPanel locale={locale} userId={userId} gender={profile.gender} initialReadings={labReadings} />
           )}
 
           {/* TAB: عائلتي */}

@@ -83,6 +83,7 @@ if (isProd) {
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ["@iraq-clinic/database"],
+  serverExternalPackages: ["tesseract.js"],
   allowedDevOrigins: getDevOrigins(),
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

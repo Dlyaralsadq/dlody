@@ -251,7 +251,7 @@ export async function getPatientLabReadings(userId: string) {
   return prisma.patientLabReading.findMany({
     where: { userId },
     orderBy: { measuredAt: "asc" },
-    take: 200,
+    take: 500,
   });
 }
 
@@ -263,6 +263,8 @@ export async function addPatientLabReadingsBatch(
     measuredAt?: string;
     familyMemberId?: string | null;
     note?: string;
+    refMin?: number;
+    refMax?: number;
   }>
 ): Promise<{ success: boolean; added: number }> {
   const session = await requireCurrentPatient(userId);
@@ -272,7 +274,9 @@ export async function addPatientLabReadingsBatch(
   for (const entry of entries) {
     const spec = LAB_BIOMARKERS.find((b) => b.key === entry.markerKey);
     if (!spec || Number.isNaN(entry.value)) continue;
-    const status = evaluateBiomarkerValue(spec, entry.value);
+    const refMin = entry.refMin ?? spec.refMin;
+    const refMax = entry.refMax ?? spec.refMax;
+    const status = evaluateBiomarkerValue(spec, entry.value, { refMin, refMax });
 
     await prisma.patientLabReading.create({
       data: {
@@ -282,8 +286,8 @@ export async function addPatientLabReadingsBatch(
         markerLabel: spec.labelAr,
         value: entry.value,
         unit: spec.unit,
-        refMin: spec.refMin,
-        refMax: spec.refMax,
+        refMin,
+        refMax,
         status,
         measuredAt: entry.measuredAt ? new Date(entry.measuredAt) : new Date(),
         note: entry.note?.trim() || null,
