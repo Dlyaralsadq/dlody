@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
 import { prisma } from "@/lib/prisma";
 import { intakeBlocksAccess, platformHasLaunched } from "@/lib/doctorLaunch";
+import { needsChosenUsername } from "@/lib/usernamePolicy";
 
 export default async function EarlyAccessPage({
   params,
@@ -15,10 +16,18 @@ export default async function EarlyAccessPage({
   const session = await getSession();
   if (!session || session.role !== "doctor") redirect(`/${locale}/login`);
 
-  const doctor = await prisma.doctor.findUnique({
-    where: { userId: session.userId },
-    select: { nameAr: true, email: true, intakeStatus: true },
-  });
+  const [doctor, user] = await Promise.all([
+    prisma.doctor.findUnique({
+      where: { userId: session.userId },
+      select: { nameAr: true, email: true, intakeStatus: true },
+    }),
+    prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { emailVerified: true, username: true },
+    }),
+  ]);
+  if (!user?.emailVerified) redirect(`/${locale}/verify-contact`);
+  if (needsChosenUsername(user.username)) redirect(`/${locale}/choose-username`);
   if (!doctor || !intakeBlocksAccess(doctor.intakeStatus)) redirect(`/${locale}/doctor`);
 
   const launched = await platformHasLaunched();
@@ -51,8 +60,8 @@ export default async function EarlyAccessPage({
                   ? `د. ${doctor.nameAr}، استلمنا هويتك وترخيصك وهما قيد المراجعة. لا يفتح لك شيء قبل قبولهما. عند القبول نرسل إلى ${doctor.email ?? "بريدك"} رسالة، وتفتح لك صفحة اختيار الباقة والدفع.`
                   : `Dr. ${doctor.nameAr}, we have your ID and license and they are under review. Nothing opens before they are accepted. Once accepted we email ${doctor.email ?? "you"} and the plan and payment page opens.`)
               : (ar
-                ? `د. ${doctor.nameAr}، استلمنا الطلب. المنصة ستُطلق قريباً، وسنرسل إلى ${doctor.email ?? "بريدك"} عند الإطلاق، ولك شهر مجاني لإدارة العيادة، وتبقى على الخريطة مع المنشورات والقصص مجاناً حتى 90 يوماً.`
-                : `Dr. ${doctor.nameAr}, we have the application. The app launches soon. We will email ${doctor.email ?? "you"} then. You get one free month of full clinic management, then the map, posts and stories stay free up to 90 days.`)}
+                ? `د. ${doctor.nameAr}، استلمنا طلبك. أكّد بريدك ثم ارفع الهوية والترخيص ليتم فتح العيادة.`
+                : `Dr. ${doctor.nameAr}, we have your application. Confirm your email, then upload your ID and license to open the clinic.`)}
         </p>
         {launched && doctor.intakeStatus === "awaiting_identity" && (
           <div className="mt-6 text-center">

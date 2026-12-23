@@ -6,7 +6,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { isSystemRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "@/lib/prisma";
 import { isStrongPassword } from "@/lib/passwordPolicy";
-import { hashPassword, getSession } from "@/lib/auth";
+import { hashPassword, getSession, createSession, setSessionCookie } from "@/lib/auth";
 import { normalizeAccountEmail } from "@/lib/realEmail";
 import { makePendingUsername } from "@/lib/usernamePolicy";
 import { deleteDoctorCredentials, saveDoctorCredential } from "@/lib/doctorCredentials";
@@ -73,6 +73,7 @@ async function clearIntakeCookie() {
 export async function beginDoctorApplication(formData: FormData): Promise<{
   success: boolean;
   error?: string;
+  redirectTo?: string;
 }> {
   if (!isSystemRls()) return withSystemRls(() => beginDoctorApplication(formData));
   const nameAr = String(formData.get("nameAr") ?? "").trim();
@@ -155,8 +156,21 @@ export async function beginDoctorApplication(formData: FormData): Promise<{
 
   const cookieSet = await setIntakeCookie(created.doctorId);
   if (!cookieSet) return { success: false, error: "save_failed" };
+
+  const locale = String(formData.get("locale") ?? "ar") === "en" ? "en" : "ar";
+  const user = await prisma.doctor.findUnique({
+    where: { id: created.doctorId },
+    select: { userId: true, nameAr: true, user: { select: { username: true, isActive: true } } },
+  });
+  if (!user?.userId || !user.user) return { success: false, error: "save_failed" };
+
+  const { deliverEmailCode } = await import("@/app/actions/contactVerification");
+  try { await deliverEmailCode(user.userId, locale); } catch { /* the verify page can resend */ }
+
+  const token = await createSession(user.userId, user.user.username, user.nameAr, "doctor", user.user.isActive);
+  await setSessionCookie(token);
   revalidatePath("/[locale]/admin/applications", "page");
-  return { success: true };
+  return { success: true, redirectTo: `/${locale}/verify-contact?sent=email` };
 }
 
 export async function submitDoctorIdentity(formData: FormData): Promise<{
@@ -168,8 +182,14 @@ export async function submitDoctorIdentity(formData: FormData): Promise<{
   if (!isSystemRls()) return withSystemRls(() => submitDoctorIdentity(formData));
   const doctorId = await readIntakeDoctorId();
   if (!doctorId) return { success: false, error: "missing_application" };
-  // Identity is requested only once the platform has launched.
   if (!(await platformHasLaunched())) return { success: false, error: "not_launched" };
+  const session = await getSession();
+  if (!session || session.role !== "doctor") return { success: false, error: "email_unverified" };
+  const account = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { emailVerified: true },
+  });
+  if (!account?.emailVerified) return { success: false, error: "email_unverified" };
 
   const nationalIdFront = formData.get("nationalIdFront");
   const nationalIdBack = formData.get("nationalIdBack");

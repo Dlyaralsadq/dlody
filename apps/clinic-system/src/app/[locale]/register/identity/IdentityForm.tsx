@@ -37,7 +37,7 @@ function WaitNotes({ ar }: { ar: boolean }) {
   return (
     <div className="space-y-2 text-sm leading-7 text-white/75">
       <p>{ar ? "يجب الانتظار إلى أن يتم التحقق من الهوية." : "Please wait until the identity check is finished."}</p>
-      <p>{ar ? "يجب الانتظار حتى إطلاق المنصة." : "Please wait for the platform launch."}</p>
+      <p>{ar ? "بعد قبول الهوية والترخيص تفتح لك صفحة اختيار الباقة." : "Once the ID and license are accepted, the plan page opens."}</p>
     </div>
   );
 }
@@ -66,6 +66,7 @@ export default function IdentityForm({
     }
     const msgs: Record<string, string> = {
       missing_application: ar ? "ابدأ التسجيل من جديد. انتهت صلاحية هذه الصفحة." : "Start registration again. This page expired.",
+      email_unverified: ar ? "أكّد بريدك أولاً ثم ارفع الهوية." : "Confirm your email first, then upload the ID.",
       national_id_front_required: ar ? "ارفع وجه الهوية الموحدة" : "Upload the front of the ID",
       national_id_back_required: ar ? "ارفع ظهر الهوية الموحدة" : "Upload the back of the ID",
       license_front_required: ar ? "ارفع وجه الترخيص" : "Upload the front of the license",

@@ -1,7 +1,7 @@
 import { clearSession, getSession, getAuthenticatedRedirectPath } from "@/lib/auth";
 import { getContactVerificationStatus } from "@/app/actions/contactVerification";
 import ContactVerifyPanel from "@/components/ui/ContactVerifyPanel";
-import { doctorIntakeForUser, intakeBlocksAccess, patientMayEnter } from "@/lib/doctorLaunch";
+import { patientMayEnter } from "@/lib/doctorLaunch";
 import { redirect } from "next/navigation";
 
 export default async function VerifyContactPage({
@@ -18,9 +18,6 @@ export default async function VerifyContactPage({
   if (!session) redirect(`/${locale}/login`);
   if (session.role === "patient" && !(await patientMayEnter(session.userId))) {
     redirect(`/${locale}/launch-wait`);
-  }
-  if (session.role === "doctor" && intakeBlocksAccess(await doctorIntakeForUser(session.userId))) {
-    redirect(`/${locale}/early-access`);
   }
 
   const status = await getContactVerificationStatus(session.userId);

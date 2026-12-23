@@ -67,10 +67,11 @@ export default function DoctorRegisterForm({
     fd.set("lat", String(mapData.lat));
     fd.set("lng", String(mapData.lng));
     fd.set("address", mapData.address);
+    fd.set("locale", locale);
 
     const result = await beginDoctorApplication(fd);
     if (result.success) {
-      router.push(`/${locale}/register/identity`);
+      router.push(result.redirectTo ?? `/${locale}/verify-contact?sent=email`);
       return;
     }
     const msgs: Record<string, { ar: string; en: string }> = {
@@ -178,7 +179,7 @@ export default function DoctorRegisterForm({
           />
           <User size={13} className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-white/25" />
         </div>
-        <p className="mt-1 text-[11px] text-white/30">{ar ? "نرسل إليه رسالة عندما تُطلق المنصة قريباً." : "We email this address when the platform launches."}</p>
+        <p className="mt-1 text-[11px] text-white/30">{ar ? "نرسل إليه رمز التحقق بعد التسجيل." : "We send a verification code to this address after registration."}</p>
       </div>
 
       {/* Location */}
@@ -279,7 +280,7 @@ export default function DoctorRegisterForm({
       >
         {loading
           ? <><span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />{ar ? "جارٍ الحفظ..." : "Saving..."}</>
-          : ar ? "متابعة إلى التحقق من الهوية" : "Continue to identity check"
+          : ar ? "متابعة إلى تأكيد البريد" : "Continue to email confirmation"
         }
       </button>
     </form>

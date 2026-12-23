@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { isSystemRls, rememberRls, withSystemRls } from "@iraq-clinic/database";
 import { prisma } from "./prisma";
 import { needsChosenUsername } from "./usernamePolicy";
-import { doctorIntakeForUser, intakeBlocksAccess, platformHasLaunched } from "./doctorLaunch";
+import { intakeBlocksAccess, platformHasLaunched } from "./doctorLaunch";
 import { sessionSecret } from "./sessionSecret";
 
 export { signSessionValue } from "./sessionSecret";
@@ -117,11 +117,12 @@ export async function getAuthenticatedRedirectPath(session: Session, locale: str
   if (session.role === "doctor") {
     const doctor = await prisma.doctor.findUnique({
       where: { userId: session.userId },
-      select: { id: true, intakeStatus: true, user: { select: { username: true } } },
+      select: { id: true, intakeStatus: true, user: { select: { username: true, emailVerified: true } } },
     });
-    if (intakeBlocksAccess(doctor?.intakeStatus)) return `/${locale}/early-access`;
     if (!doctor?.id || !doctor.user) return null;
+    if (!doctor.user.emailVerified) return `/${locale}/verify-contact`;
     if (needsChosenUsername(doctor.user.username)) return `/${locale}/choose-username`;
+    if (intakeBlocksAccess(doctor.intakeStatus)) return `/${locale}/early-access`;
     return `/${locale}/doctor`;
   }
 
@@ -158,8 +159,9 @@ export async function getAuthenticatedRedirectPath(session: Session, locale: str
 export async function requireAuth(locale: string = "ar"): Promise<Session> {
   const session = await getSession();
   if (!session) redirect(`/${locale}/login`);
-  if (session.role === "doctor" && intakeBlocksAccess(await doctorIntakeForUser(session.userId))) {
-    redirect(`/${locale}/early-access`);
+  if (session.role === "doctor") {
+    const dest = await getAuthenticatedRedirectPath(session, locale);
+    if (dest && dest !== `/${locale}/doctor`) redirect(dest);
   }
   // Doctor/Secretary suspended — allow login but block system access
   if (!session.isActive && session.role !== "admin") {
