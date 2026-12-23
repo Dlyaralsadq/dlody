@@ -2,7 +2,9 @@
 
 import { useMemo, useRef, useState } from "react";
 import {
+  BookOpen,
   Camera,
+  ChevronLeft,
   FlaskConical,
   ImagePlus,
   Plus,
@@ -11,7 +13,6 @@ import {
   Trash2,
   TrendingUp,
 } from "lucide-react";
-import Button from "@/components/ui/Button";
 import {
   LAB_BIOMARKERS,
   LAB_CATEGORIES,
@@ -80,10 +81,13 @@ function statusLabel(status: "low" | "normal" | "high", ar: boolean, qualitative
 }
 
 function statusClass(status: "low" | "normal" | "high") {
-  if (status === "normal") return "bg-emerald-500/18 text-emerald-400";
-  if (status === "high") return "bg-rose-500/18 text-rose-400";
-  return "bg-amber-500/18 text-amber-400";
+  if (status === "normal") return "bg-emerald-500/15 text-emerald-400";
+  if (status === "high") return "bg-rose-500/15 text-rose-400";
+  return "bg-amber-500/15 text-amber-400";
 }
+
+const cardStyle = { border: "1px solid var(--border)", background: "var(--bg-surface)" } as const;
+const raisedStyle = { border: "1px solid var(--border)", background: "var(--bg-card-raised)" } as const;
 
 export default function PatientLabTrendsPanel({
   locale,
@@ -323,165 +327,179 @@ export default function PatientLabTrendsPanel({
 
   return (
     <div className="space-y-4">
-      <div
-        className="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"
-        style={{ border: "1px solid var(--border)", background: "var(--bg-card-raised)" }}
-      >
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-teal-500/15 flex items-center justify-center text-teal-400">
-            <FlaskConical className="h-5 w-5" />
-          </div>
-          <div>
-            <h2 className="text-sm font-black" style={{ color: "var(--text-1)" }}>
-              {ar ? "قارئ التحاليل من الصورة" : "Photo lab reader"}
-            </h2>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-3)" }}>
-              {ar
-                ? "ارفع صورة تقرير المختبر ليُقرأ كل فحص ويُشرح مقابله المعدل الطبيعي والنتيجة الحالية بلغة واضحة."
-                : "Upload a lab report photo to read every test and explain the current value against the normal range."}
-            </p>
+      <section className="rounded-2xl overflow-hidden" style={cardStyle}>
+        <div
+          className="px-4 py-4 sm:px-5"
+          style={{ background: "linear-gradient(135deg, rgba(79,70,229,0.18) 0%, rgba(8,145,178,0.16) 100%)" }}
+        >
+          <div className="flex items-start gap-3">
+            <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-600 flex items-center justify-center text-white shrink-0 shadow-lg shadow-indigo-950/30">
+              <FlaskConical className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-base font-black" style={{ color: "var(--text-1)" }}>
+                {ar ? "تحاليلي" : "My labs"}
+              </h2>
+              <p className="text-xs mt-1 leading-relaxed" style={{ color: "var(--text-2)" }}>
+                {ar
+                  ? "ارفع صورة تقرير المختبر ليُقرأ كل فحص ويُشرح مقابله المعدل الطبيعي والنتيجة الحالية."
+                  : "Upload a lab report photo to read every test and explain the current value against the normal range."}
+              </p>
+            </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setPasteOpen((v) => !v);
-              setManualOpen(false);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/12 px-3 py-1.5 text-xs font-bold text-sky-300 hover:bg-sky-500/20 transition"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            {ar ? "لصق التقرير" : "Paste report"}
-          </button>
-          <Button
-            size="sm"
-            onClick={() => {
-              setManualOpen((v) => !v);
-              setPasteOpen(false);
-            }}
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {ar ? "إضافة قراءة" : "Add value"}
-          </Button>
-        </div>
-      </div>
 
-      <div
-        className="rounded-2xl p-4 space-y-3"
-        style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}
-      >
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            void handlePhoto(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-        <input
-          ref={cameraRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="hidden"
-          onChange={(e) => {
-            void handlePhoto(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="p-4 sm:p-5 space-y-3">
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              void handlePhoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => {
+              void handlePhoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+
           <button
             type="button"
             disabled={photoBusy}
             onClick={() => fileRef.current?.click()}
-            className="rounded-2xl border border-dashed border-teal-400/40 bg-teal-500/8 px-4 py-6 text-center hover:bg-teal-500/14 transition disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 transition hover:opacity-95 disabled:opacity-50"
           >
-            <ImagePlus className="h-7 w-7 mx-auto text-teal-300" />
-            <p className="mt-2 text-sm font-black" style={{ color: "var(--text-1)" }}>
-              {ar ? "رفع صورة التحليل" : "Upload lab photo"}
-            </p>
-            <p className="mt-1 text-[11px]" style={{ color: "var(--text-3)" }}>
-              {ar ? "صورة واضحة للتقرير كاملاً تكفي لبدء القراءة فوراً" : "A clear photo of the full report is enough to start"}
-            </p>
+            <ImagePlus className="h-4 w-4" />
+            {photoBusy
+              ? ar
+                ? "جاري قراءة صورة التحليل..."
+                : "Reading the lab photo..."
+              : ar
+                ? "رفع صورة التحليل"
+                : "Upload lab photo"}
           </button>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={photoBusy}
+              onClick={() => cameraRef.current?.click()}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 py-3 text-sm font-bold text-cyan-300 hover:bg-cyan-500/20 transition disabled:opacity-50"
+            >
+              <Camera className="h-4 w-4" />
+              {ar ? "تصوير بالكاميرا" : "Take a photo"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPasteOpen((v) => !v);
+                setManualOpen(false);
+              }}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-indigo-500/25 bg-indigo-500/10 py-3 text-sm font-bold text-indigo-300 hover:bg-indigo-500/20 transition"
+            >
+              <Sparkles className="h-4 w-4" />
+              {ar ? "لصق نص التقرير" : "Paste report text"}
+            </button>
+          </div>
+
           <button
             type="button"
-            disabled={photoBusy}
-            onClick={() => cameraRef.current?.click()}
-            className="rounded-2xl border border-dashed border-sky-400/40 bg-sky-500/8 px-4 py-6 text-center hover:bg-sky-500/14 transition disabled:opacity-60"
+            onClick={() => {
+              setManualOpen((v) => !v);
+              setPasteOpen(false);
+            }}
+            className="w-full flex items-center justify-between rounded-2xl px-4 py-3.5 text-sm font-bold transition hover:opacity-90"
+            style={raisedStyle}
           >
-            <Camera className="h-7 w-7 mx-auto text-sky-300" />
-            <p className="mt-2 text-sm font-black" style={{ color: "var(--text-1)" }}>
-              {ar ? "تصوير التحليل بالكاميرا" : "Photograph the report"}
-            </p>
-            <p className="mt-1 text-[11px]" style={{ color: "var(--text-3)" }}>
-              {ar ? "ضع الورقة مستوية وتجنب الظل والانعكاس" : "Keep the page flat and avoid glare"}
-            </p>
+            <span className="flex items-center gap-2" style={{ color: "var(--text-1)" }}>
+              <Plus className="h-4 w-4 text-sky-400" />
+              {ar ? "إضافة قراءة يدوياً" : "Add a value manually"}
+            </span>
+            <ChevronLeft className={`h-4 w-4 ${ar ? "" : "rotate-180"}`} style={{ color: "var(--text-3)" }} />
           </button>
-        </div>
-        {photoBusy && (
-          <p className="text-xs text-teal-300">
-            {ar ? "جاري قراءة صورة التحليل وشرح النتائج..." : "Reading the lab photo and explaining the results..."}
+
+          {photoPreview && (
+            <img
+              src={photoPreview}
+              alt={ar ? "صورة التحليل" : "Lab photo"}
+              className="w-full max-h-52 object-contain rounded-2xl"
+              style={{ border: "1px solid var(--border)", background: "var(--bg-card-raised)" }}
+            />
+          )}
+
+          <p className="text-[11px] leading-relaxed" style={{ color: "var(--text-3)" }}>
+            {ar
+              ? "هذا الشرح تعليمي لمساعدتك على فهم التقرير، وليس تشخيصاً طبياً. القرار النهائي للطبيب حسب حالتك."
+              : "This explanation is educational and is not a medical diagnosis. Your doctor decides based on your condition."}
           </p>
-        )}
-        {photoPreview && (
-          <img src={photoPreview} alt={ar ? "صورة التحليل" : "Lab photo"} className="max-h-48 rounded-xl border border-white/10" />
-        )}
-        <p className="text-[11px] leading-relaxed" style={{ color: "var(--text-3)" }}>
-          {ar
-            ? "هذا الشرح تعليمي لمساعدتك على فهم التقرير، وليس تشخيصاً طبياً. القرار النهائي للطبيب حسب حالتك."
-            : "This explanation is educational and is not a medical diagnosis. Your doctor decides based on your condition."}
-        </p>
-      </div>
+        </div>
+      </section>
 
       {(photoMsg || extractMsg) && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+        <div
+          className={`rounded-2xl px-4 py-3 text-xs font-semibold ${
+            (photoMsg || extractMsg).includes("تعذر") || (photoMsg || extractMsg).includes("لم نعثر") || (photoMsg || extractMsg).includes("Could not") || (photoMsg || extractMsg).includes("No known")
+              ? "border border-amber-500/30 bg-amber-500/10 text-amber-300"
+              : "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+          }`}
+        >
           {photoMsg || extractMsg}
         </div>
       )}
 
       {photoResults.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-black" style={{ color: "var(--text-1)" }}>
-            {ar ? "نتيجة قراءة التقرير" : "Report reading"}
-          </h3>
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <h3 className="text-sm font-black" style={{ color: "var(--text-1)" }}>
+              {ar ? "نتيجة قراءة التقرير" : "Report reading"}
+            </h3>
+            <span className="text-[11px] font-bold text-cyan-300">
+              {ar ? `${photoResults.length} فحص` : `${photoResults.length} tests`}
+            </span>
+          </div>
           {photoResults.map((item) => {
             const spec = LAB_BIOMARKERS.find((b) => b.key === item.key);
             return (
-              <article
-                key={`${item.key}-${item.rawLine}`}
-                className="rounded-2xl p-4 space-y-2"
-                style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}
-              >
+              <article key={`${item.key}-${item.rawLine}`} className="rounded-2xl p-4 space-y-3" style={cardStyle}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="text-[11px]" style={{ color: "var(--text-3)" }}>
+                    <p className="text-[11px] font-semibold" style={{ color: "var(--text-3)" }}>
                       {ar ? item.categoryAr : item.categoryEn}
                     </p>
-                    <h4 className="text-sm font-black" style={{ color: "var(--text-1)" }}>
+                    <h4 className="text-sm font-black mt-0.5" style={{ color: "var(--text-1)" }}>
                       {ar ? item.labelAr : item.labelEn}
                     </h4>
                   </div>
-                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusClass(item.status)}`}>
+                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${statusClass(item.status)}`}>
                     {statusLabel(item.status, ar, item.kind === "qualitative", spec?.positiveIsNormal)}
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed" style={{ color: "var(--text-2)" }}>
                   {ar ? item.whatAr : item.whatEn}
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div className="rounded-xl bg-black/20 border border-white/8 px-3 py-2">
-                    <p className="text-[10px] text-slate-400">{ar ? "النتيجة الحالية" : "Current result"}</p>
-                    <p className="font-mono font-bold text-white mt-0.5" dir="ltr">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="rounded-2xl px-3.5 py-3" style={raisedStyle}>
+                    <p className="text-[10px] font-semibold" style={{ color: "var(--text-3)" }}>
+                      {ar ? "النتيجة الحالية" : "Current result"}
+                    </p>
+                    <p className="font-black text-base mt-1" style={{ color: "var(--text-1)" }} dir="ltr">
                       {spec ? formatLabValue(spec, item.value, ar) : `${item.value} ${item.unit}`}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-black/20 border border-white/8 px-3 py-2">
-                    <p className="text-[10px] text-slate-400">{ar ? "المعدل الطبيعي" : "Normal range"}</p>
-                    <p className="font-mono font-bold text-teal-300 mt-0.5" dir="ltr">
+                  <div className="rounded-2xl px-3.5 py-3" style={raisedStyle}>
+                    <p className="text-[10px] font-semibold" style={{ color: "var(--text-3)" }}>
+                      {ar ? "المعدل الطبيعي" : "Normal range"}
+                    </p>
+                    <p className="font-black text-base mt-1 text-cyan-300" dir="ltr">
                       {spec
                         ? formatReference(spec, item.refMin, item.refMax, ar)
                         : `${item.refMin} – ${item.refMax} ${item.unit}`}
@@ -495,53 +513,59 @@ export default function PatientLabTrendsPanel({
             );
           })}
           {photoText && (
-            <details className="rounded-xl border border-white/8 px-3 py-2 text-[11px]" style={{ color: "var(--text-3)" }}>
-              <summary className="cursor-pointer font-bold">{ar ? "النص الذي قُرئ من الصورة" : "Text read from the photo"}</summary>
-              <pre className="mt-2 whitespace-pre-wrap font-mono" dir="auto">{photoText}</pre>
+            <details className="rounded-2xl px-4 py-3 text-[11px]" style={cardStyle}>
+              <summary className="cursor-pointer font-bold" style={{ color: "var(--text-2)" }}>
+                {ar ? "النص الذي قُرئ من الصورة" : "Text read from the photo"}
+              </summary>
+              <pre className="mt-2 whitespace-pre-wrap font-mono" dir="auto" style={{ color: "var(--text-3)" }}>
+                {photoText}
+              </pre>
             </details>
           )}
-        </div>
+        </section>
       )}
 
       {pasteOpen && (
-        <div
-          className="rounded-2xl p-4 space-y-3"
-          style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}
-        >
-          <p className="text-xs" style={{ color: "var(--text-2)" }}>
+        <section className="rounded-2xl p-4 sm:p-5 space-y-3" style={cardStyle}>
+          <h3 className="text-sm font-black" style={{ color: "var(--text-1)" }}>
+            {ar ? "لصق نص التقرير" : "Paste report text"}
+          </h3>
+          <p className="text-xs leading-relaxed" style={{ color: "var(--text-2)" }}>
             {ar
               ? "إذا تعذرت قراءة الصورة، الصق نص التقرير هنا ليُستخرج كل فحص ويُشرح."
               : "If the photo is hard to read, paste the report text here."}
           </p>
           <textarea
-            rows={4}
+            rows={5}
             dir="ltr"
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
             placeholder={"HbA1c: 6.4 %\nVitamin D3: 18 ng/mL\nHemoglobin: 13.8 g/dL\nLDL: 142 mg/dL"}
             className="form-input w-full font-mono text-xs"
           />
-          <div className="flex items-center justify-between gap-2">
-            <input
-              value={pasteLabName}
-              onChange={(e) => setPasteLabName(e.target.value)}
-              placeholder={ar ? "اسم المختبر (اختياري)" : "Lab name (optional)"}
-              className="form-input text-xs max-w-xs"
-            />
-            <Button onClick={handleSmartExtract} loading={extracting} disabled={!pasteText.trim()}>
-              <Sparkles className="h-3.5 w-3.5" />
-              {ar ? "قراءة وشرح النتائج" : "Read and explain"}
-            </Button>
-          </div>
-        </div>
+          <input
+            value={pasteLabName}
+            onChange={(e) => setPasteLabName(e.target.value)}
+            placeholder={ar ? "اسم المختبر (اختياري)" : "Lab name (optional)"}
+            className="form-input w-full text-xs"
+          />
+          <button
+            type="button"
+            onClick={() => void handleSmartExtract()}
+            disabled={!pasteText.trim() || extracting}
+            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 disabled:opacity-50"
+          >
+            <Sparkles className="h-4 w-4" />
+            {extracting ? (ar ? "جاري القراءة..." : "Reading...") : ar ? "قراءة وشرح النتائج" : "Read and explain"}
+          </button>
+        </section>
       )}
 
       {manualOpen && (
-        <form
-          onSubmit={handleAddManual}
-          className="rounded-2xl p-4 space-y-3"
-          style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}
-        >
+        <form onSubmit={handleAddManual} className="rounded-2xl p-4 sm:p-5 space-y-3" style={cardStyle}>
+          <h3 className="text-sm font-black" style={{ color: "var(--text-1)" }}>
+            {ar ? "إضافة قراءة يدوياً" : "Add a value manually"}
+          </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="form-label">{ar ? "نوع التحليل" : "Test"}</label>
@@ -596,39 +620,39 @@ export default function PatientLabTrendsPanel({
               />
             </div>
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <input
-              value={manualLab}
-              onChange={(e) => setManualLab(e.target.value)}
-              placeholder={ar ? "اسم المختبر (اختياري)" : "Lab name (optional)"}
-              className="form-input text-xs max-w-xs"
-            />
-            <Button type="submit" loading={savingManual}>
-              {ar ? "حفظ القراءة" : "Save"}
-            </Button>
-          </div>
+          <input
+            value={manualLab}
+            onChange={(e) => setManualLab(e.target.value)}
+            placeholder={ar ? "اسم المختبر (اختياري)" : "Lab name (optional)"}
+            className="form-input w-full text-xs"
+          />
+          <button
+            type="submit"
+            disabled={savingManual}
+            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 disabled:opacity-50"
+          >
+            {savingManual ? (ar ? "جاري الحفظ..." : "Saving...") : ar ? "حفظ القراءة" : "Save reading"}
+          </button>
         </form>
       )}
 
-      <div
-        className="rounded-2xl p-4 space-y-3"
-        style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}
-      >
+      <section className="rounded-2xl overflow-hidden" style={cardStyle}>
         <button
           type="button"
           onClick={() => setCatalogOpen((v) => !v)}
-          className="w-full flex items-center justify-between text-start"
+          className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-start"
         >
-          <span className="text-sm font-black" style={{ color: "var(--text-1)" }}>
+          <span className="flex items-center gap-2 text-sm font-bold" style={{ color: "var(--text-1)" }}>
+            <BookOpen className="h-4 w-4 text-cyan-400" />
             {ar ? `دليل الفحوصات المختبرية (${LAB_BIOMARKERS.length})` : `Laboratory test catalog (${LAB_BIOMARKERS.length})`}
           </span>
-          <span className="text-xs text-teal-300">{catalogOpen ? (ar ? "إخفاء" : "Hide") : ar ? "عرض الكل" : "Show all"}</span>
+          <span className="text-xs font-bold text-cyan-300">{catalogOpen ? (ar ? "إخفاء" : "Hide") : ar ? "عرض الكل" : "Show all"}</span>
         </button>
         {catalogOpen && (
-          <>
-            <div className="flex flex-col sm:flex-row gap-2">
+          <div className="px-4 pb-4 space-y-3" style={{ borderTop: "1px solid var(--border)" }}>
+            <div className="flex flex-col sm:flex-row gap-2 pt-3">
               <label className="relative flex-1">
-                <Search className="h-3.5 w-3.5 absolute top-2.5 start-3 text-slate-400" />
+                <Search className="h-3.5 w-3.5 absolute top-3 start-3" style={{ color: "var(--text-3)" }} />
                 <input
                   value={catalogQuery}
                   onChange={(e) => setCatalogQuery(e.target.value)}
@@ -657,85 +681,81 @@ export default function PatientLabTrendsPanel({
                     key={item.key}
                     type="button"
                     onClick={() => setSelectedKey(item.key)}
-                    className="w-full text-start rounded-xl border border-white/8 px-3 py-2 hover:bg-white/[0.03]"
+                    className="w-full text-start rounded-2xl px-3.5 py-3 transition hover:opacity-90"
+                    style={raisedStyle}
                   >
                     <p className="text-xs font-bold" style={{ color: "var(--text-1)" }}>
                       {ar ? item.labelAr : item.labelEn}
                     </p>
-                    <p className="text-[11px] mt-0.5" style={{ color: "var(--text-3)" }}>
+                    <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: "var(--text-3)" }}>
                       {ar ? item.whatAr : item.whatEn}
                     </p>
-                    <p className="text-[11px] mt-1 text-teal-300" dir="ltr">
+                    <p className="text-[11px] mt-1 font-semibold text-cyan-300" dir="ltr">
                       {formatReference(item, range.refMin, range.refMax, ar)}
                     </p>
                   </button>
                 );
               })}
             </div>
-          </>
+          </div>
         )}
-      </div>
+      </section>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        {LAB_BIOMARKERS.filter(
-          (b) => groupedKeys.includes(b.key) || b.key === selectedKey
-        ).map((b) => {
-          const active = b.key === activeBiomarker.key;
-          const count = readings.filter((r) => r.markerKey === b.key).length;
-          return (
-            <button
-              key={b.key}
-              type="button"
-              onClick={() => setSelectedKey(b.key)}
-              className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                active
-                  ? "border-teal-400 bg-teal-500/18 text-teal-300"
-                  : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"
-              }`}
-            >
-              {ar ? b.labelAr : b.labelEn}
-              {count > 0 && <span className="ms-1.5 opacity-75">({count})</span>}
-            </button>
-          );
-        })}
-      </div>
+      {groupedKeys.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {LAB_BIOMARKERS.filter((b) => groupedKeys.includes(b.key) || b.key === selectedKey).map((b) => {
+            const active = b.key === activeBiomarker.key;
+            const count = readings.filter((r) => r.markerKey === b.key).length;
+            return (
+              <button
+                key={b.key}
+                type="button"
+                onClick={() => setSelectedKey(b.key)}
+                className={`shrink-0 rounded-2xl px-3.5 py-2 text-xs font-bold transition ${
+                  active
+                    ? "bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-950/20"
+                    : "border text-[var(--text-2)] hover:text-[var(--text-1)]"
+                }`}
+                style={active ? undefined : cardStyle}
+              >
+                {ar ? b.labelAr : b.labelEn}
+                {count > 0 && <span className="ms-1.5 opacity-80">({count})</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {seriesForSelected.length === 0 ? (
-        <div
-          className="rounded-2xl py-12 text-center text-xs px-4"
-          style={{ border: "1px dashed var(--border)", color: "var(--text-3)" }}
-        >
+        <div className="rounded-2xl py-12 text-center text-xs px-5" style={{ ...cardStyle, color: "var(--text-3)" }}>
           {ar
             ? `لا توجد قراءات مسجّلة لـ «${activeBiomarker.labelAr}» بعد. ارفع صورة التحليل أو أضف قراءة لرسم المنحنى.`
             : `No readings for ${activeBiomarker.labelEn} yet. Upload a lab photo or add a value.`}
         </div>
       ) : (
-        <div
-          className="rounded-2xl p-4 space-y-4"
-          style={{ border: "1px solid var(--border)", background: "var(--bg-surface)" }}
-        >
+        <section className="rounded-2xl p-4 sm:p-5 space-y-4" style={cardStyle}>
           {latestReading && latestStatus && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/8">
-              <div>
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4" style={{ borderBottom: "1px solid var(--border)" }}>
+              <div className="min-w-0">
                 <p className="text-xs" style={{ color: "var(--text-3)" }}>
                   {ar ? `آخر قراءة — ${activeBiomarker.labelAr}` : activeBiomarker.labelEn}
                 </p>
-                <div className="flex items-baseline gap-2 mt-0.5">
+                <div className="flex flex-wrap items-baseline gap-2 mt-1">
                   <span className="text-2xl font-black tabular-nums" style={{ color: "var(--text-1)" }}>
                     {activeBiomarker.kind === "qualitative"
                       ? formatLabValue(activeBiomarker, latestReading.value, ar)
                       : latestReading.value}
                   </span>
                   {activeBiomarker.kind !== "qualitative" && (
-                    <span className="text-xs text-slate-400" dir="ltr">
+                    <span className="text-xs" style={{ color: "var(--text-3)" }} dir="ltr">
                       {activeBiomarker.unit}
                     </span>
                   )}
-                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusClass(latestStatus)}`}>
+                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${statusClass(latestStatus)}`}>
                     {statusLabel(latestStatus, ar, activeBiomarker.kind === "qualitative", activeBiomarker.positiveIsNormal)}
                   </span>
                 </div>
-                <p className="text-xs mt-1.5 leading-relaxed" style={{ color: "var(--text-2)" }}>
+                <p className="text-xs mt-2 leading-relaxed" style={{ color: "var(--text-2)" }}>
                   {ar ? activeBiomarker.whatAr : activeBiomarker.whatEn}
                 </p>
                 <p className="text-xs mt-1.5 leading-relaxed" style={{ color: "var(--text-2)" }}>
@@ -752,11 +772,11 @@ export default function PatientLabTrendsPanel({
                         : activeBiomarker.explainLowEn}
                 </p>
               </div>
-              <div className="rounded-xl bg-black/20 border border-white/8 px-3 py-2 text-xs shrink-0">
-                <p className="text-[10px] text-slate-400">
+              <div className="rounded-2xl px-3.5 py-3 text-xs shrink-0" style={raisedStyle}>
+                <p className="text-[10px] font-semibold" style={{ color: "var(--text-3)" }}>
                   {ar ? "المعدل المرجعي الطبيعي" : "Normal reference"}
                 </p>
-                <p className="font-mono font-bold text-teal-300 mt-0.5" dir="ltr">
+                <p className="font-black text-cyan-300 mt-1" dir="ltr">
                   {formatReference(activeBiomarker, latestRange.refMin, latestRange.refMax, ar)}
                 </p>
               </div>
@@ -784,14 +804,14 @@ export default function PatientLabTrendsPanel({
             const points = seriesForSelected.map((s, i) => `${toX(i)},${toY(s.value)}`).join(" ");
 
             return (
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-bold flex items-center gap-1.5 text-sky-400">
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold flex items-center gap-1.5 text-cyan-300">
                   <TrendingUp className="h-3.5 w-3.5" />
                   {ar
-                    ? "منحنى تطور القراءات الزمني (المنطقة الخضراء = النطاق الطبيعي)"
-                    : "Time-series trend (green band = normal range)"}
+                    ? "منحنى تطور القراءات (المنطقة الخضراء = النطاق الطبيعي)"
+                    : "Reading trend (green band = normal range)"}
                 </p>
-                <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-44 rounded-xl bg-black/25 border border-white/8">
+                <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-44 rounded-2xl" style={raisedStyle}>
                   <rect
                     x={padX}
                     y={Math.min(normTop, normBot)}
@@ -802,7 +822,7 @@ export default function PatientLabTrendsPanel({
                   {seriesForSelected.length > 1 && (
                     <polyline
                       fill="none"
-                      stroke="#38bdf8"
+                      stroke="#22d3ee"
                       strokeWidth="2.8"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -834,32 +854,37 @@ export default function PatientLabTrendsPanel({
             );
           })()}
 
-          <div className="divide-y divide-white/5 pt-1">
+          <div className="space-y-2">
             {seriesForSelected
               .slice()
               .reverse()
               .map((r) => (
-                <div key={r.id} className="py-2 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono font-bold text-white" dir="ltr">
+                <div
+                  key={r.id}
+                  className="flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3"
+                  style={raisedStyle}
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-black" style={{ color: "var(--text-1)" }} dir="ltr">
                       {formatLabValue(activeBiomarker, r.value, ar)}
-                    </span>
-                    <span style={{ color: "var(--text-3)" }}>
+                    </p>
+                    <p className="text-[11px] mt-0.5" style={{ color: "var(--text-3)" }}>
                       {new Date(r.measuredAt).toLocaleDateString(ar ? "ar-IQ" : "en-US")}
-                    </span>
-                    {r.note && <span className="text-sky-400 text-[11px]">{r.note}</span>}
+                      {r.note ? ` · ${r.note}` : ""}
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDelete(r.id)}
-                    className="text-rose-400/70 hover:text-rose-400 p-1"
+                    className="h-9 w-9 rounded-xl flex items-center justify-center text-rose-400 hover:bg-rose-500/10 transition"
+                    aria-label={ar ? "حذف القراءة" : "Delete reading"}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
