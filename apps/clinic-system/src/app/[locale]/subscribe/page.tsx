@@ -83,11 +83,11 @@ export default async function SubscribePage({
           <p className="text-white/50 text-sm mt-2 max-w-lg mx-auto leading-relaxed">
             {doctor
               ? (ar
-                ? `مرحباً ${doctor.nameAr}. الخطة الأساسية مجانية. الشهر الأول من إدارة العيادة الكاملة مجاني، وبعده يمكنك الاشتراك إن رغبت.`
-                : `Welcome ${doctor.name}. The basic plan is free. The first month of full clinic management is free, then you can subscribe if you want.`)
+                ? `مرحباً ${doctor.nameAr}. لك 30 يوماً مجاناً لإدارة العيادة الكاملة. بعد انتهائها ينتهي الاشتراك ويُطلب التجديد والدفع.`
+                : `Welcome ${doctor.name}. The first 30 days of full clinic management are free. After that the subscription ends and renewal is required.`)
               : (ar
-                ? "الخطة الأساسية مجانية وتُظهرك للمرضى. اشتراك العيادة الكامل يفتح أدوات تشغيل العيادة."
-                : "The free basic plan lists you for patients. The full clinic plan opens the tools that run the clinic.")}
+                ? "بعد انتهاء الشهر المجاني يلزم تجديد الاشتراك والدفع للبقاء على الخريطة وتشغيل العيادة."
+                : "After the free month ends, renew and pay to stay on the map and keep the clinic tools.")}
           </p>
         </div>
 
@@ -143,8 +143,8 @@ export default async function SubscribePage({
           </p>
           <p className="text-xs text-white/40 leading-relaxed">
             {ar
-              ? "الخطة الأساسية مجانية: تتيح إضافة الموقع والظهور للمرضى ونشر المنشورات والقصص. اشتراك العيادة الكامل يفتح لوحة الطبيب والاستقبال وإدارة المرضى، والشهر الأول منه مجاني."
-              : "The basic plan is free: map location, patient visibility, and posts/stories. The full clinic plan unlocks the doctor dashboard, reception, and patient management, and the first month is free."}
+              ? "أول 30 يوماً من إدارة العيادة الكاملة مجانية. بعدها ينتهي الاشتراك ويُطلب التجديد والدفع للبقاء على الخريطة وتشغيل العيادة."
+              : "The first 30 days of full clinic management are free. After that the subscription ends, and renewal is required to stay on the map and keep the clinic tools."}
           </p>
         </div>
 

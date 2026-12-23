@@ -1,7 +1,7 @@
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Basic map/posts stay free until the owner asks to charge for them again. */
-export const BASIC_PLAN_FREE = true;
+/** The welcome month is free. After it ends, the doctor renews and pays. */
+export const BASIC_PLAN_FREE = false;
 export const FIRST_FULL_MONTH_DAYS = 30;
 
 /** Far-future end date used while the basic plan is free. */

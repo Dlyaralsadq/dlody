@@ -4,6 +4,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getDoctorByUserId, getSecretariesForDoctorPortal } from "@/app/actions/doctorPortal";
 import { getMessagesForUser, getUnreadCount, getAdminUserId } from "@/app/actions/messages";
 import { hasActiveSubscription, getActivePlan } from "@/lib/publicDoctors";
+import { fullEndsAt } from "@/lib/planPhase";
 import { getContactVerificationStatus } from "@/app/actions/contactVerification";
 import { prisma } from "@/lib/prisma";
 import { getCheckoutPricing } from "@/app/actions/subscription";
@@ -28,7 +29,7 @@ export default async function DoctorSettingsPage({
   const [subscribed, activePlan, subRow, pricing] = await Promise.all([
     hasActiveSubscription(doctor.id),
     getActivePlan(doctor.id),
-    prisma.doctorSubscription.findUnique({ where: { doctorId: doctor.id }, select: { expiresAt: true } }),
+    prisma.doctorSubscription.findUnique({ where: { doctorId: doctor.id }, select: { plan: true, expiresAt: true } }),
     getCheckoutPricing(doctor.id),
   ]);
 
@@ -70,7 +71,15 @@ export default async function DoctorSettingsPage({
         locale={locale}
         isSubscribed={subscribed}
         subscriptionPlan={activePlan}
-        subscriptionExpiresAt={subRow?.expiresAt.toISOString() ?? null}
+        subscriptionExpiresAt={
+          subRow
+            ? new Date(
+                activePlan === "full"
+                  ? (fullEndsAt(subRow.plan, subRow.expiresAt) ?? subRow.expiresAt.getTime())
+                  : subRow.expiresAt.getTime()
+              ).toISOString()
+            : null
+        }
         pricing={pricing}
         onlinePaymentEnabled={isWaylConfigured()}
         initialTab={tab === "subscription" ? "subscription" : undefined}

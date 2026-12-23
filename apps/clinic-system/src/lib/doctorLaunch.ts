@@ -46,7 +46,7 @@ function launchHtml(name: string, loginUrl: string): string {
     <p style="margin:0 0 8px;font-size:13px;letter-spacing:.08em;color:#0284c7">طبيبي</p>
     <h1 style="margin:0 0 12px;font-size:22px">عيادتك ظهرت على الخريطة</h1>
     <p style="margin:0 0 12px;line-height:1.7">د. ${escapeHtml(name)}،</p>
-    <p style="margin:0 0 12px;line-height:1.7">عيادتك ظاهرة للمرضى. لك شهر مجاني لإدارة العيادة كاملة، والخطة الأساسية للخريطة والمنشورات مجانية.</p>
+    <p style="margin:0 0 12px;line-height:1.7">عيادتك ظاهرة للمرضى. لك 30 يوماً مجاناً لإدارة العيادة كاملة. بعد انتهائها ينتهي الاشتراك ويُطلب التجديد والدفع.</p>
     <p style="margin:0 0 20px;line-height:1.7">ادخل بالبريد وكلمة المرور اللذين اخترتهما عند التسجيل.</p>
     <a href="${loginUrl}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;padding:12px 18px;font-weight:700">دخول العيادة</a>
     <p style="margin:24px 0 0;font-size:12px;color:#64748b">tabibee.com</p>
@@ -88,7 +88,7 @@ function verifiedHtml(name: string, subscribeUrl: string): string {
     <p style="margin:0 0 8px;font-size:13px;letter-spacing:.08em;color:#0284c7">طبيبي</p>
     <h1 style="margin:0 0 12px;font-size:22px">تم التحقق من هويتك</h1>
     <p style="margin:0 0 12px;line-height:1.7">د. ${escapeHtml(name)}،</p>
-    <p style="margin:0 0 20px;line-height:1.7">قبلنا هويتك وهوية النقابة. لك شهر مجاني لإدارة العيادة كاملة، والخطة الأساسية تبقى مجاناً بعدها.</p>
+    <p style="margin:0 0 20px;line-height:1.7">قبلنا هويتك وهوية النقابة. لك 30 يوماً مجاناً لإدارة العيادة كاملة. بعد انتهائها ينتهي الاشتراك ويُطلب التجديد والدفع.</p>
     <a href="${subscribeUrl}" style="display:inline-block;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;padding:12px 18px;font-weight:700">دخول العيادة</a>
     <p style="margin:24px 0 0;font-size:12px;color:#64748b">tabibee.com</p>
   </div>
@@ -149,7 +149,7 @@ export async function keepFreeBasic(doctorId: string, now: Date = new Date()): P
   revalidateTag("subscriptions", "default");
 }
 
-/** First month of the full clinic, then free basic map/posts with no end date. */
+/** First 30 days of the full clinic. After that the subscription ends until the doctor renews. */
 export async function grantWelcomePlan(doctorId: string, from: Date): Promise<void> {
   const welcomeEnd = from.getTime() + PLAN_FIRST_FULL_MONTH_DAYS * 24 * 60 * 60 * 1000;
   const existing = await prisma.doctorSubscription.findUnique({
@@ -158,12 +158,11 @@ export async function grantWelcomePlan(doctorId: string, from: Date): Promise<vo
   });
   const keptFull = existing ? remainingFullEnd(existing.plan, existing.expiresAt, from) : null;
   const fullEnd = Math.max(welcomeEnd, keptFull ?? 0);
-  const expiresAt = basicFreeUntil();
-  const plan = `fx:${fullEnd}`;
+  const expiresAt = new Date(fullEnd);
   await prisma.doctorSubscription.upsert({
     where: { doctorId },
-    update: { expiresAt, plan, notified: false },
-    create: { doctorId, expiresAt, plan, notified: false },
+    update: { expiresAt, plan: "full", notified: false },
+    create: { doctorId, expiresAt, plan: "full", notified: false },
   });
   revalidateTag("subscriptions", "default");
 }
@@ -195,7 +194,7 @@ export async function ensureLiveDoctorPlans(now: Date = new Date()): Promise<num
 
 /**
  * A doctor who passed the identity check.
- * The clinic opens with one free month of full management, then free basic listing.
+ * The clinic opens with 30 free days of full management. After that the doctor renews and pays.
  */
 export async function openVerifiedDoctor(doctorId: string): Promise<"mailed" | "mail_failed" | "skipped"> {
   const doctor = await prisma.doctor.findUnique({

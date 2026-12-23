@@ -588,8 +588,8 @@ export default async function LocaleRootPage({
               </h3>
               <p className="text-sm sm:text-base text-slate-300 leading-8">
                 {ar
-                  ? "سجّل عيادتك، أكّد بريدك، ثم ارفع الهوية الموحدة وهوية النقابة. بعد القبول يظهر ملفك للمرضى، ولك شهر مجاني لإدارة العيادة الكاملة، والخطة الأساسية تبقى مجاناً."
-                  : "Register your clinic, confirm your email, then upload the unified ID and syndicate card. After approval patients can find you, the first month of full clinic management is free, and the basic plan stays free."}
+                  ? "سجّل عيادتك، أكّد بريدك، ثم ارفع الهوية الموحدة وهوية النقابة. بعد القبول يظهر ملفك للمرضى، ولك 30 يوماً مجاناً لإدارة العيادة الكاملة. بعدها ينتهي الاشتراك ويُطلب التجديد والدفع."
+                  : "Register your clinic, confirm your email, then upload the unified ID and syndicate card. After approval patients can find you, and the first 30 days of full clinic management are free. After that the subscription ends and renewal is required."}
               </p>
               <ul className="welcome-stack" style={{ gap: "1.15rem" }}>
                 {[

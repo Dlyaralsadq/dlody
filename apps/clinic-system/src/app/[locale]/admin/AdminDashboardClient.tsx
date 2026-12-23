@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { currentPlan } from "@/lib/planPhase";
+import { currentPlan, fullEndsAt } from "@/lib/planPhase";
 import { weakPasswordMessage } from "@/lib/passwordPolicy";
 import PasswordStrength from "@/components/account/PasswordStrength";
 import {
@@ -139,7 +139,13 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
   };
   const subExpiry = (doctorId: string) => {
     const sub = subMap.get(doctorId);
-    return sub ? new Date(sub.expiresAt) : null;
+    if (!sub) return null;
+    const plan = subPlanOf(doctorId);
+    if (plan === "full") {
+      const fullEnd = fullEndsAt(sub.plan, sub.expiresAt);
+      if (fullEnd) return new Date(fullEnd);
+    }
+    return new Date(sub.expiresAt);
   };
   const subPlanOf = (doctorId: string): "basic" | "full" | null => {
     const sub = subMap.get(doctorId);
@@ -459,7 +465,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                         }`}>
                           <CheckCircle className="h-3 w-3" />
                           {subPlanOf(doc.id) === "basic"
-                            ? (ar ? "أساسي مجاني" : "Basic free")
+                            ? (ar ? "أساسي" : "Basic")
                             : (ar ? "كامل" : "Full")}
                         </span>
                         {subExpiry(doc.id) && (
@@ -794,7 +800,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                   : "border-white/8 bg-white/3 text-slate-400 hover:border-white/15"
               }`}>
               <span className="text-sm font-bold">{ar ? "أساسي" : "Basic"}</span>
-              <span className="text-[11px] opacity-70 mt-0.5">{ar ? "مجاناً" : "Free"}</span>
+              <span className="text-[11px] opacity-70 mt-0.5">$10 / {ar ? "شهر" : "month"}</span>
               <span className="text-[10px] opacity-50 mt-1">{ar ? "خريطة + منشورات + ظهور" : "Map + posts + visibility"}</span>
             </button>
             <button type="button" onClick={() => setSubPlan("full")}
@@ -1004,9 +1010,13 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
               {detailData.subscription && (
                 <p className="text-xs text-slate-400">
                   {ar ? "ينتهي: " : "Expires: "}
-                  {new Date(detailData.subscription.expiresAt).toLocaleDateString(ar ? "ar-IQ" : "en-GB")}
+                  {new Date(
+                    currentPlan(detailData.subscription.plan, detailData.subscription.expiresAt) === "full"
+                      ? (fullEndsAt(detailData.subscription.plan, detailData.subscription.expiresAt) ?? detailData.subscription.expiresAt)
+                      : detailData.subscription.expiresAt
+                  ).toLocaleDateString(ar ? "ar-IQ" : "en-GB")}
                   {detailData.isSubscribed ? (
-                    <span className="ms-2 text-emerald-400">✓ {ar ? "نشط" : "Active"} — {(detailData.subscription as any).plan === "basic" ? (ar ? "أساسي مجاني" : "Basic free") : (ar ? "كامل" : "Full")}</span>
+                    <span className="ms-2 text-emerald-400">✓ {ar ? "نشط" : "Active"} — {currentPlan(detailData.subscription.plan, detailData.subscription.expiresAt) === "basic" ? (ar ? "أساسي" : "Basic") : (ar ? "كامل" : "Full")}</span>
                   ) : (
                     <span className="ms-2 text-red-400">✗ {ar ? "منتهي" : "Expired"}</span>
                   )}
@@ -1024,7 +1034,7 @@ export default function AdminDashboardClient({ stats, doctors, specialties, subs
                           : "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
                         : "border-white/8 bg-white/3 text-slate-500 hover:border-white/15"
                     }`}>
-                    {p === "basic" ? (ar ? "أساسي مجاني" : "Basic free") : (ar ? `كامل $${pricing.monthlyPrice}` : `Full $${pricing.monthlyPrice}`)}
+                    {p === "basic" ? (ar ? "أساسي $10" : "Basic $10") : (ar ? `كامل $${pricing.monthlyPrice}` : `Full $${pricing.monthlyPrice}`)}
                   </button>
                 ))}
               </div>

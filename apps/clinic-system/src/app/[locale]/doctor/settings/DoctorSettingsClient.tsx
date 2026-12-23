@@ -450,26 +450,26 @@ export default function DoctorSettingsClient({
                         {ar ? "موقع العيادة على الخريطة" : "Clinic location on map"}
                       </p>
                       <p className="text-xs mt-0.5" style={{ color: "var(--text-3)" }}>
-                        {ar ? "الخطة الأساسية المجانية تفعّل هذه الميزة" : "The free basic plan enables this feature"}
+                        {ar ? "يلزم اشتراك نشط لتفعيل هذه الميزة" : "An active subscription enables this feature"}
                       </p>
                     </div>
                     <span className="shrink-0 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      {ar ? "مجاناً — أساسي" : "Free — Basic"}
+                      {ar ? "يتطلب اشتراكاً" : "Needs a subscription"}
                     </span>
                   </div>
                   <div className="p-5 text-center">
                     <Lock size={28} className="text-amber-400/50 mx-auto mb-3" />
                     <p className="text-sm text-white/50 mb-4 leading-relaxed">
                       {ar
-                        ? "الخطة الأساسية مجانية. بعد قبول هويتك يظهر موقع عيادتك على الخريطة للمرضى."
-                        : "The basic plan is free. After your identity is accepted, patients can find your clinic on the map."}
+                        ? "بعد انتهاء الاشتراك يلزم التجديد والدفع ليظهر موقع عيادتك على الخريطة للمرضى."
+                        : "After the subscription ends, renew and pay so patients can find your clinic on the map."}
                     </p>
                     <a
                       href={`/${locale}/subscribe`}
                       className="inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold text-white transition"
                       style={{ background: "linear-gradient(135deg, #30b0f8, #1a94dc)", boxShadow: "0 4px 16px rgba(48,176,248,.3)" }}
                     >
-                      {ar ? "الخطة الأساسية مجانية" : "Basic plan is free"}
+                      {ar ? "تجديد الاشتراك" : "Renew subscription"}
                     </a>
                   </div>
                 </div>
