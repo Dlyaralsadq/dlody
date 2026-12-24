@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   BookOpen,
   Camera,
@@ -86,8 +86,47 @@ function statusClass(status: "low" | "normal" | "high") {
   return "bg-amber-500/15 text-amber-400";
 }
 
-const cardStyle = { border: "1px solid var(--border)", background: "var(--bg-surface)" } as const;
-const raisedStyle = { border: "1px solid var(--border)", background: "var(--bg-card-raised)" } as const;
+const cardStyle: CSSProperties = {
+  border: "1px solid var(--border)",
+  background: "var(--bg-surface)",
+  borderRadius: 16,
+};
+const raisedStyle: CSSProperties = {
+  border: "1px solid var(--border)",
+  background: "var(--bg-card-raised)",
+  borderRadius: 16,
+};
+const stackStyle: CSSProperties = { display: "flex", flexDirection: "column", gap: 16 };
+const innerStackStyle: CSSProperties = { display: "flex", flexDirection: "column", gap: 12 };
+const primaryBtnStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 10,
+  width: "100%",
+  padding: "14px 16px",
+  borderRadius: 16,
+  border: "none",
+  background: "linear-gradient(90deg, #4f46e5 0%, #0891b2 100%)",
+  color: "#fff",
+  fontSize: 14,
+  fontWeight: 700,
+  cursor: "pointer",
+  boxShadow: "0 10px 22px rgba(49, 46, 129, 0.28)",
+};
+const secondaryBtnStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 8,
+  width: "100%",
+  padding: "12px 14px",
+  borderRadius: 16,
+  fontSize: 14,
+  fontWeight: 700,
+  cursor: "pointer",
+};
+const badgeStyle: CSSProperties = { padding: "4px 10px", borderRadius: 999 };
 
 export default function PatientLabTrendsPanel({
   locale,
@@ -326,11 +365,13 @@ export default function PatientLabTrendsPanel({
   }
 
   return (
-    <div className="space-y-4">
-      <section className="rounded-2xl overflow-hidden" style={cardStyle}>
+    <div style={stackStyle}>
+      <section className="overflow-hidden" style={cardStyle}>
         <div
-          className="px-4 py-4 sm:px-5"
-          style={{ background: "linear-gradient(135deg, rgba(79,70,229,0.18) 0%, rgba(8,145,178,0.16) 100%)" }}
+          style={{
+            padding: "16px 20px",
+            background: "linear-gradient(135deg, rgba(79,70,229,0.18) 0%, rgba(8,145,178,0.16) 100%)",
+          }}
         >
           <div className="flex items-start gap-3">
             <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-600 flex items-center justify-center text-white shrink-0 shadow-lg shadow-indigo-950/30">
@@ -349,7 +390,7 @@ export default function PatientLabTrendsPanel({
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-3">
+        <div style={{ ...innerStackStyle, padding: 20 }}>
           <input
             ref={fileRef}
             type="file"
@@ -376,7 +417,8 @@ export default function PatientLabTrendsPanel({
             type="button"
             disabled={photoBusy}
             onClick={() => fileRef.current?.click()}
-            className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 transition hover:opacity-95 disabled:opacity-50"
+            className="transition hover:opacity-95 disabled:opacity-50"
+            style={primaryBtnStyle}
           >
             <ImagePlus className="h-4 w-4" />
             {photoBusy
@@ -393,7 +435,13 @@ export default function PatientLabTrendsPanel({
               type="button"
               disabled={photoBusy}
               onClick={() => cameraRef.current?.click()}
-              className="flex items-center justify-center gap-2 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 py-3 text-sm font-bold text-cyan-300 hover:bg-cyan-500/20 transition disabled:opacity-50"
+              className="hover:bg-cyan-500/20 transition disabled:opacity-50"
+              style={{
+                ...secondaryBtnStyle,
+                border: "1px solid rgba(6, 182, 212, 0.3)",
+                background: "rgba(6, 182, 212, 0.1)",
+                color: "#67e8f9",
+              }}
             >
               <Camera className="h-4 w-4" />
               {ar ? "تصوير بالكاميرا" : "Take a photo"}
@@ -404,7 +452,13 @@ export default function PatientLabTrendsPanel({
                 setPasteOpen((v) => !v);
                 setManualOpen(false);
               }}
-              className="flex items-center justify-center gap-2 rounded-2xl border border-indigo-500/25 bg-indigo-500/10 py-3 text-sm font-bold text-indigo-300 hover:bg-indigo-500/20 transition"
+              className="hover:bg-indigo-500/20 transition"
+              style={{
+                ...secondaryBtnStyle,
+                border: "1px solid rgba(99, 102, 241, 0.28)",
+                background: "rgba(99, 102, 241, 0.1)",
+                color: "#a5b4fc",
+              }}
             >
               <Sparkles className="h-4 w-4" />
               {ar ? "لصق نص التقرير" : "Paste report text"}
@@ -417,8 +471,8 @@ export default function PatientLabTrendsPanel({
               setManualOpen((v) => !v);
               setPasteOpen(false);
             }}
-            className="w-full flex items-center justify-between rounded-2xl px-4 py-3.5 text-sm font-bold transition hover:opacity-90"
-            style={raisedStyle}
+            className="w-full flex items-center justify-between text-sm font-bold transition hover:opacity-90"
+            style={{ ...raisedStyle, padding: "14px 16px" }}
           >
             <span className="flex items-center gap-2" style={{ color: "var(--text-1)" }}>
               <Plus className="h-4 w-4 text-sky-400" />
@@ -446,19 +500,20 @@ export default function PatientLabTrendsPanel({
 
       {(photoMsg || extractMsg) && (
         <div
-          className={`rounded-2xl px-4 py-3 text-xs font-semibold ${
+          className={`text-xs font-semibold ${
             (photoMsg || extractMsg).includes("تعذر") || (photoMsg || extractMsg).includes("لم نعثر") || (photoMsg || extractMsg).includes("Could not") || (photoMsg || extractMsg).includes("No known")
               ? "border border-amber-500/30 bg-amber-500/10 text-amber-300"
               : "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
           }`}
+          style={{ padding: "12px 16px", borderRadius: 16 }}
         >
           {photoMsg || extractMsg}
         </div>
       )}
 
       {photoResults.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between gap-2 px-1">
+        <section style={innerStackStyle}>
+          <div className="flex items-center justify-between gap-2" style={{ paddingInline: 4 }}>
             <h3 className="text-sm font-black" style={{ color: "var(--text-1)" }}>
               {ar ? "نتيجة قراءة التقرير" : "Report reading"}
             </h3>
@@ -469,7 +524,7 @@ export default function PatientLabTrendsPanel({
           {photoResults.map((item) => {
             const spec = LAB_BIOMARKERS.find((b) => b.key === item.key);
             return (
-              <article key={`${item.key}-${item.rawLine}`} className="rounded-2xl p-4 space-y-3" style={cardStyle}>
+              <article key={`${item.key}-${item.rawLine}`} style={{ ...cardStyle, ...innerStackStyle, padding: 16 }}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-[11px] font-semibold" style={{ color: "var(--text-3)" }}>
@@ -479,7 +534,7 @@ export default function PatientLabTrendsPanel({
                       {ar ? item.labelAr : item.labelEn}
                     </h4>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${statusClass(item.status)}`}>
+                  <span className={`text-[11px] font-bold ${statusClass(item.status)}`} style={badgeStyle}>
                     {statusLabel(item.status, ar, item.kind === "qualitative", spec?.positiveIsNormal)}
                   </span>
                 </div>
@@ -487,7 +542,7 @@ export default function PatientLabTrendsPanel({
                   {ar ? item.whatAr : item.whatEn}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="rounded-2xl px-3.5 py-3" style={raisedStyle}>
+                  <div style={{ ...raisedStyle, padding: "12px 14px" }}>
                     <p className="text-[10px] font-semibold" style={{ color: "var(--text-3)" }}>
                       {ar ? "النتيجة الحالية" : "Current result"}
                     </p>
@@ -495,7 +550,7 @@ export default function PatientLabTrendsPanel({
                       {spec ? formatLabValue(spec, item.value, ar) : `${item.value} ${item.unit}`}
                     </p>
                   </div>
-                  <div className="rounded-2xl px-3.5 py-3" style={raisedStyle}>
+                  <div style={{ ...raisedStyle, padding: "12px 14px" }}>
                     <p className="text-[10px] font-semibold" style={{ color: "var(--text-3)" }}>
                       {ar ? "المعدل الطبيعي" : "Normal range"}
                     </p>
@@ -513,7 +568,7 @@ export default function PatientLabTrendsPanel({
             );
           })}
           {photoText && (
-            <details className="rounded-2xl px-4 py-3 text-[11px]" style={cardStyle}>
+            <details className="text-[11px]" style={{ ...cardStyle, padding: "12px 16px" }}>
               <summary className="cursor-pointer font-bold" style={{ color: "var(--text-2)" }}>
                 {ar ? "النص الذي قُرئ من الصورة" : "Text read from the photo"}
               </summary>
@@ -526,7 +581,7 @@ export default function PatientLabTrendsPanel({
       )}
 
       {pasteOpen && (
-        <section className="rounded-2xl p-4 sm:p-5 space-y-3" style={cardStyle}>
+        <section style={{ ...cardStyle, ...innerStackStyle, padding: 20 }}>
           <h3 className="text-sm font-black" style={{ color: "var(--text-1)" }}>
             {ar ? "لصق نص التقرير" : "Paste report text"}
           </h3>
@@ -553,7 +608,8 @@ export default function PatientLabTrendsPanel({
             type="button"
             onClick={() => void handleSmartExtract()}
             disabled={!pasteText.trim() || extracting}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 disabled:opacity-50"
+            className="disabled:opacity-50"
+            style={primaryBtnStyle}
           >
             <Sparkles className="h-4 w-4" />
             {extracting ? (ar ? "جاري القراءة..." : "Reading...") : ar ? "قراءة وشرح النتائج" : "Read and explain"}
@@ -562,7 +618,7 @@ export default function PatientLabTrendsPanel({
       )}
 
       {manualOpen && (
-        <form onSubmit={handleAddManual} className="rounded-2xl p-4 sm:p-5 space-y-3" style={cardStyle}>
+        <form onSubmit={handleAddManual} style={{ ...cardStyle, ...innerStackStyle, padding: 20 }}>
           <h3 className="text-sm font-black" style={{ color: "var(--text-1)" }}>
             {ar ? "إضافة قراءة يدوياً" : "Add a value manually"}
           </h3>
@@ -629,18 +685,20 @@ export default function PatientLabTrendsPanel({
           <button
             type="submit"
             disabled={savingManual}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 disabled:opacity-50"
+            className="disabled:opacity-50"
+            style={primaryBtnStyle}
           >
             {savingManual ? (ar ? "جاري الحفظ..." : "Saving...") : ar ? "حفظ القراءة" : "Save reading"}
           </button>
         </form>
       )}
 
-      <section className="rounded-2xl overflow-hidden" style={cardStyle}>
+      <section className="overflow-hidden" style={cardStyle}>
         <button
           type="button"
           onClick={() => setCatalogOpen((v) => !v)}
-          className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-start"
+          className="w-full flex items-center justify-between gap-3 text-start"
+          style={{ padding: "14px 16px" }}
         >
           <span className="flex items-center gap-2 text-sm font-bold" style={{ color: "var(--text-1)" }}>
             <BookOpen className="h-4 w-4 text-cyan-400" />
@@ -649,15 +707,16 @@ export default function PatientLabTrendsPanel({
           <span className="text-xs font-bold text-cyan-300">{catalogOpen ? (ar ? "إخفاء" : "Hide") : ar ? "عرض الكل" : "Show all"}</span>
         </button>
         {catalogOpen && (
-          <div className="px-4 pb-4 space-y-3" style={{ borderTop: "1px solid var(--border)" }}>
-            <div className="flex flex-col sm:flex-row gap-2 pt-3">
+          <div style={{ ...innerStackStyle, padding: "12px 16px 16px", borderTop: "1px solid var(--border)" }}>
+            <div className="flex flex-col sm:flex-row gap-2">
               <label className="relative flex-1">
                 <Search className="h-3.5 w-3.5 absolute top-3 start-3" style={{ color: "var(--text-3)" }} />
                 <input
                   value={catalogQuery}
                   onChange={(e) => setCatalogQuery(e.target.value)}
                   placeholder={ar ? "ابحث عن فحص: سكر، درقية، بول..." : "Search a test"}
-                  className="form-input w-full text-xs ps-8"
+                  className="form-input w-full text-xs"
+                  style={{ paddingInlineStart: 32 }}
                 />
               </label>
               <select
@@ -673,7 +732,7 @@ export default function PatientLabTrendsPanel({
                 ))}
               </select>
             </div>
-            <div className="max-h-72 overflow-y-auto space-y-2 pe-1">
+            <div className="max-h-72 overflow-y-auto" style={{ display: "flex", flexDirection: "column", gap: 8, paddingInlineEnd: 4 }}>
               {catalogItems.map((item) => {
                 const range = referenceRange(item, gender);
                 return (
@@ -681,8 +740,8 @@ export default function PatientLabTrendsPanel({
                     key={item.key}
                     type="button"
                     onClick={() => setSelectedKey(item.key)}
-                    className="w-full text-start rounded-2xl px-3.5 py-3 transition hover:opacity-90"
-                    style={raisedStyle}
+                    className="w-full text-start transition hover:opacity-90"
+                    style={{ ...raisedStyle, padding: "12px 14px" }}
                   >
                     <p className="text-xs font-bold" style={{ color: "var(--text-1)" }}>
                       {ar ? item.labelAr : item.labelEn}
@@ -711,12 +770,21 @@ export default function PatientLabTrendsPanel({
                 key={b.key}
                 type="button"
                 onClick={() => setSelectedKey(b.key)}
-                className={`shrink-0 rounded-2xl px-3.5 py-2 text-xs font-bold transition ${
+                className={`shrink-0 text-xs font-bold transition ${
                   active
-                    ? "bg-gradient-to-r from-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-950/20"
-                    : "border text-[var(--text-2)] hover:text-[var(--text-1)]"
+                    ? "text-white shadow-md shadow-indigo-950/20"
+                    : "text-[var(--text-2)] hover:text-[var(--text-1)]"
                 }`}
-                style={active ? undefined : cardStyle}
+                style={
+                  active
+                    ? {
+                        ...cardStyle,
+                        padding: "8px 14px",
+                        border: "none",
+                        background: "linear-gradient(90deg, #4f46e5 0%, #0891b2 100%)",
+                      }
+                    : { ...cardStyle, padding: "8px 14px" }
+                }
               >
                 {ar ? b.labelAr : b.labelEn}
                 {count > 0 && <span className="ms-1.5 opacity-80">({count})</span>}
@@ -727,15 +795,15 @@ export default function PatientLabTrendsPanel({
       )}
 
       {seriesForSelected.length === 0 ? (
-        <div className="rounded-2xl py-12 text-center text-xs px-5" style={{ ...cardStyle, color: "var(--text-3)" }}>
+        <div className="text-center text-xs" style={{ ...cardStyle, color: "var(--text-3)", padding: "48px 20px" }}>
           {ar
             ? `لا توجد قراءات مسجّلة لـ «${activeBiomarker.labelAr}» بعد. ارفع صورة التحليل أو أضف قراءة لرسم المنحنى.`
             : `No readings for ${activeBiomarker.labelEn} yet. Upload a lab photo or add a value.`}
         </div>
       ) : (
-        <section className="rounded-2xl p-4 sm:p-5 space-y-4" style={cardStyle}>
+        <section style={{ ...cardStyle, ...stackStyle, padding: 20 }}>
           {latestReading && latestStatus && (
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4" style={{ borderBottom: "1px solid var(--border)" }}>
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3" style={{ paddingBottom: 16, borderBottom: "1px solid var(--border)" }}>
               <div className="min-w-0">
                 <p className="text-xs" style={{ color: "var(--text-3)" }}>
                   {ar ? `آخر قراءة — ${activeBiomarker.labelAr}` : activeBiomarker.labelEn}
@@ -751,7 +819,7 @@ export default function PatientLabTrendsPanel({
                       {activeBiomarker.unit}
                     </span>
                   )}
-                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${statusClass(latestStatus)}`}>
+                  <span className={`text-[11px] font-bold ${statusClass(latestStatus)}`} style={badgeStyle}>
                     {statusLabel(latestStatus, ar, activeBiomarker.kind === "qualitative", activeBiomarker.positiveIsNormal)}
                   </span>
                 </div>
@@ -772,7 +840,7 @@ export default function PatientLabTrendsPanel({
                         : activeBiomarker.explainLowEn}
                 </p>
               </div>
-              <div className="rounded-2xl px-3.5 py-3 text-xs shrink-0" style={raisedStyle}>
+              <div className="text-xs shrink-0" style={{ ...raisedStyle, padding: "12px 14px" }}>
                 <p className="text-[10px] font-semibold" style={{ color: "var(--text-3)" }}>
                   {ar ? "المعدل المرجعي الطبيعي" : "Normal reference"}
                 </p>
@@ -804,7 +872,7 @@ export default function PatientLabTrendsPanel({
             const points = seriesForSelected.map((s, i) => `${toX(i)},${toY(s.value)}`).join(" ");
 
             return (
-              <div className="space-y-2">
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <p className="text-[11px] font-bold flex items-center gap-1.5 text-cyan-300">
                   <TrendingUp className="h-3.5 w-3.5" />
                   {ar
@@ -854,15 +922,15 @@ export default function PatientLabTrendsPanel({
             );
           })()}
 
-          <div className="space-y-2">
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {seriesForSelected
               .slice()
               .reverse()
               .map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3"
-                  style={raisedStyle}
+                  className="flex items-center justify-between gap-3"
+                  style={{ ...raisedStyle, padding: "12px 14px" }}
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-black" style={{ color: "var(--text-1)" }} dir="ltr">
