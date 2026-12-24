@@ -438,9 +438,9 @@ export default function PatientLabTrendsPanel({
               className="hover:bg-cyan-500/20 transition disabled:opacity-50"
               style={{
                 ...secondaryBtnStyle,
-                border: "1px solid rgba(6, 182, 212, 0.3)",
-                background: "rgba(6, 182, 212, 0.1)",
-                color: "#67e8f9",
+                border: "1px solid rgba(6, 182, 212, 0.35)",
+                background: "rgba(6, 182, 212, 0.12)",
+                color: "var(--text-1)",
               }}
             >
               <Camera className="h-4 w-4" />
@@ -455,9 +455,9 @@ export default function PatientLabTrendsPanel({
               className="hover:bg-indigo-500/20 transition"
               style={{
                 ...secondaryBtnStyle,
-                border: "1px solid rgba(99, 102, 241, 0.28)",
-                background: "rgba(99, 102, 241, 0.1)",
-                color: "#a5b4fc",
+                border: "1px solid rgba(99, 102, 241, 0.32)",
+                background: "rgba(99, 102, 241, 0.12)",
+                color: "var(--text-1)",
               }}
             >
               <Sparkles className="h-4 w-4" />
